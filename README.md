@@ -89,6 +89,7 @@ pinned commit they do: every count of code lines in `CONTENTS.md`, every title, 
 | `PLAN.md` | what is planned, decided and done |
 | `CLAUDE.md`, `.claude/` | the rules every change keeps, and the poster recipe, for Claude Code sessions here |
 | `.github/workflows/posters.yml` | regenerates at the pin and fails on any byte that differs |
+| `github-settings` | sets the repository's settings on GitHub that are not in the tree: the two rulesets (`main` is not rewritten, a `v*` tag is never moved), the Actions restrictions, Dependabot; its head says which calls wait on the repository being public |
 
 ## Skills
 

@@ -1,0 +1,81 @@
+#!/bin/sh
+# The settings of this repository on GitHub that are not in the tree, as riemann-diagrams' script of the same name
+# sets them there. Needs the gh CLI, signed in as an admin of the repository. Safe to run again: every call sets a
+# state, and a ruleset that already exists is left as it is.
+#
+# Applied 2026.11.27, while the repository was private. Three calls were refused or had no effect then, and are
+# marked "public only" below; run the script again once the repository is public and they should go through. A
+# call that fails prints GitHub's message and the script carries on.
+set -u
+REPO=scottcochran/grh-lean-diagrams
+R=repos/$REPO
+
+# Secret scanning: also the generic (non-provider) patterns. Public only: on the private repository GitHub
+# accepted the call and the setting read back empty.
+gh api -X PATCH $R --input - >/dev/null <<'EOF'
+{"security_and_analysis": {"secret_scanning_non_provider_patterns": {"status": "enabled"}}}
+EOF
+
+# Private vulnerability reporting. Public only: 404 on the private repository.
+gh api -X PUT $R/private-vulnerability-reporting
+
+# Dependabot alerts, and security-update PRs for them
+gh api -X PUT $R/vulnerability-alerts
+gh api -X PUT $R/automated-security-fixes
+
+# Delete a branch once its PR is merged
+gh repo edit $REPO --delete-branch-on-merge
+
+# Actions: only GitHub-owned and verified-creator actions may run
+gh api -X PUT $R/actions/permissions --input - <<'EOF'
+{"enabled": true, "allowed_actions": "selected"}
+EOF
+gh api -X PUT $R/actions/permissions/selected-actions --input - <<'EOF'
+{"github_owned_allowed": true, "verified_allowed": true, "patterns_allowed": []}
+EOF
+
+# Fork PRs: every outside contributor's workflow run waits for your approval. Public only: GitHub answers "Fork PR
+# approval is not allowed for private repositories."
+gh api -X PUT $R/actions/permissions/fork-pr-contributor-approval --input - <<'EOF'
+{"approval_policy": "all_external_contributors"}
+EOF
+
+# A ruleset is made once, by its name: a second POST of the same name is refused, so look first.
+ruleset() {
+    name=$1
+    if gh api $R/rulesets -q '.[].name' | grep -qxF "$name"; then
+        echo "ruleset \"$name\": already there, left as it is"
+        cat >/dev/null
+    else
+        gh api -X POST $R/rulesets --input - -q '"ruleset \"\(.name)\": created, \(.enforcement)"'
+    fi
+}
+
+# Ruleset: a v* tag is never deleted, moved or rewritten (PLAN.md, Phase 3; applies to you too)
+ruleset "releases are never moved" <<'EOF'
+{"name": "releases are never moved", "target": "tag", "enforcement": "active",
+ "conditions": {"ref_name": {"include": ["refs/tags/v*"], "exclude": []}},
+ "rules": [{"type": "deletion"}, {"type": "update"}, {"type": "non_fast_forward"}]}
+EOF
+
+# Ruleset: main is never force-pushed or deleted. It does not require a pull request or the `regenerate` check:
+# a direct push to main is allowed.
+ruleset "main is not rewritten" <<'EOF'
+{"name": "main is not rewritten", "target": "branch", "enforcement": "active",
+ "conditions": {"ref_name": {"include": ["refs/heads/main"], "exclude": []}},
+ "rules": [{"type": "deletion"}, {"type": "non_fast_forward"}]}
+EOF
+
+# Optional: issues on, for reports of a wrong arrow or a broken link
+#gh repo edit $REPO --enable-issues
+
+# Read everything back
+echo "--- as GitHub has it now"
+echo "visibility: $(gh api $R -q '.visibility')"
+echo "security_and_analysis: $(gh api $R -q '.security_and_analysis')"
+echo "delete_branch_on_merge: $(gh api $R -q '.delete_branch_on_merge')"
+echo "automated security fixes: $(gh api $R/automated-security-fixes)"
+echo "actions: $(gh api $R/actions/permissions -q '"enabled \(.enabled), allowed \(.allowed_actions)"')"
+echo "selected actions: $(gh api $R/actions/permissions/selected-actions)"
+echo "fork PR approval: $(gh api $R/actions/permissions/fork-pr-contributor-approval 2>&1 | head -1)"
+gh api $R/rulesets -q '.[] | "ruleset: \(.name) | \(.target) | \(.enforcement)"'
