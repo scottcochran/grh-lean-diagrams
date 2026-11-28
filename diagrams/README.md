@@ -140,8 +140,8 @@ It fails when the default branch of lsernau/grh-lean has a commit `GRH_COMMIT` d
 the pin, when the pin names no commit there, or when `README_SHA256` is not the hash of the edition's `README.md`
 at the pin. Its report lists the commits, counts the changed files that are where the posters read, and says
 whether `README.md` differs at the branch's head, which is whether R1's subtitle and band 5 are to be re-read on
-a move. It only reports: no pin moves and no poster changes until someone moves `GRH_COMMIT`. The workflow has
-not run yet (`PLAN.md`, Phase 2).
+a move. It only reports: no pin moves and no poster changes until someone moves `GRH_COMMIT`. Its first run, by
+hand on `main`, passed; it has not yet been seen to fail (`PLAN.md`, Phase 2).
 
 ## Files
 
