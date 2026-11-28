@@ -134,6 +134,15 @@ regenerates with Python 3.12, and fails on a `WARNING`, an `ERROR`, or a byte th
 files. Its first run, on pull request 1, passed; it has not yet been seen to fail on a moved pin (`PLAN.md`,
 Phase 2).
 
+That check reads the proof at the pin, so it passes whatever the proof's repository does afterwards.
+`.github/workflows/sources.yml` runs `python3 tools/check-pin.py` daily, which asks GitHub and needs no checkout.
+It fails when the default branch of lsernau/grh-lean has a commit `GRH_COMMIT` does not have or no longer holds
+the pin, when the pin names no commit there, or when `README_SHA256` is not the hash of the edition's `README.md`
+at the pin. Its report lists the commits, counts the changed files that are where the posters read, and says
+whether `README.md` differs at the branch's head, which is whether R1's subtitle and band 5 are to be re-read on
+a move. It only reports: no pin moves and no poster changes until someone moves `GRH_COMMIT`. The workflow has
+not run yet (`PLAN.md`, Phase 2).
+
 ## Files
 
 | File | What it is |

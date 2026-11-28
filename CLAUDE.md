@@ -53,7 +53,7 @@ repository's own, in `.claude/skills/`.
 
 | Skill | When |
 |---|---|
-| `proof-posters:moving-pins` | the proof's repository moved; `GRH_COMMIT` or `README_SHA256` fails |
+| `proof-posters:moving-pins` | the proof's repository moved (the daily `sources` workflow fails, or `tools/check-pin.py` says so); `GRH_COMMIT` or `README_SHA256` fails |
 | `proof-posters:recording-expectations` | the method for any poster: read, record, compare both ways, four kinds of sentence, deterministic |
 | `proof-posters:linking-posters` | posters are linked, a link lands on nothing, or a target should be framed when a link opens it |
 | `proof-posters:extracting-lean-deps` | the references Lean records are wanted (`PLAN.md`, Phase 5); nothing here reads them yet |

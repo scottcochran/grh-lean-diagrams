@@ -45,6 +45,7 @@ what = "the commit of the proof's repository every poster is read from: the Lean
 repo = "lsernau/grh-lean"
 checkout_env = "GRH_LEAN"             # the top of the checkout, the directory that holds grh/ and grh-compact/
 checkout_default = "../grh-lean"
+watch = ".github/workflows/sources.yml, daily: tools/check-pin.py fails when the repository's default branch has a commit the pin does not have"
 
 # Hashes that stop the build until a person has re-read the poster's own prose against a changed source.
 [[pins.reread]]
