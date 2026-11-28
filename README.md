@@ -43,9 +43,10 @@ Open them on their own and zoom in.
 
 What on a poster is quoted, what is computed and what is written here is set out in
 [diagrams/TEXT.md](diagrams/TEXT.md); why the light theme's page is a 93% grey, in
-[diagrams/PAGE.md](diagrams/PAGE.md). A release is to be a version tag that carries every poster as a file, with
-checksums and the pin they were drawn from, and a Pages site is to serve the posters of one release; the workflows
-for both are written and no release has been cut (`PLAN.md`, Phase 3). On a poster opened on its own, a name that
+[diagrams/PAGE.md](diagrams/PAGE.md). A release is a version tag that carries every poster as a file, with
+checksums and the pin they were drawn from, so a poster can be cited by release and fetched after the tree has
+moved on; the first is `v0.1.0`. [The Pages site](https://scottcochran.github.io/grh-lean-diagrams/) serves the
+posters of the latest release (`PLAN.md`, Phase 3). On a poster opened on its own, a name that
 has a card on the same poster
 or on another poster of the set is a link to it, and a file and line at the foot of a card link to the proof's
 repository at the pinned commit; inside this README's embed the poster draws the same and links nowhere.
@@ -92,7 +93,7 @@ pinned commit they do: every count of code lines in `CONTENTS.md`, every title, 
 | `PLAN.md` | what is planned, decided and done |
 | `CLAUDE.md`, `.claude/` | the rules every change keeps, and the poster recipe, for Claude Code sessions here |
 | `.github/workflows/posters.yml` | regenerates at the pin and fails on any byte that differs |
-| `.github/workflows/release.yml`, `pages.yml` | a release from a pushed `v*` tag, and the Pages site that serves one release; written, not yet run |
+| `.github/workflows/release.yml`, `pages.yml` | a release from a pushed `v*` tag, and the Pages site that serves one release |
 | `github-settings` | sets the repository's settings on GitHub that are not in the tree: the two rulesets (`main` is not rewritten, a `v*` tag is never moved), the Actions restrictions, Dependabot; its head says which calls wait on the repository being public |
 
 ## Skills

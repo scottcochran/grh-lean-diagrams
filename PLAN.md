@@ -2,8 +2,8 @@
 
 Written 2026.11.27, with the first six posters. It is a plan, not a record: nothing below is built unless the
 README says so. Phase 1 is built, and one poster of Phase 6, F3. Phase 2, the build in CI, has run and
-passed; that it fails when it should is untested. Phase 3, releases and a site, is written and has not run. The
-rest is planned.
+passed; that it fails when it should is untested. Phase 3, releases and a site, is done but for one
+test: `v0.1.0` is published and served. The rest is planned.
 
 This repository is patterned on [riemann-diagrams](https://github.com/scottcochran/riemann-diagrams), which draws
 Alpöge's Lean proof from a blueprint of it. The method is the same; the source is not. The differences are under
@@ -167,6 +167,19 @@ reports the site as public at `https://scottcochran.github.io/grh-lean-diagrams/
 nothing has been deployed. Two hand steps remain, in order: the custodian signs and pushes `v0.1.0`, which
 publishes the posters; then the release is checked against the tree and the site (`verify-release.py` of the
 plugin).
+
+**Done 2026.11.27, but for one test.** `v0.1.0` was cut from `5a0c6dc`, the head of `main`: an annotated tag,
+signed and pushed by the custodian, its signature good. `release.yml` ran once (run 46104328235) and every job
+passed on its first run: the tag checks, the posters check called from `posters.yml`, the release, and the
+build and deploy of `pages.yml`. The release has 9 assets, the seven SVGs, `pins.json` and `SHA256SUMS`, and its
+notes open with the tag message. `verify-release.py v0.1.0` reports that the 7 assets match the tree at the tag,
+that `pins.json` names `v0.1.0`, and that the site serves `v0.1.0`; `pins.json` is the workflow's own and is not
+compared with the tree. Read from the site as well: the index answers as HTML, a poster as `image/svg+xml`, and
+each of the seven SVGs is byte for byte the file at the tag. The posters are public from this release on, at
+`https://scottcochran.github.io/grh-lean-diagrams/`; the repository is still private, so the links the index
+makes to it are closed to other readers. Not tested: that a tag that is unannotated, off `main` or not the
+custodian's is refused. No such tag was pushed, and the tag ruleset would keep one from being removed
+afterwards.
 
 ### Phase 4: the other folders from the inside
 
