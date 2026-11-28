@@ -120,8 +120,9 @@ a `WARNING`, an `ERROR` or any byte that differs from the committed SVGs.
 through the GitHub API, checks the proof out sparse (the readable edition and the repository's `README.md`) and
 regenerates with Python 3.12. Its first run was on pull request 1 (run 46099567298, at commit `fd8cdbd`): the pin
 resolved to `72fead102f663d5c7a407964a13dc0cf9d977207`, the seven posters were regenerated with Python 3.12.16 on
-Linux, and the committed files were the regenerated ones, byte for byte; the job took 14 seconds. So a pull
-request that regenerates passes. The other half is untested: no pull request has moved the pin without
+Linux, and the committed files were the regenerated ones, byte for byte; the job took 14 seconds. It ran
+again on `main` when pull request 1 was merged (run 46099634890, at the merge commit `5d9b586`) and passed. So a
+pull request that regenerates passes. The other half is untested: no pull request has moved the pin without
 regenerating, so the workflow has not been seen to fail. Locally, Python 3.12.12 and 3.14.0 give the same bytes
 for all seven posters and the manifest.
 
@@ -209,7 +210,7 @@ method; it needs a published export or a build cache, so the first step is to as
 
 ## Open
 
-1. **The failing half of CI, and the first release.** Pull request 1 brings the posters to `main`. Phase 2 is
+1. **The failing half of CI, and the first release.** Pull request 1 brought the posters to `main`. Phase 2 is
    done when a branch that moves the pin without regenerating has been seen to fail, as riemann-diagrams tested
    its workflow on a throwaway branch; Phase 3 follows.
 2. **Whether upstream wants to hear of it.** The posters check the proof's documents against its files and found
