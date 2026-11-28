@@ -66,6 +66,22 @@ ruleset "main is not rewritten" <<'EOF'
  "rules": [{"type": "deletion"}, {"type": "non_fast_forward"}]}
 EOF
 
+# Pages, for the site that serves a release (.github/workflows/pages.yml): the source is GitHub Actions, and the
+# github-pages environment allows main (a run by hand) and v* tags (the call from release.yml). A Pages site is
+# public even while the repository is private: switching it on publishes nothing, and the first release deployed
+# publishes its posters, its pins.json and the rendered diagrams/README.md to anyone. Switched on 2026.11.27, at
+# the custodian's word. Each call is made only if what it makes is not there.
+gh api $R/pages >/dev/null 2>&1 || gh api -X POST $R/pages -f build_type=workflow -q '"pages: \(.build_type), public \(.public), \(.html_url)"'
+gh api -X PUT $R/environments/github-pages --input - >/dev/null <<'EOF'
+{"deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
+EOF
+policy() {
+    gh api $R/environments/github-pages/deployment-branch-policies -q '.branch_policies[] | "\(.name) \(.type)"' \
+        | grep -qxF "$1 $2" || gh api -X POST $R/environments/github-pages/deployment-branch-policies -f "name=$1" -f "type=$2" >/dev/null
+}
+policy main branch
+policy 'v*' tag
+
 # Optional: issues on, for reports of a wrong arrow or a broken link
 #gh repo edit $REPO --enable-issues
 
@@ -79,3 +95,5 @@ echo "actions: $(gh api $R/actions/permissions -q '"enabled \(.enabled), allowed
 echo "selected actions: $(gh api $R/actions/permissions/selected-actions)"
 echo "fork PR approval: $(gh api $R/actions/permissions/fork-pr-contributor-approval 2>&1 | head -1)"
 gh api $R/rulesets -q '.[] | "ruleset: \(.name) | \(.target) | \(.enforcement)"'
+echo "pages: $(gh api $R/pages -q '"\(.build_type), public \(.public), \(.html_url)"' 2>/dev/null || echo "not switched on")"
+gh api $R/environments/github-pages/deployment-branch-policies -q '.branch_policies[] | "pages may deploy from: \(.name) (\(.type))"'

@@ -1,0 +1,121 @@
+# Publish a release's posters to GitHub Pages, so a reader can open one in the browser, served as image/svg+xml,
+# rather than in GitHub's file viewer. The site holds the tag's diagrams/*.svg at the paths they have in the tree,
+# the release's pins.json, and an index: diagrams/README.md at the tag, rendered, above the list of the release's
+# posters from the manifest (tools/pages-index.py). Before it deploys, the job checks the files against the
+# release's SHA256SUMS, so the site is the release and nothing else. Pages holds one release at a time; the others
+# stay on their release pages.
+#
+# release.yml calls this with each new tag. Run it by hand (Actions, pages, Run workflow, from main) with an
+# existing tag to publish that release: an older one back, or one made before Pages was switched on. Only the
+# custodian may.
+#
+# Needs Pages set to "GitHub Actions" in the repository's settings, and the github-pages environment to allow
+# main (for a run by hand) and tags matching v* (for a call from release.yml); github-settings has the calls. A
+# Pages site is public even while the repository is private.
+#
+# Two jobs, as GitHub's own Pages workflow has them: build stages the site and uploads it, deploy publishes it.
+# riemann-diagrams found that with both in one job deploy-pages can list the artifact before it is registered; a
+# job boundary waits for it.
+#
+# A deployment is named by the commit the run is at (deploy-pages takes GITHUB_SHA, and has no input for it), and a
+# second deployment at a commit that already has one does not replace the site, though it reports success
+# (riemann-diagrams, v0.3.0). So the deploy job ends by reading pins.json from the site and fails unless it names
+# the tag. When it fails for this reason, push a commit to main and run this by hand from main with the tag.
+name: pages
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: The release tag to publish
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release tag to publish, e.g. v0.1.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: The tag is a release, and the run is the custodian's
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          [ "$GITHUB_ACTOR" = scottcochran ] || { echo "pages: only the custodian publishes"; exit 1; }
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "pages: $TAG is not vMAJOR.MINOR.PATCH"; exit 1; }
+          gh release view "$TAG" --json tagName -q .tagName >/dev/null || { echo "pages: $TAG has no release"; exit 1; }
+      - uses: actions/checkout@v5
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+      - name: Stage the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          tag=$TAG
+          mkdir -p site/diagrams
+          cp diagrams/*.svg site/diagrams/
+          touch site/.nojekyll
+          gh release download "$tag" -p pins.json -p SHA256SUMS -D release
+          # the site must be the release: every SVG at the tag, under its release name, and pins.json, as summed
+          mkdir check
+          cp diagrams/*.svg check/
+          cp release/pins.json release/SHA256SUMS check/
+          (cd check && sha256sum --strict -c SHA256SUMS)
+          [ "$(ls check/*.svg | wc -l)" = "$(grep -c '\.svg$' release/SHA256SUMS)" ] || { echo "pages: the tag has SVGs the release does not"; exit 1; }
+          cp release/pins.json site/
+          python3 tools/pages-index.py "$tag" > site/index.html
+          find site -type f | sort
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v6     # needs the pages permission, which only this job has
+      - id: deploy
+        uses: actions/deploy-pages@v5
+      - name: The site serves the tag just published
+        env:
+          TAG: ${{ inputs.tag }}
+          URL: ${{ steps.deploy.outputs.page_url }}
+        run: |
+          served=""
+          for i in $(seq 1 12); do
+            # a query string of its own each time, so that no cached copy answers
+            served=$(curl -fsS "${URL%/}/pins.json?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$i" \
+              | python3 -c 'import json, sys; print(json.load(sys.stdin)["tag"])' || true)
+            if [ "$served" = "$TAG" ]; then echo "pages: the site serves $TAG"; exit 0; fi
+            echo "pages: the site serves ${served:-nothing readable}, not $TAG; checking again in 10 s"
+            sleep 10
+          done
+          echo "::error::pages: the deployment reported success, but the site still serves ${served:-nothing readable}," \
+               "not $TAG. If this commit ($GITHUB_SHA) already had a Pages deployment, push a commit to main and" \
+               "run pages by hand from main with $TAG (see the head of pages.yml)."
+          exit 1
