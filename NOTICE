@@ -5,8 +5,9 @@ This repository is dual-licensed by content type.
 
 Source code and tooling -- the poster generator and its modules
 (diagrams/gen-diagrams.py and diagrams/src/), the scripts in tools/,
-the CI workflow (.github/), and the repository's configuration
-(pyproject.toml, uv.lock, proof-posters.toml, .gitignore) -- are
+the CI workflow (.github/), the settings script (github-settings), and
+the repository's configuration (pyproject.toml, uv.lock,
+proof-posters.toml, .gitignore) -- are
 licensed under the Apache License, Version 2.0. See LICENSE.
 
 Documentation -- the Markdown (.md) prose, and the rendered diagrams
