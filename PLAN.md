@@ -2,7 +2,8 @@
 
 Written 2026.11.27, with the first six posters. It is a plan, not a record: nothing below is built unless the
 README says so. Phase 1 is built, and one poster of Phase 6, F3. Phase 2, the build in CI, has run and
-passed once; that it fails when it should is untested. The rest is planned.
+passed; that it fails when it should is untested. Phase 3, releases and a site, is written and has not run. The
+rest is planned.
 
 This repository is patterned on [riemann-diagrams](https://github.com/scottcochran/riemann-diagrams), which draws
 Alpöge's Lean proof from a blueprint of it. The method is the same; the source is not. The differences are under
@@ -130,7 +131,8 @@ for all seven posters and the manifest.
 
 As riemann-diagrams' Phase 5: a release is an annotated, signed `vMAJOR.MINOR.PATCH` tag on `main`, pushed by the
 custodian, never moved, and a workflow builds from the tag, writes `pins.json` and `SHA256SUMS`, and publishes the
-SVGs as assets; a Pages workflow serves them. Neither workflow is written. The numbers would mean:
+SVGs as assets; a Pages workflow serves them. A published release is not edited: one found wrong gets a successor
+tag. The numbers mean:
 
 | Part | When it changes | What a reader of a cited poster has to do |
 |---|---|---|
@@ -138,7 +140,33 @@ SVGs as assets; a Pages workflow serves them. Neither workflow is written. The n
 | MINOR | `GRH_COMMIT` moves, a poster is added or removed, or an `EXPECTED` or `PATH` changes | Re-read the posters the tag message names |
 | PATCH | Layout, wording or library changes; the pin and every `EXPECTED` and `PATH` unchanged | Nothing: the same cards and arrows, drawn again |
 
-Before 1.0, releases stay at `0.x`. The first release would be the six posters of Phase 1.
+Before 1.0, releases stay at `0.x`. The first release, `v0.1.0`, would be the seven posters now on `main`.
+
+- **`release.yml`** runs on a pushed `v*` tag. It refuses a tag that is not the custodian's, not annotated, not
+  `vMAJOR.MINOR.PATCH` or not on `main`; runs `posters.yml` on the tag; writes `pins.json`
+  (`tools/release-pins.py`: the tag, `GRH_COMMIT` and the commit it resolves to, this repository's commit, the
+  Python, the run) and `SHA256SUMS`; creates the release with the SVGs, the two files and notes
+  (`tools/release-notes.py`); then calls `pages.yml`.
+- **`pages.yml`** publishes one release to GitHub Pages: the tag's SVGs at their paths in the tree, `pins.json`, and
+  an index (`tools/pages-index.py`: `diagrams/README.md` at the tag, rendered, above the list of posters). It
+  checks every file against the release's `SHA256SUMS` before it deploys, and reads `pins.json` back from the
+  live site afterwards, failing unless it names the tag. It can be run by hand from `main` with an existing tag.
+- **The site is public.** A Pages site is public even while the repository is private. Switching Pages on
+  publishes nothing; the first release deployed publishes its posters, its `pins.json` and the rendered
+  `diagrams/README.md`. Both steps are the custodian's to decide; `github-settings` has the calls.
+
+**Done when** `v0.1.0` is published from a tag by the workflow, its `SHA256SUMS` matches the committed SVGs at the
+tagged commit, the site serves that tag, and a tag that is unannotated or off `main` is refused.
+
+**Written 2026.11.27, not run.** Both workflows and the three scripts are in the tree. The staging steps were
+rehearsed locally under a stand-in tag name, with no tag made: `pins.json`, `SHA256SUMS` over the seven SVGs and
+`pins.json`, the notes, and the index page, which was opened in a browser. What only a run can show has not been
+seen: the tag checks, the release, the deployment and the site. Pages was switched on the same day, at the
+custodian's word: the source is GitHub Actions, the `github-pages` environment allows `main` and `v*` tags, GitHub
+reports the site as public at `https://scottcochran.github.io/grh-lean-diagrams/`, and it answers 404, since
+nothing has been deployed. Two hand steps remain, in order: the custodian signs and pushes `v0.1.0`, which
+publishes the posters; then the release is checked against the tree and the site (`verify-release.py` of the
+plugin).
 
 ### Phase 4: the other folders from the inside
 
@@ -210,9 +238,12 @@ method; it needs a published export or a build cache, so the first step is to as
 
 ## Open
 
-1. **The failing half of CI, and the first release.** Pull request 1 brought the posters to `main`. Phase 2 is
-   done when a branch that moves the pin without regenerating has been seen to fail, as riemann-diagrams tested
-   its workflow on a throwaway branch; Phase 3 follows.
+1. **The failing half of CI.** Phase 2 is done when a branch that moves the pin without regenerating has been
+   seen to fail, as riemann-diagrams tested its workflow on a throwaway branch.
+5. **Whether the repository itself becomes public.** Pages is on, so the posters are public from the first
+   release, while the tree, the release pages and the links the site's index makes to them are not. Making the
+   repository public is the custodian's call; it would also let the three settings `github-settings` marks
+   "public only" apply.
 2. **Whether upstream wants to hear of it.** The posters check the proof's documents against its files and found
    them in agreement everywhere they looked. That is worth a note to the authors, and so would be any
    disagreement a later poster finds.

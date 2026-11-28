@@ -43,7 +43,10 @@ Open them on their own and zoom in.
 
 What on a poster is quoted, what is computed and what is written here is set out in
 [diagrams/TEXT.md](diagrams/TEXT.md); why the light theme's page is a 93% grey, in
-[diagrams/PAGE.md](diagrams/PAGE.md). On a poster opened on its own, a name that has a card on the same poster
+[diagrams/PAGE.md](diagrams/PAGE.md). A release is to be a version tag that carries every poster as a file, with
+checksums and the pin they were drawn from, and a Pages site is to serve the posters of one release; the workflows
+for both are written and no release has been cut (`PLAN.md`, Phase 3). On a poster opened on its own, a name that
+has a card on the same poster
 or on another poster of the set is a link to it, and a file and line at the foot of a card link to the proof's
 repository at the pinned commit; inside this README's embed the poster draws the same and links nowhere.
 
@@ -84,11 +87,12 @@ pinned commit they do: every count of code lines in `CONTENTS.md`, every title, 
 | `diagrams/src/grh.py` | reads the proof at the pin: the Lean files as text, and the documents' tables |
 | `diagrams/src/lib.py`, `cards.py`, `topic.py` | the drawing library, the card and the arrow router, and the folder poster |
 | `diagrams/src/d_*.py` | one module for each poster, with what it expects the source to say |
-| `tools/` | `build-fonts.py`, which builds the embedded fonts and their metrics, and `measure-page.py` |
+| `tools/` | `build-fonts.py`, which builds the embedded fonts and their metrics; `measure-page.py`; and what the release and Pages workflows run: `release-pins.py`, `release-notes.py`, `pages-index.py` |
 | `proof-posters.toml` | where the `proof-posters` skills find this repository's pin, checks and build |
 | `PLAN.md` | what is planned, decided and done |
 | `CLAUDE.md`, `.claude/` | the rules every change keeps, and the poster recipe, for Claude Code sessions here |
 | `.github/workflows/posters.yml` | regenerates at the pin and fails on any byte that differs |
+| `.github/workflows/release.yml`, `pages.yml` | a release from a pushed `v*` tag, and the Pages site that serves one release; written, not yet run |
 | `github-settings` | sets the repository's settings on GitHub that are not in the tree: the two rulesets (`main` is not rewritten, a `v*` tag is never moved), the Actions restrictions, Dependabot; its head says which calls wait on the repository being public |
 
 ## Skills
