@@ -3,20 +3,25 @@
 # sets them there. Needs the gh CLI, signed in as an admin of the repository. Safe to run again: every call sets a
 # state, and a ruleset that already exists is left as it is.
 #
-# Applied 2026.11.27, while the repository was private. Three calls were refused or had no effect then, and are
-# marked "public only" below; run the script again once the repository is public and they should go through. A
-# call that fails prints GitHub's message and the script carries on.
+# Applied 2026.11.27, first while the repository was private and again, the same day, once it was public. Two
+# calls are refused for a private repository and are marked "public only" below; both went through on the second
+# run. A call that fails prints GitHub's message and the script carries on.
 set -u
 REPO=scottcochran/grh-lean-diagrams
 R=repos/$REPO
 
-# Secret scanning: also the generic (non-provider) patterns. Public only: on the private repository GitHub
-# accepted the call and the setting read back empty.
+# Secret scanning, with push protection. A repository that was private when it was made does not get them on
+# becoming public. On the private repository the call was accepted and read back empty.
+gh api -X PATCH $R --input - >/dev/null <<'EOF'
+{"security_and_analysis": {"secret_scanning": {"status": "enabled"}, "secret_scanning_push_protection": {"status": "enabled"}}}
+EOF
+# Also the generic (non-provider) patterns. GitHub accepts the call and the setting reads back disabled, here as
+# on riemann-diagrams, whose script makes the same call: it has never taken effect on either.
 gh api -X PATCH $R --input - >/dev/null <<'EOF'
 {"security_and_analysis": {"secret_scanning_non_provider_patterns": {"status": "enabled"}}}
 EOF
 
-# Private vulnerability reporting. Public only: 404 on the private repository.
+# Private vulnerability reporting. Public only: 404 on the private repository; enabled since.
 gh api -X PUT $R/private-vulnerability-reporting
 
 # Dependabot alerts, and security-update PRs for them
@@ -34,8 +39,8 @@ gh api -X PUT $R/actions/permissions/selected-actions --input - <<'EOF'
 {"github_owned_allowed": true, "verified_allowed": true, "patterns_allowed": []}
 EOF
 
-# Fork PRs: every outside contributor's workflow run waits for your approval. Public only: GitHub answers "Fork PR
-# approval is not allowed for private repositories."
+# Fork PRs: every outside contributor's workflow run waits for your approval. Public only: for a private
+# repository GitHub answers "Fork PR approval is not allowed for private repositories"; set since.
 gh api -X PUT $R/actions/permissions/fork-pr-contributor-approval --input - <<'EOF'
 {"approval_policy": "all_external_contributors"}
 EOF
@@ -88,7 +93,8 @@ policy 'v*' tag
 # Read everything back
 echo "--- as GitHub has it now"
 echo "visibility: $(gh api $R -q '.visibility')"
-echo "security_and_analysis: $(gh api $R -q '.security_and_analysis')"
+gh api $R -q '.security_and_analysis | to_entries[] | "\(.key): \(.value.status)"'
+echo "private vulnerability reporting: $(gh api $R/private-vulnerability-reporting 2>&1 | head -1)"
 echo "delete_branch_on_merge: $(gh api $R -q '.delete_branch_on_merge')"
 echo "automated security fixes: $(gh api $R/automated-security-fixes)"
 echo "actions: $(gh api $R/actions/permissions -q '"enabled \(.enabled), allowed \(.allowed_actions)"')"

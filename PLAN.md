@@ -176,8 +176,8 @@ notes open with the tag message. `verify-release.py v0.1.0` reports that the 7 a
 that `pins.json` names `v0.1.0`, and that the site serves `v0.1.0`; `pins.json` is the workflow's own and is not
 compared with the tree. Read from the site as well: the index answers as HTML, a poster as `image/svg+xml`, and
 each of the seven SVGs is byte for byte the file at the tag. The posters are public from this release on, at
-`https://scottcochran.github.io/grh-lean-diagrams/`; the repository is still private, so the links the index
-makes to it are closed to other readers. Not tested: that a tag that is unannotated, off `main` or not the
+`https://scottcochran.github.io/grh-lean-diagrams/`; the repository was private when the release was cut and was
+made public later the same day ("Open", 5), so the links the index makes to it now open. Not tested: that a tag that is unannotated, off `main` or not the
 custodian's is refused. No such tag was pushed, and the tag ruleset would keep one from being removed
 afterwards.
 
@@ -253,10 +253,13 @@ method; it needs a published export or a build cache, so the first step is to as
 
 1. **The failing half of CI.** Phase 2 is done when a branch that moves the pin without regenerating has been
    seen to fail, as riemann-diagrams tested its workflow on a throwaway branch.
-5. **Whether the repository itself becomes public.** Pages is on, so the posters are public from the first
-   release, while the tree, the release pages and the links the site's index makes to them are not. Making the
-   repository public is the custodian's call; it would also let the three settings `github-settings` marks
-   "public only" apply.
+5. **The repository is public**, since 2026.11.27, at the custodian's word, after `v0.1.0`. Before the change
+   the history was read for what it would show: the commit emails are the ones riemann-diagrams' public history
+   already carries, and no committed file at any commit holds a local path, a token or a key. The links the
+   site's index makes to the tree and to the release page now open for any reader. `github-settings` was run
+   again: private vulnerability reporting and the approval of fork pull requests, both refused before, are set,
+   and secret scanning with push protection is on, as on riemann-diagrams. Scanning for generic patterns still
+   reads back disabled, there as here. Nothing is left open under this item.
 2. **Whether upstream wants to hear of it.** The posters check the proof's documents against its files and found
    them in agreement everywhere they looked. That is worth a note to the authors, and so would be any
    disagreement a later poster finds.
