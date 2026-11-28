@@ -1,0 +1,71 @@
+grh-lean-diagrams
+Copyright 2026 William Scott Cochran
+
+This repository is dual-licensed by content type.
+
+Source code and tooling -- the poster generator and its modules
+(diagrams/gen-diagrams.py and diagrams/src/), the scripts in tools/,
+the CI workflow (.github/), and the repository's configuration
+(pyproject.toml, uv.lock, proof-posters.toml, .gitignore) -- are
+licensed under the Apache License, Version 2.0. See LICENSE.
+
+Documentation -- the Markdown (.md) prose, and the rendered diagrams
+(diagrams/*.svg), to the extent that they are this repository's own
+work -- is licensed under the Creative Commons Attribution 4.0
+International License (CC BY 4.0). See LICENSE-DOCS.
+
+  SPDX-License-Identifier: Apache-2.0      (code)
+  SPDX-License-Identifier: CC-BY-4.0       (documentation)
+
+Material taken from TOPAK by way of riemann-diagrams -- the drawing
+library diagrams/src/lib.py, and the card and arrow code in
+diagrams/src/cards.py -- keeps the licence it has there (Apache-2.0),
+as its header says.
+
+The fonts in diagrams/src/fonts/, which every poster embeds, are
+subsets of Noto Sans, Noto Sans Mono and Noto Sans Math, Copyright
+2022 The Noto Project Authors, licensed under the SIL Open Font
+License, Version 1.1 (diagrams/src/fonts/OFL.txt). They are not this
+repository's work and are covered by neither license above; the OFL
+applies to the fonts, not to the posters drawn with them. The advance
+widths in diagrams/src/metrics.py are read from them by
+tools/build-fonts.py.
+
+What the diagrams quote is not this repository's work.
+
+  * The Lean declarations (names, signatures, proof terms of
+    Main.lean, docstrings, file heads, file paths and line numbers) and
+    the documents (README.md, GUIDE.md, CONTENTS.md, INDEX.md,
+    REFERENCES.md) drawn and quoted on the posters are read at build
+    time from the repository lsernau/grh-lean
+    (https://github.com/lsernau/grh-lean), "GRH: a Lean 4 proof of the
+    Generalized Riemann Hypothesis for Dirichlet L-functions",
+    Copyright 2026 Anthropic, PBC, licensed under the Apache License,
+    Version 2.0. They are quoted under that licence, abridged where
+    marked with an ellipsis, with Markdown emphasis removed and line
+    breaks changed; every quotation is marked as one and links to the
+    file it is from, at the commit it was read at. The quotations stay
+    under the Apache License, Version 2.0; the CC BY 4.0 above covers
+    the posters' own layout, wording and counts, and a poster may be
+    redistributed with both notices kept.
+
+  * That repository's NOTICE says of itself that it is a rewriting of
+    Levent Alpöge's Lean proof (https://alpo.ge/remark.pdf), that
+    src/Statements.lean and the names and types of the five theorems in
+    src/Main.lean are taken from that proof unchanged, and that some
+    declarations adapt Mathlib (Apache License, Version 2.0; its
+    ATTRIBUTION.md lists them). The posters quote Statements.lean and
+    the five theorems.
+
+  * The mathematics the diagrams describe is not this repository's. A
+    diagram here says nothing about whether the formal proof is
+    correct.
+
+This repository contains no file of lsernau/grh-lean: the posters are
+generated from a checkout of it, and what they quote is in the SVGs.
+
+Third-party software is not part of this repository and is not covered
+by either license: the uv-managed Python the generator runs under, and
+fontTools and Brotli, which tools/build-fonts.py uses to build the
+fonts, are each under their own licence. The poster generator uses the
+Python standard library only.

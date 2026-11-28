@@ -1,0 +1,60 @@
+# grh-lean-diagrams
+
+Generated SVG posters of the Lean proof of the Generalized Riemann Hypothesis for Dirichlet L-functions in
+lsernau/grh-lean, read from that repository at a pinned commit: the Lean files of its readable edition and the
+documents beside them. The build fails when the files no longer say what a poster draws. `README.md` says what
+each poster shows, `diagrams/README.md` what is checked, `PLAN.md` what is planned, decided and done. The
+repository is patterned on `../riemann-diagrams`; `PLAN.md`, "Decisions", says where it departs from it.
+
+## Rules every change keeps
+
+From `PLAN.md`, "Rules the design keeps". Read them there in full before changing a poster.
+
+1. Every node is read from the files at build time. A poster's own words are marked as its own.
+2. The arrows are checked. Each poster records what it expects, so a source change is a failing check, never a
+   silent redraw.
+3. The source is pinned (`GRH_COMMIT` in `diagrams/src/grh.py`). Moving it is deliberate: bump, regenerate, fix
+   what the checks report.
+4. The output is deterministic, and CI fails on the first byte that differs.
+5. No Lean is built. Declarations and the names between them are read from the source text, never claimed
+   proved or resolved as Lean resolves them. Imports are exact.
+6. Standard library only for the posters, on Python 3.12+.
+7. The light page is a grey matched to the content's mean luminance (`diagrams/PAGE.md`).
+
+And:
+
+- **Never loosen a check.** Fix a failure by recording what the source now says, traced to a source line.
+- **Never touch a published release or tag:** no edits, moves, deletions or re-creations, and no suggesting them.
+  A wrong release gets a successor. The custodian (scottcochran) signs and pushes tags. Draft the message; don't
+  push. No release exists yet (`PLAN.md`, Phase 3).
+- **Stage files by name**, never a directory. Keep notes out of the tree.
+- Run Python with `uv run`. The generator is `uv run python diagrams/gen-diagrams.py`. Any WARNING or ERROR is a
+  failure. An exit of 1 with a NOTE means anchors moved: run it again.
+- The source is a checkout of lsernau/grh-lean at the pin, at `../grh-lean` or wherever `GRH_LEAN` points (the
+  top of the checkout, the directory that holds `grh/`). CI's sparse checkout needs `grh/` and the `README.md`
+  at the top.
+- A character outside the embedded fonts is a WARNING. Add it to `WANT` in `tools/build-fonts.py` and rebuild
+  the fonts and `diagrams/src/metrics.py`; the script's head says how.
+
+## House style
+
+For READMEs, `PLAN.md` notes, commit messages and tag messages: plain and exact. Give numbers with what they count
+("79 of 79 names"), name the pin by name and value, and say what was not checked. No praise words, no hype. Commit
+subjects are `<area>: <what changed>` or `Phase <n><x>: <poster>, <what it shows>`. The body says what moved and
+what the build now checks.
+
+## Skills
+
+The general method is the `proof-posters` plugin that riemann-diagrams publishes, enabled for this repository by
+`.claude/settings.json`. It reads this repository's paths from `proof-posters.toml`. The poster recipe is this
+repository's own, in `.claude/skills/`.
+
+| Skill | When |
+|---|---|
+| `proof-posters:moving-pins` | the proof's repository moved; `GRH_COMMIT` or `README_SHA256` fails |
+| `proof-posters:recording-expectations` | the method for any poster: read, record, compare both ways, four kinds of sentence, deterministic |
+| `proof-posters:linking-posters` | posters are linked, a link lands on nothing, or a target should be framed when a link opens it |
+| `proof-posters:extracting-lean-deps` | the references Lean records are wanted (`PLAN.md`, Phase 5); nothing here reads them yet |
+| `proof-posters:linking-papers` | F2's citations are to be linked to papers (`PLAN.md`, Phase 6); there is no papers file yet |
+| `proof-posters:cutting-releases` | a release is due (`PLAN.md`, Phase 3); there is no release workflow yet |
+| `drawing-posters` | a poster is added, or its layout or wording changes |

@@ -1,0 +1,719 @@
+"""Reading the proof at its pinned commit: the Lean files of the readable edition and the documents beside them.
+
+Everything a diagram says about the proof is derived here from the files, strictly: a checkout at another commit
+than the one the diagrams were written against, a document whose tables no longer parse, a file CONTENTS.md lists
+that the tree does not have, or a count of code lines that differs from the document's raises, so the generator
+prints ERROR instead of drawing something stale.
+
+No Lean is built. A declaration is found by its keyword at the start of a line, its full name by the `namespace`
+lines around it, its signature by the text up to the first `:=` outside brackets. That is a reading of the source
+text: it does not elaborate anything, and it does not know what `open`, `variable` or a notation does to a name.
+The imports are exact, because `import` lines are.
+
+  load()                 the proof (Proof), after the commit check; read once per run
+  Proof.files            every Lean file: title, head, imports, declarations, code lines
+  Proof.contents         CONTENTS.md: every file with its title and count of code lines, by topic and section
+  Proof.topics           GUIDE.md, the table of the topics of `New`
+  Proof.glossary, .letters, .sizes   GUIDE.md, sections 2 and 3
+  Proof.last_step, .steps, .known    INDEX.md, its three tables of results
+  Proof.references       REFERENCES.md: the citations that were compared with their sources, and the counts
+  Proof.main             Main.lean, Statements.lean and comparator.json
+  Proof.resolve(name)    a name as the documents write it (`D.enough_forms`) to the declarations it may mean
+  Proof.names(a, b)      whether the source text of declaration b names declaration a
+  rich(md)               Markdown of the documents and docstrings to the drawing library's rich text
+"""
+import collections
+import functools
+import hashlib
+import json
+import os
+import pathlib
+import re
+import subprocess
+
+import lib
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]          # grh-lean-diagrams
+CHECKOUT = pathlib.Path(os.environ.get("GRH_LEAN") or ROOT.parent / "grh-lean")
+
+# The state the diagrams were written against: the commit of the proof's repository every file is read from. The
+# build fails if the checkout is at another commit; bump it after reading what changed. CI checks the proof out at
+# exactly this (.github/workflows/posters.yml).
+GRH_COMMIT = "72fead102f"
+REPO = "lsernau/grh-lean"
+REPO_URL = "https://github.com/" + REPO
+EDITION = "grh"            # the readable edition, the folder of the repository every poster is drawn from
+# README.md of the edition, whose section "Checks" R1's band 5 quotes and its subtitle frames. The build fails if the file no
+# longer hashes to this, so that the band's own cards are re-read against the new text rather than left standing.
+README_SHA256 = "2b4950f6495cd801359292328c932a0cb8aaf3e6deafd67460e85825e5de6a7a"
+
+KINDS = ("theorem", "lemma", "def", "abbrev", "structure", "class", "instance", "inductive")
+TOP_FOLDERS = ("New", "Lib")
+# One colour per folder of the argument, the same on every poster; all of `Lib` is grey, the three files at the top
+# (Main, Statements, New/Main) amber. The hues carry no meaning beyond telling the folders apart.
+FOLDER_ACCENT = {"New/Reduction": "blue", "New/Derivatives": "teal", "New/UpperBound": "green",
+                 "New/Spanning": "violet", "New/Determinant": "brown", "New/OneLift": "pink",
+                 "New/Congruences": "red", "New/Appendix": "grey", "New/Main": "amber", "Main": "amber",
+                 "Statements": "amber"}
+
+
+def accent(path):
+    """The colour of a file, by its folder."""
+    return FOLDER_ACCENT.get("/".join(path.split("/")[:2]), "grey")
+
+
+# ------------------------------------------------------------------------------------------------ git
+def git_rev(path, pin, what):
+    """The full commit of a checkout, checked against `pin`."""
+    out = subprocess.run(["git", "-C", str(path), "rev-parse", "HEAD"], capture_output=True, text=True)
+    if out.returncode:
+        raise ValueError(f"{path}: not a git checkout; set GRH_LEAN to a checkout of {REPO}")
+    full = out.stdout.strip()
+    if not full.startswith(pin):
+        raise ValueError(f"{what} is at {full[:10]}, the diagrams were written against {pin}")
+    return full
+
+
+def git_at(path, pin, what):
+    """The commit of a checkout, ten characters, checked against `pin`; a dirty tree gets a trailing +. A fixed
+    length, not git's --short, so that two checkouts with different object counts print the same."""
+    full = git_rev(path, pin, what)
+    dirty = subprocess.run(["git", "-C", str(path), "status", "--porcelain"], capture_output=True, text=True).stdout
+    return full[:10] + ("+" if dirty.strip() else "")
+
+
+def linked(url, text):
+    """A link run, or the text alone when there is no target."""
+    return f"[[@{url}|{text}]]" if url else text
+
+
+# ------------------------------------------------------------------------------------------------ Lean, as text
+_T0 = re.compile(r"/-|--")
+_TN = re.compile(r"/-|-/")
+_MODS = r"(?:(?:private|protected|noncomputable|nonrec|scoped|local|public|unsafe|partial)\s+)*"
+_DECL = re.compile(r"^(?:@\[[^\]\n]*\]\s*)*" + _MODS + r"(theorem|lemma|def|abbrev|structure|class|instance|inductive)\b"
+                   r"[ \t]*(?:\([^)\n]*\)[ \t]*)?([^\s({\[:⦃]*)")
+_SCOPE = re.compile(r"^(?:noncomputable\s+|public\s+|private\s+|@\[expose\]\s+)*(namespace|section|mutual)\b[ \t]*(\S*)")
+_END = re.compile(r"^end\b[ \t]*(\S*)")
+_FIELD = re.compile(r"^  ((?:[^\W\d][\w'!?₀-₉]*[ \t]+)*[^\W\d][\w'!?₀-₉]*)[ \t]*(?:[(\[{⦃][^:]*)?:(?!=)")
+_IDENT = re.compile(r"[^\W\d][\w.'!?₀-₉]*")
+
+
+def strip_comments(text):
+    """-> (code, blocks). code: the text with every comment replaced by spaces, line breaks kept, so that a
+    position in it is a position in the file. blocks: the (start, end) of every block comment, docstrings and
+    module docs among them. A `--` or `/-` inside a string literal would be read as a comment; the proof has none
+    that changes a count (the code lines counted here are checked against CONTENTS.md, file by file)."""
+    out, blocks, pos, n = [], [], 0, len(text)
+    while True:
+        m = _T0.search(text, pos)
+        if not m:
+            out.append(text[pos:])
+            break
+        out.append(text[pos:m.start()])
+        if m.group() == "--":
+            e = text.find("\n", m.start())
+            e = n if e < 0 else e
+            out.append(" " * (e - m.start()))
+            pos = e
+            continue
+        depth, p = 1, m.end()
+        while depth:
+            k = _TN.search(text, p)
+            if not k:
+                raise ValueError("a block comment is not closed")
+            depth += 1 if k.group() == "/-" else -1
+            p = k.end()
+        blocks.append((m.start(), p))
+        out.append(re.sub(r"[^\n]", " ", text[m.start():p]))
+        pos = p
+    return "".join(out), blocks
+
+
+def _signature(lines, i):
+    """The lines of the declaration that starts at code line i, up to the first `:=`, `where` or `|` outside
+    brackets: what it states, without its proof or body. -> (lines, the index of the line it ends on)."""
+    depth, out = 0, []
+    for j in range(i, min(i + 60, len(lines))):
+        ln = lines[j]
+        if j > i and (not ln.strip() or not ln.startswith((" ", "\t"))):
+            return out, j - 1
+        k, cut = 0, None
+        while k < len(ln):
+            ch = ln[k]
+            if ch in "([{⟨⦃":
+                depth += 1
+            elif ch in ")]}⟩⦄":
+                depth -= 1
+            elif depth <= 0:
+                if ln.startswith(":=", k) or (ch == "|" and not ln[:k].strip()):
+                    cut = k
+                    break
+                if ln.startswith("where", k) and (k == 0 or ln[k - 1] in " \t") and not ln[k + 5:].strip():
+                    cut = k
+                    break
+            k += 1
+        if cut is not None:
+            if ln[:cut].strip():
+                out.append(ln[:cut].rstrip())
+            return out, j
+        out.append(ln.rstrip())
+    return out, min(i + 59, len(lines) - 1)
+
+
+class Decl:
+    """One declaration, as the text gives it."""
+
+    def __init__(self, name, kind, file, line, written):
+        self.name, self.kind, self.file, self.line, self.written = name, kind, file, line, written
+        self.doc = None          # its docstring, Markdown
+        self.sig = []            # the lines of its signature
+        self.end = line          # the last line of its text: the line before the next declaration's
+        self.last = name.rsplit(".", 1)[-1]
+
+    def __repr__(self):
+        return f"<{self.kind} {self.name} {self.file}:{self.line}>"
+
+
+class File:
+    """One Lean file of the edition. path: `New/Reduction/MainInequality`; module: the same with dots."""
+
+    def __init__(self, path, text, modules):
+        self.path, self.module = path, path.replace("/", ".")
+        self.text = text
+        self.n_lines = text.count("\n") + (0 if text.endswith("\n") or not text else 1)
+        code, blocks = strip_comments(text)
+        self.code = code.split("\n")
+        self.code_lines = sum(1 for ln in self.code if ln.strip())
+        raw = text.split("\n")
+        self.raw = raw
+        imports = [m.group(1) for ln in self.code for m in [re.match(r"import\s+(\S+)", ln)] if m]
+        self.imports = [m.replace(".", "/") for m in imports if m in modules]
+        self.outside = [m for m in imports if m not in modules]
+        # the module doc at the head of the file: its title, its text, its sections
+        self.title, self.head = None, ""
+        offs, pos = [], 0
+        for ln in raw:
+            offs.append(pos)
+            pos += len(ln) + 1
+        line_of = lambda p: _bisect(offs, p)
+        docs = {}                # the line a docstring ends on -> its text
+        for a, b in blocks:
+            blk = text[a:b]
+            if blk.startswith("/-!") and self.title is None:
+                body = blk[3:-2].strip("\n")
+                m = re.match(r"\s*# (.+)", body)
+                if m:
+                    self.title = " ".join(m.group(1).split())
+                    self.head = body[m.end():].strip("\n")
+            elif blk.startswith("/--"):
+                docs[line_of(b - 1)] = blk[3:-2].strip()
+        # the declarations, with the namespaces around them
+        self.decls = []
+        stack = []
+        pending = None           # the docstring waiting for its declaration
+        for i, ln in enumerate(self.code):
+            if i in docs:
+                pending = docs[i]
+            if not ln or ln[0] in " \t":
+                continue
+            m = _SCOPE.match(ln)
+            if m:
+                stack.append((m.group(1), m.group(2) if m.group(1) == "namespace" else None))
+                continue
+            m = _END.match(ln)
+            if m:
+                if stack:
+                    stack.pop()
+                continue
+            m = _DECL.match(ln)
+            if not m:
+                if not ln.startswith(("@[", "open ", "set_option ", "variable ", "include ", "omit ", "attribute ",
+                                      "seal ", "unseal ", "universe ", "local ", "scoped ")):
+                    pending = None
+                continue
+            kind, written = m.group(1), m.group(2)
+            written = re.sub(r"\.\{[^}]*\}$", "", written)
+            if not written:
+                pending = None
+                continue             # an instance without a name
+            if written.startswith("_root_."):
+                name = written[7:]
+            else:
+                name = ".".join([n for k, n in stack if k == "namespace" and n] + [written])
+            d = Decl(name, kind, path, i + 1, written)
+            d.doc, pending = pending, None
+            d.sig, _ = _signature(self.code, i)
+            self.decls.append(d)
+        for d, nxt in zip(self.decls, self.decls[1:] + [None]):
+            d.end = (nxt.line - 1) if nxt else len(self.code)
+        # the fields of the structures and classes: the lines indented by two spaces after `where`, up to the
+        # first line that is not indented, each `names : type` or `name (binders) : type`
+        self.fields = []
+        for d in self.decls:
+            if d.kind not in ("structure", "class"):
+                continue
+            _, last = _signature(self.code, d.line - 1)
+            if not self.code[last].rstrip().endswith("where"):
+                continue
+            for j in range(last + 1, d.end):
+                ln = self.code[j]
+                if ln.strip() and not ln.startswith(" "):
+                    break
+                m = _FIELD.match(ln)
+                if m:
+                    for name in m.group(1).split():
+                        fd = Decl(d.name + "." + name, "field", path, j + 1, name)
+                        fd.end = j + 1
+                        self.fields.append(fd)
+
+    def paragraphs(self):
+        """The paragraphs of the head before its first section (`## …`)."""
+        body = re.split(r"^## ", self.head, flags=re.M)[0]
+        return paragraphs(body)
+
+    def section(self, title):
+        """The text of the head's section `## title`, or None."""
+        m = re.search(r"^## " + re.escape(title) + r"\s*\n(.*?)(?=^## |\Z)", self.head, re.M | re.S)
+        return m.group(1).strip() if m else None
+
+
+def _bisect(offs, p):
+    lo, hi = 0, len(offs) - 1
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        if offs[mid] <= p:
+            lo = mid
+        else:
+            hi = mid - 1
+    return lo
+
+
+# ------------------------------------------------------------------------------------------------ Markdown
+def split_row(line):
+    """The cells of a Markdown table row; a `|` inside a code span does not end a cell, nor does an escaped one
+    (`\\|`), which is read as `|`."""
+    cells, cur, code = [], [], False
+    for ch in line.strip().replace("\\|", "\x00"):
+        if ch == "`":
+            code = not code
+        if ch == "\x00":
+            cur.append("|")
+        elif ch == "|" and not code:
+            cells.append("".join(cur).strip())
+            cur = []
+        else:
+            cur.append(ch)
+    cells.append("".join(cur).strip())
+    if cells[0] or cells[-1]:
+        raise ValueError(f"not a table row: {line[:80]!r}")
+    return cells[1:-1]
+
+
+def table_after(text, heading, cols, what):
+    """The rows of the first table after `heading` in `text`, each a list of `cols` cells, the header checked."""
+    at = text.find(heading)
+    if at < 0:
+        raise ValueError(f"{what}: no {heading!r}")
+    lines = text[at:].split("\n")
+    i = next((j for j, ln in enumerate(lines) if ln.startswith("|")), None)
+    if i is None:
+        raise ValueError(f"{what}: no table after {heading!r}")
+    head = split_row(lines[i])
+    if head != list(cols):
+        raise ValueError(f"{what}: the table after {heading!r} has the columns {head}, the diagrams expect {list(cols)}")
+    rows = []
+    for ln in lines[i + 2:]:
+        if not ln.startswith("|"):
+            break
+        r = split_row(ln)
+        if len(r) != len(cols):
+            raise ValueError(f"{what}: a row of {len(r)} cells in a table of {len(cols)}: {ln[:80]!r}")
+        rows.append(r)
+    return rows
+
+
+def codes(cell):
+    """The code spans of a Markdown cell, in order."""
+    return re.findall(r"`([^`]+)`", cell)
+
+
+def rich(md):
+    """Markdown of the documents, a file's head or a docstring (one paragraph) to rich text: code and bold are
+    kept, a link keeps its text, emphasis is dropped, line breaks become spaces."""
+    s = " ".join(md.split())
+    s = re.sub(r"\[([^\]]+)\]\((?:[^)]+)\)", r"\1", s)
+    s = re.sub(r"<(https?://[^>]+)>", r"\1", s)
+    s = re.sub(r"(?<![*\w`])\*(?!\*)([^*`]+?)\*(?![*\w])", r"\1", s)
+    return s
+
+
+def paragraphs(md):
+    """Paragraphs of a Markdown body; a bulleted or numbered item is a paragraph of its own, a table or a
+    displayed formula (indented four spaces) is left out."""
+    out = []
+    for block in re.split(r"\n\s*\n", md.strip("\n")):
+        if block.lstrip().startswith("|") or block.startswith("    "):
+            continue
+        for item in re.split(r"\n(?=\s*(?:\d+\.|[-*])\s)", block):
+            item = re.sub(r"^\s*(?:\d+\.|[-*])\s+", "", item.strip())
+            if item:
+                out.append(item)
+    return out
+
+
+def abridge(s, limit):
+    """Cut rich text at a sentence end under `limit` characters, never inside a code run."""
+    if len(s) <= limit:
+        return s
+    cut = max(s.rfind(". ", 0, limit), s.rfind("; ", 0, limit))
+    cut = cut + 1 if cut > limit // 3 else s.rfind(" ", 0, limit)
+    head = s[:cut]
+    if head.count("`") % 2:
+        head = head[:head.rfind("`")].rstrip()
+    if head.count("**") % 2:
+        head = head[:head.rfind("**")].rstrip()
+    return head.rstrip(" ,;:") + " …"
+
+
+def code(s, limit=34):
+    """A code run that the wrapper can break: a path or dotted name longer than `limit` is split at its separators
+    into runs of about `limit` characters, so a long Lean name or file path folds instead of overflowing its card."""
+    if len(s) <= limit:
+        return f"`{s}`"
+    parts = re.split(r"(?<=[/._])", s)
+    runs, cur = [], ""
+    for p in parts:
+        if cur and len(cur) + len(p) > limit:
+            runs.append(cur)
+            cur = p
+        else:
+            cur += p
+    if cur:
+        runs.append(cur)
+    return " ".join(f"`{r}`" for r in runs)
+
+
+def names(xs, limit=10):
+    """Names as code runs, each whole so that it can be a link, the first `limit` of them; the rest become a
+    count."""
+    xs = list(xs)
+    head = ", ".join(f"`{x}`" for x in xs[:limit])
+    return head + (f" … and {len(xs) - limit} more" if len(xs) > limit else "")
+
+
+def slug(s):
+    """A word as an anchor: lower case, runs of other characters as one hyphen."""
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+
+
+# ------------------------------------------------------------------------------------------------ the proof
+class Proof:
+    def __init__(self):
+        if not (CHECKOUT / EDITION / "src").is_dir():
+            raise ValueError(f"no proof at {CHECKOUT}; set GRH_LEAN to a checkout of {REPO}")
+        self.commit = git_at(CHECKOUT, GRH_COMMIT, "the proof")
+        self.full = git_rev(CHECKOUT, GRH_COMMIT, "the proof")
+        self.dir = CHECKOUT / EDITION
+        self.blob = f"{REPO_URL}/blob/{self.full}/{EDITION}"
+        self.tree = f"{REPO_URL}/tree/{self.full}/{EDITION}"
+        src = self.dir / "src"
+        paths = sorted(p.relative_to(src).with_suffix("").as_posix() for p in src.rglob("*.lean"))
+        modules = {p.replace("/", ".") for p in paths}
+        self.files = {p: File(p, (src / (p + ".lean")).read_text(encoding="utf-8"), modules) for p in paths}
+        self.by_name = collections.defaultdict(list)
+        self.by_last = collections.defaultdict(list)
+        for f in self.files.values():
+            for d in f.decls + f.fields:
+                self.by_name[d.name].append(d)
+                self.by_last[d.last].append(d)
+        self.importers = collections.defaultdict(list)       # path -> the files that import it
+        for p in paths:
+            for q in self.files[p].imports:
+                self.importers[q].append(p)
+        self._read_contents()
+        self._read_guide()
+        self._read_index()
+        self._read_references()
+        self._read_main()
+        self._depth = {}
+        lib.PINNED[:] = [f"{REPO_URL}/blob/{self.full}/", f"{REPO_URL}/tree/{self.full}/"]
+        lib.EXTERNAL.clear()
+        lib.EXTERNAL.update({f.module: self.file_url(p) for p, f in self.files.items()})
+        folders = {"/".join(q.split("/")[:n]) for q in self.files for n in range(1, q.count("/") + 1)}
+        lib.EXTERNAL.update({q.replace("/", "."): f"{self.tree}/src/{q}" for q in sorted(folders - set(self.files))})
+
+    # -- links out, at the pin
+    def file_url(self, path, line=None):
+        return f"{self.blob}/src/{path}.lean" + (f"#L{line}" if line else "")
+
+    def doc_url(self, name):
+        return f"{self.blob}/{name}"
+
+    def decl_url(self, d):
+        return self.file_url(d.file, d.line)
+
+    def doc(self, name):
+        return (self.dir / name).read_text(encoding="utf-8")
+
+    # -- CONTENTS.md
+    def _read_contents(self):
+        """Every file with its title and its count of code lines, under its topic (`### …`) and section (`**…**`).
+        Checked against the tree: the files listed are the files there but Main and Statements, each title is the
+        title in the file's head, and each count is the count of code lines read here."""
+        text = self.doc("CONTENTS.md")
+        self.contents, self.topic_order = {}, []
+        top = topic = section = None
+        for ln in text.split("\n"):
+            if ln.startswith("## "):
+                top, topic, section = ln[3:].strip(), None, None
+            elif ln.startswith("### "):
+                topic, section = ln[4:].strip(), None
+                self.topic_order.append((top, topic))
+            elif ln.startswith("**"):
+                m = re.match(r"\*\*(.+?)\*\*(?::\s*(.*))?$", ln)
+                if not m:
+                    raise ValueError(f"CONTENTS.md: cannot parse the section line {ln[:80]!r}")
+                section = (m.group(1), m.group(2))
+            elif ln.startswith("- "):
+                m = re.match(r"- `([^`]+)` \((\d+)\): (.*)$", ln)
+                if not m:
+                    raise ValueError(f"CONTENTS.md: cannot parse {ln[:80]!r}")
+                if top not in TOP_FOLDERS:
+                    raise ValueError(f"CONTENTS.md: {m.group(1)} is listed under {top!r}, not under New or Lib")
+                self.contents[m.group(1)] = {"code": int(m.group(2)), "title": m.group(3), "top": top,
+                                             "topic": topic, "section": section}
+        listed, there = set(self.contents), set(self.files) - {"Main", "Statements"}
+        if listed != there:
+            raise ValueError(f"CONTENTS.md lists files the tree does not have, or the reverse: "
+                             f"{sorted(listed ^ there)[:6]}")
+        for p, e in self.contents.items():
+            f = self.files[p]
+            if f.code_lines != e["code"]:
+                raise ValueError(f"CONTENTS.md gives {p} {e['code']} code lines, the file has {f.code_lines}")
+            title = re.sub(r" Its head has an overview of the theory\.$", "", e["title"])
+            if f.title is None or " ".join(rich(f.title).split()).rstrip(".") != title.rstrip("."):
+                raise ValueError(f"CONTENTS.md titles {p} {e['title']!r}, the file's head {f.title!r}")
+
+    def code_lines(self, paths):
+        return sum(self.files[p].code_lines for p in paths)
+
+    def under(self, folder):
+        """The files under a folder (`New/Reduction`), or the one file of that path, in CONTENTS.md's order."""
+        order = list(self.contents) + ["Statements", "Main"]
+        return [p for p in order if p == folder or p.startswith(folder + "/")]
+
+    # -- GUIDE.md
+    def _read_guide(self):
+        text = self.doc("GUIDE.md")
+        self.guide = text
+        self.topics = []
+        for topic, folder, parts in table_after(text, "| Topic | Folder |", ("Topic", "Folder", "Subfolders and files, in order"),
+                                                "GUIDE.md"):
+            f = codes(folder)
+            if len(f) != 1 or not self.under(f[0]):
+                raise ValueError(f"GUIDE.md: the topic {topic!r} names the folder {folder!r}, which has no files")
+            found = list(re.finditer(r"\s*(.+?)\s*\(((?:`[^`]+`(?:,\s*)?)+)\)(?:;|$)", parts))
+            if not found or "".join(m.group() for m in found) != parts:
+                raise ValueError(f"GUIDE.md: cannot parse {parts!r} in the topic {topic!r}")
+            subs = [{"title": m.group(1), "names": codes(m.group(2))} for m in found]
+            self.topics.append({"title": topic, "folder": f[0], "subs": subs})
+        self.glossary = [{"word": w, "lean": codes(l), "lean_cell": l, "meaning": m} for w, l, m in
+                         table_after(text, "| Word | Lean |", ("Word", "Lean", "Meaning, standard counterpart"), "GUIDE.md")]
+        self.letters = table_after(text, "| Letter | Lean |", ("Letter", "Lean"), "GUIDE.md")
+        self.sizes = table_after(text, "| Letter | Role |", ("Letter", "Role", "Size"), "GUIDE.md")
+        self.settings = table_after(text, "| Setting |", ("Setting", "Effect on what you read"), "GUIDE.md")
+
+    def guide_section(self, number):
+        """The text of GUIDE.md's section `## number. …`, without its heading."""
+        m = re.search(rf"^## {number}\. [^\n]*\n(.*?)(?=^## |\Z)", self.guide, re.M | re.S)
+        if not m:
+            raise ValueError(f"GUIDE.md has no section {number}")
+        return m.group(1).strip()
+
+    # -- INDEX.md
+    def _read_index(self):
+        text = self.doc("INDEX.md")
+        self.index = text
+        self.last_step = [{"names": codes(t), "file": codes(f)[0], "content": c} for t, f, c in
+                          table_after(text, "## The last step", ("theorem", "file", "content"), "INDEX.md")]
+        self.steps = [{"result": r, "file": codes(f)[0], "further": codes(more), "related": rel} for r, f, more, rel in
+                      table_after(text, "## Steps of the argument", ("result", "file", "further files", "related work"),
+                                  "INDEX.md")]
+        self.known = [{"result": r, "file": codes(f)[0], "further": codes(more), "sources": src} for r, f, more, src in
+                      table_after(text, "## Known results", ("result", "file", "further files", "sources"), "INDEX.md")]
+        for row in self.last_step + self.steps + self.known:
+            for p in [row["file"]] + row.get("further", []):
+                if p not in self.files:
+                    raise ValueError(f"INDEX.md names the file {p}, which the tree does not have")
+        m = re.search(r"`Lib` has ([\d,]+) files and ([\d,]+) lines of code\. `New`, `Main` and `Statements` have "
+                      r"([\d,]+) files and ([\d,]+) lines\.", text)
+        if not m:
+            raise ValueError("INDEX.md: cannot find its sentence with the counts of files and lines")
+        self.index_counts = tuple(int(x.replace(",", "")) for x in m.groups())
+
+    # -- REFERENCES.md
+    def _read_references(self):
+        text = self.doc("REFERENCES.md")
+        self.references = []
+        for cit, state, files in table_after(text, "| citation | state | files |", ("citation", "state", "files"),
+                                             "REFERENCES.md"):
+            fs = codes(files)
+            for p in fs:
+                if p not in self.files:
+                    raise ValueError(f"REFERENCES.md names the file {p}, which the tree does not have")
+            self.references.append({"citation": cit, "state": state, "files": fs})
+        m = re.search(r"The table lists the (\d+) citations", text)
+        said = {s: int(n) for s, n in re.findall(r"^- ([a-z][^:\n]+): (\d+)$", text, re.M)}
+        if not m or not said:
+            raise ValueError("REFERENCES.md: cannot find its counts of citations by state")
+        self.references_said = {"total": int(m.group(1)), "states": said}
+        tail = text.split("## Files whose citations were not part of the check", 1)
+        if len(tail) != 2:
+            raise ValueError("REFERENCES.md: no list of the files whose citations were not part of the check")
+        self.unchecked = [(p, bool(star)) for p, star in re.findall(r"^- `([^`]+)`(\*?)$", tail[1], re.M)]
+        for p, _ in self.unchecked:
+            if p not in self.files:
+                raise ValueError(f"REFERENCES.md names the file {p}, which the tree does not have")
+        m = re.search(r"The citations of (\d+) other files were not part of this check.*?; (\d+) of these files give "
+                      r"places", text, re.S)
+        if not m:
+            raise ValueError("REFERENCES.md: cannot find its count of the files that were not part of the check")
+        self.unchecked_said = (int(m.group(1)), int(m.group(2)))
+
+    # -- Main.lean, Statements.lean, comparator.json
+    def _read_main(self):
+        """The theorems of Main.lean and the Prop definitions of Statements.lean, checked against comparator.json
+        and Challenge.lean; the toolchain and the Mathlib commit; README.md, checked against README_SHA256."""
+        readme = (self.dir / "README.md").read_bytes()
+        digest = hashlib.sha256(readme).hexdigest()
+        if digest != README_SHA256:
+            raise ValueError(f"{EDITION}/README.md hashes to {digest}, not {README_SHA256[:12]}…: re-read R1's "
+                             "subtitle and the cards of its band 5 against it and update README_SHA256")
+        main, stm = self.files["Main"], self.files["Statements"]
+        theorems = []
+        for d in main.decls:
+            if d.kind != "theorem":
+                raise ValueError(f"Main.lean:{d.line}: {d.name} is a {d.kind}, not a theorem")
+            src = "\n".join(main.code[d.line - 1:d.end]).rstrip()
+            m = re.match(r"theorem (\w+) : ([\w.]+) :=\s*(.*)$", src, re.S)
+            if not m:
+                raise ValueError(f"Main.lean:{d.line}: cannot parse {src[:60]!r}")
+            theorems.append({"name": m.group(1), "prop": m.group(2), "proof": " ".join(m.group(3).split()),
+                             "line": d.line, "lines": src.split("\n"), "doc": d.doc, "decl": d})
+        extra = [ln for ln in main.code if ln.strip() and not ln.startswith(("import ", "theorem ", " "))]
+        if extra or main.imports != ["New/Main"]:
+            raise ValueError(f"Main.lean has lines that are neither its import nor its theorems: {extra[:3]}")
+        props = {}
+        for d in stm.decls:
+            src = [ln for ln in stm.code[d.line - 1:d.end] if ln.strip()]
+            if d.kind != "def" or not re.match(r"def \w+ : Prop :=$", src[0]):
+                raise ValueError(f"Statements.lean:{d.line}: not a definition of a Prop")
+            props[d.name] = {"lines": src, "line": d.line, "decl": d}
+        if stm.imports or stm.outside != ["Mathlib"]:
+            raise ValueError(f"Statements.lean imports {stm.imports + stm.outside}, not Mathlib alone")
+        cfg = json.loads(self.doc("comparator.json"))
+        if cfg["theorem_names"] != [t["name"] for t in theorems]:
+            raise ValueError("comparator.json does not name the theorems of Main.lean, in its order")
+        for t in theorems:
+            if t["prop"] not in props and t["prop"] != "RiemannHypothesis":
+                raise ValueError(f"Main.lean: {t['name']} is stated with {t['prop']}, which Statements.lean does not define")
+        challenge = re.findall(r"^theorem (\w+) : ([\w.]+) := by\n  sorry$", self.doc("Challenge.lean"), re.M)
+        if challenge != [(t["name"], t["prop"]) for t in theorems]:
+            raise ValueError("Challenge.lean does not state the theorems of Main.lean as Main.lean does")
+        toolchain = self.doc("lean-toolchain").strip()
+        m = re.fullmatch(r"leanprover/lean4:(v[\w.-]+)", toolchain)
+        if not m:
+            raise ValueError(f"lean-toolchain: cannot parse {toolchain!r}")
+        lake = re.search(r'name = "mathlib"\ngit = "[^"]*"\nrev = "(\w{40})"', self.doc("lakefile.toml"))
+        if not lake:
+            raise ValueError("lakefile.toml: cannot find the Mathlib commit")
+        self.main = {"theorems": theorems, "props": props, "axioms": cfg["permitted_axioms"], "lean": m.group(1),
+                     "mathlib": lake.group(1), "readme": readme.decode("utf-8"), "readme_sha256": digest}
+
+    def readme_section(self, title):
+        m = re.search(r"^## " + re.escape(title) + r"\s*\n(.*?)(?=^## |\Z)", self.main["readme"], re.M | re.S)
+        if not m:
+            raise ValueError(f"{EDITION}/README.md has no section {title!r}")
+        return m.group(1).strip()
+
+    # -- names
+    def resolve(self, written):
+        """The declarations and structure fields a name may mean, as the documents write it: `D.x` is
+        `New.Data.x`, `P.x` is `New.Parameters.x`, the prefix `New.` is left out, and a name written with its
+        arguments (`l₀ s`) is its first word. An exact full name first; else every declaration whose full name
+        ends with the name written. A reading of names, not Lean's resolution."""
+        w = written.split()[0]
+        for short, full in (("D.", "Data."), ("P.", "Parameters.")):
+            if w.startswith(short):
+                w = full + w[len(short):]
+        for cand in (w, "New." + w):
+            if cand in self.by_name:
+                return self.by_name[cand]
+        last = w.rsplit(".", 1)[-1]
+        return [d for d in self.by_last.get(last, []) if ("." + d.name).endswith("." + w)]
+
+    def decl(self, written, file=None):
+        """The one declaration a name means, in `file` when given; raises when there is none or more than one."""
+        ds = self.resolve(written)
+        if file:
+            ds = [d for d in ds if d.file == file]
+        if len(ds) != 1:
+            raise ValueError(f"{written}{' in ' + file if file else ''}: {len(ds)} declarations, not one: {ds[:4]}")
+        return ds[0]
+
+    def text_of(self, d):
+        """The source of a declaration, comments left out: from its first line to the line before the next one's."""
+        return "\n".join(self.files[d.file].code[d.line - 1:d.end])
+
+    def names(self, a, b):
+        """Whether the source text of declaration b names declaration a: an identifier in b's text, after its own
+        name, whose last component is a's and whose components before it are the end of a's namespace, or `D`,
+        `P` or another variable (one lower-case component). Lean resolves a name through `open` and the
+        namespaces around it; this reads the text."""
+        if a is b:
+            return False
+        text = self.text_of(b)
+        text = text[text.find(b.written) + len(b.written):]
+        ns = a.name.split(".")[:-1]
+        for m in _IDENT.finditer(text):
+            parts = m.group().rstrip(".").split(".")
+            if parts[-1] != a.last:
+                continue
+            pre = parts[:-1]
+            if not pre or pre == ns[-len(pre):]:
+                return True
+            if len(pre) == 1 and (pre[0][0].islower() or len(pre[0]) == 1):
+                return True                      # D.enough_forms, h.trans: a variable before the dot
+        return False
+
+    def count_code(self, pattern):
+        """How many lines of code, comments left out, match `pattern` anywhere in the edition's Lean files."""
+        rx = re.compile(pattern)
+        return sum(1 for f in self.files.values() for ln in f.code if rx.search(ln))
+
+    # -- the import graph
+    def depth(self, path):
+        """The length of the longest chain of imports from a file down to one that imports no file of the proof."""
+        todo = [path]
+        while todo:
+            p = todo[-1]
+            if p in self._depth:
+                todo.pop()
+                continue
+            wait = [q for q in self.files[p].imports if q not in self._depth]
+            if wait:
+                todo.extend(wait)
+            else:
+                self._depth[p] = 1 + max((self._depth[q] for q in self.files[p].imports), default=-1)
+                todo.pop()
+        return self._depth[path]
+
+    def folder(self, path, levels=2):
+        """`New/Reduction` for `New/Reduction/Data/Sizes`; a file at the top (`New/Main`, `Main`) is its own."""
+        return "/".join(path.split("/")[:levels])
+
+
+@functools.lru_cache(maxsize=None)
+def load():
+    return Proof()

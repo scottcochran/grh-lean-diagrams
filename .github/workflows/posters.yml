@@ -1,0 +1,78 @@
+# Regenerate every poster from the pinned source and fail if the committed SVGs differ.
+#
+# The pin is read from diagrams/src/grh.py: the commit of lsernau/grh-lean every file is read from (GRH_COMMIT).
+# The generator itself checks that the checkout is at the pin, that the proof's documents and files say what each
+# poster expects, and that every arrow it draws is one the files make; any WARNING or ERROR line makes it exit 1.
+# The byte comparison then says whether the committed posters are the ones this source produces.
+name: posters
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:          # a release workflow would run this check on the tag before it publishes
+
+permissions:
+  contents: read
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out grh-lean-diagrams
+        uses: actions/checkout@v5
+        with:
+          path: grh-lean-diagrams
+
+      - name: Read the pin
+        id: pin
+        shell: bash
+        run: |
+          cd grh-lean-diagrams
+          value=$(python3 -c "import re; print(re.search(r'^GRH_COMMIT = \"([0-9a-f]+)\"', open('diagrams/src/grh.py').read(), re.M).group(1))")
+          echo "GRH_COMMIT=$value" | tee -a "$GITHUB_OUTPUT"
+
+      - name: Resolve the pin to a full commit
+        id: full
+        shell: bash
+        run: |
+          grh=$(gh api "repos/lsernau/grh-lean/commits/${{ steps.pin.outputs.GRH_COMMIT }}" -q .sha)
+          echo "grh=$grh" | tee -a "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      # The readable edition, and the files at the top of the repository (its README.md, which R1 quotes). The
+      # compact edition is not read.
+      - name: Check out the proof at its pin, only what the generator reads
+        uses: actions/checkout@v5
+        with:
+          repository: lsernau/grh-lean
+          ref: ${{ steps.full.outputs.grh }}
+          path: grh-lean
+          filter: blob:none
+          sparse-checkout: |
+            grh
+
+      - name: Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Regenerate the posters
+        shell: bash
+        run: |
+          cd grh-lean-diagrams
+          python3 diagrams/gen-diagrams.py
+
+      - name: The committed posters are the regenerated ones
+        shell: bash
+        run: |
+          cd grh-lean-diagrams
+          git status --porcelain -- diagrams
+          if [ -n "$(git status --porcelain -- diagrams)" ]; then
+            echo "::error::a poster differs from its source, or is not committed; regenerate and commit"
+            git diff --stat -- diagrams
+            git diff -- diagrams | grep -E '^[-+][^-+]' | cut -c1-300 | head -40
+            exit 1
+          fi
