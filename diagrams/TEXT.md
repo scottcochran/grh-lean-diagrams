@@ -1,0 +1,89 @@
+# Whose words are on a poster
+
+Every sentence on a poster is one of four kinds: quoted from the proof's repository, computed at build time,
+framing written here, or an interpretation written here that the build guards. This document says which is which,
+so that a reader can tell the proof's words from this repository's. The proof's repository is
+[lsernau/grh-lean](https://github.com/lsernau/grh-lean) at the pinned commit; `../NOTICE` gives its licence.
+
+## 1. Quoted from the Lean files
+
+| What | Where it is drawn | How it is marked |
+|---|---|---|
+| A declaration's signature: its text up to the first `:=`, `where` or `|` outside brackets | the Lean panel of a card on R1 and R3 | a white panel in the code face; wrapped, and cut at 7 or 9 lines with "… n more lines" |
+| The theorems of `Main.lean` and the definitions of `Statements.lean`, whole | R1, bands 1 and 4 | the same panel |
+| A docstring | R1: the first paragraph in italics, the next four as bullets | italics, and the card's key; abridged at a sentence end with " …" |
+| The opening of a file's head | R3 and T1, in italics | italics; abridged with " …" |
+| A file's title | the title of a card on R3 and T1; the tables of R3 | the card's title; cut with " …" on T1 past 96 characters |
+| Sections of the head of `New/Reduction/MainInequality` | R1, the card "The main inequality and its inputs" | a card with the pill "quoted"; its footer says which sections |
+
+Markdown emphasis is dropped, line breaks become spaces, and the items of a list are joined by "·" where a
+footer says so. Nothing else is changed.
+
+## 2. Quoted from the documents
+
+| What | From | Where |
+|---|---|---|
+| The sentence on each declaration of the last step | `INDEX.md`, "The last step" | R1, a card's footer, in quotation marks |
+| The paragraph naming the three theorems | `GUIDE.md`, section 1 | R1, in italics |
+| The section "Checks", both paragraphs | the edition's `README.md` | R1, band 5, cards with the pill "quoted" |
+| The section "Status" | the `README.md` at the top of the repository | R1, band 5 |
+| Topic titles; section titles | `GUIDE.md`; `CONTENTS.md` | R2, card titles and bullets |
+| Two sentences on the layout | `README.md`, `GUIDE.md` | R2, band 2, in quotation marks |
+| What each subject of `Lib` holds | `CONTENTS.md`, the headings under `Lib` | R2, band 3 |
+| A word and its meaning | `GUIDE.md`, the glossary | F1: the card's title, and the line in italics, in full |
+| The tables of letters and of sizes | `GUIDE.md`, sections 2 and 3 | F1, band 2, whole |
+| A citation and its state | `REFERENCES.md` | F2, band 2, whole; the legend's state names |
+| What a "place" and "at second hand" mean | `REFERENCES.md` | F2, band 1, in quotation marks |
+
+## 3. Computed
+
+Numbers and lists filled into a sentence at build time. The wording is this repository's; the data is the
+files'.
+
+- Counts of files, of lines of code, of declarations by keyword, of `import` lines, of citations.
+- **Names**, **Named by**, **Imports**, **Imported by** in a card's footer, and every arrow.
+- The tables of R2, R3's foot, T1's foot, F1's band 3 and F2's bands 1 and 3.
+- The length of the longest chain of imports below a file, and the chain T1 draws.
+- On F3: a file's ring and its place in its sector, the two chains, and the table of folders by ring.
+- The colour of a card: the folder of its file (`FOLDER_ACCENT` in `src/grh.py`). The hues carry no meaning.
+- The file and line at the foot of a card, and the link to it.
+
+## 4. Written for this repository
+
+Framing: titles, subtitles, band headings and the paragraph under each, legends, the "How to read a card" card,
+the "Sources" and "State drawn" lines, and the caveats that no Lean was built and that a card says what is stated,
+not that it is proved.
+
+Interpretations, each computed or behind a check that fails the build when the data stops supporting it:
+
+| Poster | Sentence | What guards it |
+|---|---|---|
+| R1 | the band paragraphs: A, B and C are the inputs of the main inequality; `New.grh` turns the one-sided bound into the theorem | `EXPECTED`: the arrows they describe are the recorded ones |
+| R1 | "What this diagram read for itself" | every number is computed; `N_SORRY`, `N_AXIOM` |
+| R1 | the subtitle's account of the repository, and "Read: this diagram" | `README_SHA256` |
+| R2 | the folders cannot be drawn as layers | computed: the pairs that import each other both ways are listed |
+| R2 | every file but `Main` is imported by another | `UNIMPORTED` |
+| R3 | the subtitle: the three theorems' proofs come in as imports | `OUTSIDE` |
+| T1 | where the chain runs; how it was chosen | computed from `PATH`; the ties are counted |
+| F1 | the folder with the most names is the one R3 draws | a check that it is `New/Reduction` |
+| F2 | "Reading the counts" and "what this diagram is not" | every number is computed |
+| F3 | "In numbers": every file is reached; the ring where the argument ends; the ring the longest chain stays within | `UNREACHED`, `DEPTHS`; every number is computed |
+| F3 | far from the theorems is not the same as high above the foundations | computed: the longest chain below the files beyond T1's rings, beside T1's length |
+
+## 5. Relations the source does not state
+
+- **An arrow on R1** is inferred: the source text of one declaration holds an identifier whose last component is
+  the other's name. Lean's own resolution is not run. The pairs are recorded in `EXPECTED`.
+- **A name of the glossary** is matched to a declaration by the rule in `Proof.resolve` (`src/grh.py`): `D.x` is
+  `New.Data.x`, `P.x` is `New.Parameters.x`, the prefix `New.` may be left out. The guide states the first two
+  conventions; the matching is this repository's.
+- **A thin arrow on R3** is an import that other drawn imports imply. The file still has the `import` line.
+- **The decade of a citation** on F2 is the last four-digit year in its text. `REFERENCES.md` has no year column.
+- **A ring on F3** is the fewest `import` lines from `Main` to a file. The proof's documents give no such
+  measure; `CONTENTS.md` orders files so that each comes after what it imports, which is a different one. The
+  width of a sector is set by how its names fit, and is not a size.
+
+## 6. What is not used
+
+The compact edition (`grh-compact/`), `ATTRIBUTION.md`, the bodies of proofs beyond the names in them, and the
+comments inside proofs are not read for any poster. `PLAN.md`, Phase 6, plans posters from the first two.

@@ -1,0 +1,6 @@
+[project]
+name = "grh-lean-diagrams"
+version = "0.1.0"
+description = "Generated SVG posters of the Lean proof of the Generalized Riemann Hypothesis for Dirichlet L-functions, read from the proof's repository at a pinned commit"
+requires-python = ">=3.12"
+dependencies = []

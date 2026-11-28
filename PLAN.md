@@ -1,0 +1,215 @@
+# Development plan
+
+Written 2026.11.27, with the first six posters. It is a plan, not a record: nothing below is built unless the
+README says so. Phase 1 is built, and one poster of Phase 6, F3. Phase 2, the build in CI, is written and has not
+run. The rest is planned.
+
+This repository is patterned on [riemann-diagrams](https://github.com/scottcochran/riemann-diagrams), which draws
+Alpöge's Lean proof from a blueprint of it. The method is the same; the source is not. The differences are under
+"Decisions" below.
+
+## Goal
+
+Diagrams that let a reader see the Lean proof of the Generalized Riemann Hypothesis for Dirichlet L-functions in
+[lsernau/grh-lean](https://github.com/lsernau/grh-lean) as a structure: what is claimed, what the claim reduces
+to, which folders carry the argument, and what each rests on. Every diagram is generated from that repository at a
+pinned commit, and its build fails when the files no longer say what the diagram draws.
+
+R1 shows the top of the tree (the five theorems and the last step of the proof), R2 the map of the folders, R3
+the first folder from the inside, file by file, T1 one chain of imports through the whole, F1 the vocabulary, F2
+the citations, and F3 every file on one wheel by its distance from `Main`. What is drawn in full is the top of the proof and its frame. The seven other folders of the
+argument and the sixteen subjects of the background are counted on R2 and not yet drawn from the inside.
+
+## Rules the design keeps
+
+1. **Every node is read from the files at build time.** A diagram's own words are marked as its own; everything
+   else is the proof repository's, and a build fails rather than draw something stale.
+2. **The arrows are checked.** A drawn arrow that the source does not make, or a source edge between drawn nodes
+   with no arrow, fails the build. Each diagram records what it expects, so a change in the source shows up as a
+   failing check, not a silent redraw.
+3. **The source is pinned.** `diagrams/src/grh.py` records one commit, `GRH_COMMIT`. Moving it is a deliberate
+   change: bump the pin, regenerate, fix what the checks report, never loosen the checks.
+4. **The output is deterministic.** Unchanged inputs give unchanged bytes, so a diff in an SVG means the source
+   moved under a diagram. The CI workflow fails on the first such byte.
+5. **No Lean is built.** A declaration is found by its keyword, its name by the `namespace` lines around it, an
+   arrow between declarations by one's text naming the other. That is a reading of the source text. Every poster
+   says so, and no diagram claims that a statement is proved. The `import` lines are exact, and the posters that
+   draw them say what an import does and does not show.
+6. **Standard library only** for the posters, so that anyone with Python 3.12 can regenerate them.
+7. **The page matches the content.** In the light theme the page behind the cards is a grey matched to the mean
+   luminance of the content (`diagrams/PAGE.md`); the dark theme is as the library had it.
+
+## Decisions
+
+Taken on 2026.11.27, where this repository departs from riemann-diagrams.
+
+1. **The source is the proof's own repository, not a blueprint.** There is no blueprint of this proof. The
+   repository documents itself: every file has a head with a title, and `GUIDE.md`, `CONTENTS.md`, `INDEX.md` and
+   `REFERENCES.md` give the reading order, the glossary, every file's title and size, the results and the
+   citations. The posters read those and the Lean files. So the unit of most posters is a file or a folder, where
+   riemann-diagrams' is a blueprint statement, and R1 alone draws single declarations.
+2. **The readable edition is drawn, not the compact one.** The repository holds the proof twice: `grh/`, about
+   300,000 lines with heads and docstrings, and `grh-compact/`, about 76,000 lines with neither. The documents the
+   posters read are the readable edition's. A poster comparing the two is planned (Phase 6).
+3. **One pin.** Everything is read from one commit of one repository. riemann-diagrams has three pins, re-read
+   hashes for web pages and four derived files; here there is `GRH_COMMIT` and one re-read hash, `README_SHA256`.
+4. **No map set.** riemann-diagrams draws every poster twice, the second time quoting nothing, because its
+   sources were unlicensed. grh-lean is under the Apache License 2.0, so the posters quote it with attribution
+   (`NOTICE`) and there is one set.
+5. **No Graphviz family.** riemann-diagrams began as Graphviz diagrams, since retired in favour of the posters.
+   This repository starts with the posters, and `pyproject.toml` has no dependency.
+6. **The plugin is used, not copied.** The method is the `proof-posters` plugin that riemann-diagrams publishes.
+   `.claude/settings.json` enables it from that marketplace, and `proof-posters.toml` tells its scripts where
+   this repository's parts are. The poster recipe, `.claude/skills/drawing-posters/`, is this repository's own.
+7. **An anchor is a name of the source**: a declaration's full name (`New.grh`), a file's module name
+   (`New.Reduction.MainInequality`), a folder's (`New.Reduction`), or `word-` and a glossary word. A code run that
+   names one links to its card; a file or folder no poster draws links to the proof's repository at the pin.
+8. **The fonts were rebuilt** with 102 more characters, the symbols the proof's signatures, docstrings and
+   documents use beyond riemann-diagrams' subset (`tools/build-fonts.py`, `WANT`). One of them, `ᗮ`, is in none
+   of the Noto faces; no poster draws it yet, and one that does will fail on it.
+
+## Phases
+
+### Phase 1: the first posters
+
+Six posters and what they need: the reader of the proof's files (`grh.py`), the card and arrow code
+(`cards.py`), the generator, the manifest and the links between posters.
+
+- **R1**, `Main.lean` theorem by theorem: the five theorems, the four definitions of `Statements.lean`, and the
+  25 declarations of the last step, with arrows where one declaration's text names another.
+- **R2**, the proof topic by topic: the eight folders of the argument, a table of the `import` lines between
+  them, and the subjects of `Lib`.
+- **R3**, the theorem and its reduction, file by file: the 17 files of `New/Reduction` and the three above them,
+  laid out from their import lines by `topic.py`.
+- **T1**, the longest chain of imports: 54 files from `Lib/Speed` to `Main`.
+- **F1**, the glossary: 46 words, each with the Lean names the guide gives for it, found in the source.
+- **F2**, the citations: the 228 that were compared with their sources, by state and by folder.
+
+**Done when** all six build clean against the pinned commit, their recorded expectations are exactly what the
+files give, the output is byte-identical over two runs with different hash seeds, and every link lands.
+
+**Built 2026.11.27**, in the working tree; the commit is recorded here when it lands. `check-expectations.py`
+reports 6 modules and 27 expectations under 26 names, all literals; `determinism.py` reports the 7 files
+byte-identical over two rounds; `check-links.py` reports 915 links, 563 to the source at its pin, 237 within a
+poster and 115 to another poster's card. All six were looked at in both themes, rendered with Chromium. What the
+reading found that the plan did not foresee:
+
+- The count of code lines made here (a line that is not blank once comments are taken out) is the count
+  `CONTENTS.md` gives, for all 801 files it lists, and the totals are `INDEX.md`'s. The build now fails if any
+  file differs, and each title in `CONTENTS.md` must be the title in the file's head.
+- All 79 Lean names of the glossary, and those of the guide's tables of letters and sizes, are exactly one
+  declaration or structure field of the source. Two of them are fields of `Data`, so the reader learned to read
+  a structure's fields.
+- `INDEX.md`'s table of the last step does not join up by itself: `New.star_inequality` reaches the one-sided
+  bound through two lemmas of `New/Reduction/OneSidedBound` that the table does not name, and the prime number
+  theorem through a third. R1 draws every declaration of that
+  file, and `New.eventually_exists_data`.
+- The folders of the argument are not layers. Ten of the 28 pairs import each other both ways, as the guide
+  says. R2 draws a table of counts where riemann-diagrams' R2 draws arrows.
+- `New/Reduction/Data/FieldsAndPlaces` is imported by no file of its own folder; it is used by way of
+  `New/Derivatives`. R3 draws it in the first row, with no arrow.
+
+### Phase 2: the build in CI
+
+A GitHub Actions workflow that checks the proof out at the pinned commit, regenerates every poster, and fails on
+a `WARNING`, an `ERROR` or any byte that differs from the committed SVGs.
+
+**Done when** a pull request that moves the pin without regenerating fails, and one that regenerates passes.
+
+**Written 2026.11.27, not run**: `.github/workflows/posters.yml`. It reads `GRH_COMMIT` from `grh.py`, resolves
+it through the GitHub API, checks the proof out sparse (the readable edition and the repository's `README.md`)
+and regenerates with Python 3.12. It has not run, because nothing has been pushed. Locally, Python 3.12.12 and
+3.14.0 give the same bytes for all six posters and the manifest.
+
+### Phase 3: releases and a site
+
+As riemann-diagrams' Phase 5: a release is an annotated, signed `vMAJOR.MINOR.PATCH` tag on `main`, pushed by the
+custodian, never moved, and a workflow builds from the tag, writes `pins.json` and `SHA256SUMS`, and publishes the
+SVGs as assets; a Pages workflow serves them. Neither workflow is written. The numbers would mean:
+
+| Part | When it changes | What a reader of a cited poster has to do |
+|---|---|---|
+| MAJOR | The checks change: what a poster is verified against, or Phase 5 replaces arrows read from text with references Lean records | Re-read every poster: the arrows may mean something else |
+| MINOR | `GRH_COMMIT` moves, a poster is added or removed, or an `EXPECTED` or `PATH` changes | Re-read the posters the tag message names |
+| PATCH | Layout, wording or library changes; the pin and every `EXPECTED` and `PATH` unchanged | Nothing: the same cards and arrows, drawn again |
+
+Before 1.0, releases stay at `0.x`. The first release would be the six posters of Phase 1.
+
+### Phase 4: the other folders from the inside
+
+R3 is one folder of eight. `topic.py` draws any folder from a few lines: its `EXPECTED` imports and its `OUTSIDE`
+files. The seven others, with their sizes:
+
+| Folder | Files | Lines of code |
+|---|---|---|
+| `New/Derivatives` | 23 | 7,669 |
+| `New/UpperBound` | 55 | 21,744 |
+| `New/Spanning` | 91 | 39,368 |
+| `New/Determinant` | 33 | 13,759 |
+| `New/OneLift` | 24 | 10,681 |
+| `New/Congruences` | 53 | 22,283 |
+| `New/Appendix` | 9 | 3,328 |
+
+Derivatives, OneLift, Determinant and Appendix are poster-sized as they are. UpperBound, Congruences and
+Spanning are not: 91 full cards with their imports would be taller than any poster of riemann-diagrams. They need
+a decision first: one poster for each section of `CONTENTS.md` (Spanning has seven), or one card for each section
+with the files listed inside. Then the subjects of `Lib`, the same way, where a reader wants one.
+
+### Phase 5: the references Lean records
+
+Every arrow on R1 is a reading of text: one declaration's source names another. Lean records the real references
+in the compiled files, and an export of the five theorems with all they depend on gives them
+(`lake env leanexport Main -- …`, in the proof's `README.md`). Neither is published; a build takes one to two
+hours on 12 cores with 24 GB of memory. With the references, R1's arrows can be checked, a poster can say which
+declarations the five theorems use and which of the "several hundred" they do not (the README's words), and the
+weight of each file can be counted in declarations used, not lines. The plugin's `extracting-lean-deps` is the
+method; it needs a published export or a build cache, so the first step is to ask upstream for one or build it.
+
+### Phase 6: other frames
+
+- **The two editions.** `grh/` against `grh-compact/`: the same five theorems, the folders of each, where the
+  compact edition names Theorems A, B and C differently (`Data.short_forms`, `Data.enough_forms`,
+  `Data.integral_forms_long`), and what each folder's size becomes.
+- **What is adapted from Mathlib.** `ATTRIBUTION.md` lists each declaration that adapts one of Mathlib's, with the
+  Mathlib file: by folder here and by area there.
+- **The results.** `INDEX.md`'s 81 steps of the argument and 235 known results, each with its file and its
+  related work: the proof organised by what the documents class as known and as its own.
+- **Depth as geometry.** Every file on one figure, by the length of the chain of imports below it and by folder,
+  with T1 drawn through.
+
+  **Built 2026.11.27 as F3**, after riemann-diagrams' F6, in the working tree; the commit is recorded here when
+  it lands. Not as planned: the rings are the breadth-first distance from `Main`, F6's measure, and not the
+  length of the chain below a file. That length runs to 53, and 54 rings leave no room for a name; the distance
+  runs to 21. So T1's chain, which is the longest and not a shortest one, does not step outward ring by ring but
+  doubles back through rings 0 to 12, and a second chain is drawn that does step outward, to the one file in
+  ring 21. The build checks the histogram (`DEPTHS`), that `Main` reaches every file (`UNREACHED`, none) and that
+  chain (`FARTHEST`). The poster is 4200 pixels wide, since 803 names need rings that wide: at 3400 the sectors
+  need about 1.26 of the circle, at 4200 about 0.86. `check-expectations.py` now reports 7 modules and 30
+  expectations under 29 names; `check-links.py` 1,768 links.
+- **A trace of declarations.** T1 follows files. A chain from `riemannHypothesis` down through the declarations
+  one's text names needs name resolution across files that R1 does only for unique names; it waits on Phase 5.
+- **Links to the papers.** F2 links no citation. `REFERENCES.md` gives citations as text, some as a name and a
+  year. The plugin's `linking-papers` finds stable links; here it would first need a list of works, which the
+  document does not hold.
+
+## Risks
+
+- **The reading of names is not Lean's.** A name written in one file may mean a declaration the reader takes for
+  another when `open` or a local notation is in play. R1 guards against the case it can see (a last component
+  shared by two declarations fails the build) and says what it cannot. Phase 5 is the cure.
+- **The upstream is not maintained.** Its README says so. The pin may never need to move, and then the checks
+  that guard a move are never exercised. If it does move, the documents may be regenerated wholesale, and a
+  poster's expectations with them.
+- **A file card says little about a long file.** A head's opening and the last theorem's signature stand for
+  hundreds of lines. The cards say what they show; a reader who wants the file follows the link.
+- **Size.** T1 has 54 cards, F2 a table of 228 rows. The posters of Phase 4 are larger.
+
+## Open
+
+1. **Push, CI and the first release.** Nothing is committed or pushed. Phase 2 is done when the workflow has
+   run; Phase 3 follows.
+2. **Whether upstream wants to hear of it.** The posters check the proof's documents against its files and found
+   them in agreement everywhere they looked. That is worth a note to the authors, and so would be any
+   disagreement a later poster finds.
+3. **The large folders** (Phase 4): one poster for each section, or section cards.
+4. **A build or an export** (Phase 5): ask upstream, or build.

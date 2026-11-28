@@ -1,0 +1,71 @@
+# Where the proof-posters skills (the plugin riemann-diagrams publishes, enabled here by .claude/settings.json) find
+# this repository's parts. The skills hold the method; this file holds the paths and names. The plugin's scripts read
+# it from the root of the git tree, or from --config FILE. Every path is relative to the root of this repository
+# unless it says otherwise.
+
+[project]
+name = "grh-lean-diagrams"
+custodian = "scottcochran"            # the only account whose release tags a release workflow would accept
+default_branch = "main"
+plan = "PLAN.md"                      # decisions, the phases, and a done note per phase
+poster_skill = "drawing-posters"      # this repository's own skill for adding or reworking a poster (.claude/skills/)
+docs = ["README.md", "diagrams/README.md", "diagrams/TEXT.md"]
+
+[build]
+# A run exits 1 with a NOTE line when a poster's anchors moved: run it again.
+regenerate = ["uv run python diagrams/gen-diagrams.py"]
+failure_markers = ["WARNING", "ERROR"]
+rerun_marker = "NOTE "                # a run that exits 1 with a line starting so is run once more
+# One table per round of moving-pins' determinism.py: the rounds must give the same bytes.
+vary_env = [{ PYTHONHASHSEED = "0" }, { PYTHONHASHSEED = "1" }]
+outputs = ["diagrams/*.svg"]
+manifests = ["diagrams/manifest.json"]
+# The manifest is a JSON object keyed by poster id. cutting-releases reports each poster whose values of these
+# fields differ between a tag and HEAD.
+manifest_counts = ["cards", "arrows"]
+modules = "diagrams/src/d_*.py"       # one per poster; each records what it expects the sources to say
+ci = ".github/workflows/posters.yml"  # regenerates at the pin and fails on any byte that differs
+
+# Module-level names in the poster modules that record what the sources say. A pin move may change their values
+# to what the sources now say; it never removes a check or widens one.
+expected_names = ["EXPECTED", "PLACE", "OUTSIDE", "PATH", "IMPORTS", "LIB_IMPORTS", "UNIMPORTED", "N_CHAIN",
+                  "SAID_LIB", "SAID_LAYERS", "N_SORRY", "N_AXIOM", "N_WORDS", "N_NAMES", "N_LETTERS", "N_SIZES",
+                  "UNRESOLVED", "WHERE", "COUNTS", "N_CITATIONS", "N_UNCHECKED", "BY_FOLDER",
+                  "UNCHECKED_BY_FOLDER", "TOP", "YEARS", "N_NO_YEAR", "DEPTHS", "UNREACHED", "FARTHEST"]
+# The expected_names whose change makes a release MINOR (PLAN.md, "Releases"): the arrows and the chain. A change
+# to the others is reported, and is PATCH unless something else moved.
+minor_names = ["EXPECTED", "PATH"]
+
+[pins]
+file = "diagrams/src/grh.py"
+
+[[pins.commit]]
+name = "GRH_COMMIT"
+what = "the commit of the proof's repository every poster is read from: the Lean files of the readable edition (grh/) and the documents beside them"
+repo = "lsernau/grh-lean"
+checkout_env = "GRH_LEAN"             # the top of the checkout, the directory that holds grh/ and grh-compact/
+checkout_default = "../grh-lean"
+
+# Hashes that stop the build until a person has re-read the poster's own prose against a changed source.
+[[pins.reread]]
+name = "README_SHA256"
+source = "grh/README.md in the proof's repository at GRH_COMMIT"
+reread = "R1's subtitle and the cards of its band 5, in diagrams/src/d_r1_main_theorems.py"
+
+[links]
+# For linking-posters' check-links.py. A code run that names a card links to it, on the same poster or, through the
+# manifest's registry, on another; R2's card for New/Reduction links to R3's header (#top); every anchored group,
+# the header included, carries a halo (class rd-target) that the poster's style shows while the group is a link's
+# target.
+require_targets = true
+frame_classes = ["rd-target"]
+unrendered = ["[[@"]          # this library's link marker (grh.linked): never left as text in an output
+# Every link out is to the proof's repository at GRH_COMMIT, which check-links accepts as pinned. Nothing else is
+# allowed: a link to any other address fails.
+allow = []
+
+[release]
+# No release has been cut and no release or Pages workflow exists yet (PLAN.md, Phase 3).
+classification = "PLAN.md, Releases: the MAJOR / MINOR / PATCH table"
+tag = "vMAJOR.MINOR.PATCH, annotated and signed (git tag -s), on main, pushed by the custodian"
+tag_match = "v*"
