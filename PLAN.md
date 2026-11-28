@@ -3,8 +3,8 @@
 Written 2026.11.27, with the first six posters. It is a plan, not a record: nothing below is built unless the
 README says so. Phase 1 is built, and one poster of Phase 6, F3. Phase 2, the build in CI, has run and
 passed; that it fails when it should is untested, and its daily check of the pin against the proof's repository
-is written and has not run. Phase 3, releases and a site, is done but for one
-test: `v0.1.0` is published and served. The rest is planned.
+has run once, by hand, and passed. Phase 3, releases and a site, is done but for one test: `v0.1.0` is published
+and served. The rest is planned.
 
 This repository is patterned on [riemann-diagrams](https://github.com/scottcochran/riemann-diagrams), which draws
 Alpöge's Lean proof from a blueprint of it. The method is the same; the source is not. The differences are under
@@ -140,8 +140,17 @@ since lsernau/grh-lean has one commit: a branch 15 commits and 1 commit past the
 at the head and one that does not, a hash that does not hold, a pin that names no commit, a branch that does not
 hold the pin (GitHub's "diverged"), a comparison longer than GitHub lists, a repository that is not there and
 GitHub out of reach. Not seen: the workflow itself, which GitHub runs only once it is on `main`, and the mail a
-failed scheduled run sends. GitHub turns a schedule off after 60 days without activity in the repository, which is likely here ("Risks");
-a run by hand turns it back on.
+failed scheduled run sends. GitHub turns a schedule off after 60 days without activity in the repository, which
+is likely here ("Risks"); a run by hand turns it back on.
+
+**Run 2026.11.28, and passed; not seen to fail.** `sources.yml` reached `main` with pull request 8 (merge commit
+`a040f48`) and was run by hand there once (run 46199311588, 22:58 UTC, with Python 3.12.16). Its one job passed
+in 9 seconds. `tools/check-pin.py` reported what it reports locally: `GRH_COMMIT` = `72fead102f` names
+`72fead102f663d5c7a407964a13dc0cf9d977207` of lsernau/grh-lean, `main` there is at the pin, `README_SHA256` is
+`grh/README.md` at the pin, "The pins hold." So the workflow's token can ask what the script asks, and the
+passing half is seen in CI. Not seen: a run GitHub starts on the schedule (the first is due 2026.11.29, 06:23
+UTC); a failing run, since the proof's repository has not moved, so the script's other answers are known only
+from the scratch copy above; and the mail a failed scheduled run sends.
 
 ### Phase 3: releases and a site
 
