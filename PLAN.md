@@ -1,8 +1,8 @@
 # Development plan
 
 Written 2026.11.27, with the first six posters. It is a plan, not a record: nothing below is built unless the
-README says so. Phase 1 is built, and one poster of Phase 6, F3. Phase 2, the build in CI, is written and has not
-run. The rest is planned.
+README says so. Phase 1 is built, and one poster of Phase 6, F3. Phase 2, the build in CI, has run and
+passed once; that it fails when it should is untested. The rest is planned.
 
 This repository is patterned on [riemann-diagrams](https://github.com/scottcochran/riemann-diagrams), which draws
 Alpöge's Lean proof from a blueprint of it. The method is the same; the source is not. The differences are under
@@ -116,10 +116,14 @@ a `WARNING`, an `ERROR` or any byte that differs from the committed SVGs.
 
 **Done when** a pull request that moves the pin without regenerating fails, and one that regenerates passes.
 
-**Written 2026.11.27, not run**: `.github/workflows/posters.yml`. It reads `GRH_COMMIT` from `grh.py`, resolves
-it through the GitHub API, checks the proof out sparse (the readable edition and the repository's `README.md`)
-and regenerates with Python 3.12. It has not run: it starts on a pull request or a push to `main`, and neither has happened. Locally, Python 3.12.12 and
-3.14.0 give the same bytes for all six posters and the manifest.
+**Half done 2026.11.27**: `.github/workflows/posters.yml`. It reads `GRH_COMMIT` from `grh.py`, resolves it
+through the GitHub API, checks the proof out sparse (the readable edition and the repository's `README.md`) and
+regenerates with Python 3.12. Its first run was on pull request 1 (run 46099567298, at commit `fd8cdbd`): the pin
+resolved to `72fead102f663d5c7a407964a13dc0cf9d977207`, the seven posters were regenerated with Python 3.12.16 on
+Linux, and the committed files were the regenerated ones, byte for byte; the job took 14 seconds. So a pull
+request that regenerates passes. The other half is untested: no pull request has moved the pin without
+regenerating, so the workflow has not been seen to fail. Locally, Python 3.12.12 and 3.14.0 give the same bytes
+for all seven posters and the manifest.
 
 ### Phase 3: releases and a site
 
@@ -205,8 +209,9 @@ method; it needs a published export or a build cache, so the first step is to as
 
 ## Open
 
-1. **CI and the first release.** The posters are on the branch `first-posters`, not yet on `main`. Phase 2 is
-   done when the workflow has run, which a pull request or a push to `main` starts; Phase 3 follows.
+1. **The failing half of CI, and the first release.** Pull request 1 brings the posters to `main`. Phase 2 is
+   done when a branch that moves the pin without regenerating has been seen to fail, as riemann-diagrams tested
+   its workflow on a throwaway branch; Phase 3 follows.
 2. **Whether upstream wants to hear of it.** The posters check the proof's documents against its files and found
    them in agreement everywhere they looked. That is worth a note to the authors, and so would be any
    disagreement a later poster finds.
