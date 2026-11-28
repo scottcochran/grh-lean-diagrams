@@ -2,7 +2,8 @@
 
 Written 2026.11.27, with the first six posters. It is a plan, not a record: nothing below is built unless the
 README says so. Phase 1 is built, and one poster of Phase 6, F3. Phase 2, the build in CI, has run and
-passed; that it fails when it should is untested. Phase 3, releases and a site, is done but for one
+passed; that it fails when it should is untested, and its daily check of the pin against the proof's repository
+is written and has not run. Phase 3, releases and a site, is done but for one
 test: `v0.1.0` is published and served. The rest is planned.
 
 This repository is patterned on [riemann-diagrams](https://github.com/scottcochran/riemann-diagrams), which draws
@@ -127,6 +128,21 @@ pull request that regenerates passes. The other half is untested: no pull reques
 regenerating, so the workflow has not been seen to fail. Locally, Python 3.12.12 and 3.14.0 give the same bytes
 for all seven posters and the manifest.
 
+**The pin against the proof's repository: written 2026.11.28, not run.** `posters.yml` reads the proof at the
+pin, so a new commit upstream fails nothing. `.github/workflows/sources.yml`, as riemann-diagrams' workflow of
+that name, runs daily and by hand, and only reports: `tools/check-pin.py` reads `GRH_COMMIT` and `README_SHA256`
+from `grh.py`, asks GitHub for the commit the pin names, the head of the default branch and the edition's
+`README.md` at both, and exits 1 when the branch has a commit the pin does not have, no longer holds the pin, or
+the hash does not hold at the pin, and 2 when GitHub could not be asked. Run locally against lsernau/grh-lean it
+reports that `main` is at the pin, `72fead102f663d5c7a407964a13dc0cf9d977207`, and that `README_SHA256` is the
+file's hash there, and exits 0. Its other answers were seen on a scratch copy pointed at other repositories,
+since lsernau/grh-lean has one commit: a branch 15 commits and 1 commit past the pin, a `README.md` that differs
+at the head and one that does not, a hash that does not hold, a pin that names no commit, a branch that does not
+hold the pin (GitHub's "diverged"), a comparison longer than GitHub lists, a repository that is not there and
+GitHub out of reach. Not seen: the workflow itself, which GitHub runs only once it is on `main`, and the mail a
+failed scheduled run sends. GitHub turns a schedule off after 60 days without activity in the repository, which is likely here ("Risks");
+a run by hand turns it back on.
+
 ### Phase 3: releases and a site
 
 As riemann-diagrams' Phase 5: a release is an annotated, signed `vMAJOR.MINOR.PATCH` tag on `main`, pushed by the
@@ -244,7 +260,8 @@ method; it needs a published export or a build cache, so the first step is to as
   shared by two declarations fails the build) and says what it cannot. Phase 5 is the cure.
 - **The upstream is not maintained.** Its README says so. The pin may never need to move, and then the checks
   that guard a move are never exercised. If it does move, the documents may be regenerated wholesale, and a
-  poster's expectations with them.
+  poster's expectations with them. Nothing in the build notices a move; `sources.yml` asks daily (Phase 2),
+  while its schedule is on.
 - **A file card says little about a long file.** A head's opening and the last theorem's signature stand for
   hundreds of lines. The cards say what they show; a reader who wants the file follows the link.
 - **Size.** T1 has 54 cards, F2 a table of 228 rows. The posters of Phase 4 are larger.

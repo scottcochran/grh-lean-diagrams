@@ -1,0 +1,56 @@
+# Ask, every day, whether the proof's repository has moved past the pin, and fail if it has.
+#
+# posters.yml checks the proof out at GRH_COMMIT, so it passes whatever lsernau/grh-lean does afterwards: a new
+# commit there changes no poster and fails no check. This workflow is what notices one. tools/check-pin.py reads
+# GRH_COMMIT and README_SHA256 from diagrams/src/grh.py and asks GitHub for the commit the pin names, the head of
+# the proof's default branch, the commits between them, and the edition's README.md at both. It fails when the
+# branch has a commit the pin does not have, when the branch no longer holds the pin, when the pin names no
+# commit, or when README_SHA256 is not the file's hash at the pin. A run that could not reach GitHub also fails,
+# and says "NOT CHECKED".
+#
+# The job only reports. A failed scheduled run is what notifies the repository (GitHub mails whoever last changed
+# this schedule), and the run's summary lists the commits. A failure means the posters may be behind the proof,
+# not that anything here is broken; it repeats daily until GRH_COMMIT is moved. To take a move in: the
+# proof-posters:moving-pins skill (bump the pin, regenerate, record what the source now says, re-read R1's band 5
+# if README.md changed).
+#
+# GitHub turns a schedule off after 60 days without activity in the repository; run it by hand (Actions,
+# sources, Run workflow) to check at any time, or to turn it back on.
+name: sources
+
+on:
+  schedule:
+    - cron: "23 6 * * *"        # 06:23 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out grh-lean-diagrams
+        uses: actions/checkout@v5
+
+      - name: Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Compare the pin with the proof's repository
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          status=0
+          python3 tools/check-pin.py | tee report.txt || status=$?
+          {
+            echo "### The pin and the proof's repository"
+            echo
+            echo '```'
+            cat report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $status

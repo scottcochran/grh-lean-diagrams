@@ -88,11 +88,12 @@ pinned commit they do: every count of code lines in `CONTENTS.md`, every title, 
 | `diagrams/src/grh.py` | reads the proof at the pin: the Lean files as text, and the documents' tables |
 | `diagrams/src/lib.py`, `cards.py`, `topic.py` | the drawing library, the card and the arrow router, and the folder poster |
 | `diagrams/src/d_*.py` | one module for each poster, with what it expects the source to say |
-| `tools/` | `build-fonts.py`, which builds the embedded fonts and their metrics; `measure-page.py`; and what the release and Pages workflows run: `release-pins.py`, `release-notes.py`, `pages-index.py` |
+| `tools/` | `build-fonts.py`, which builds the embedded fonts and their metrics; `measure-page.py`; what the release and Pages workflows run: `release-pins.py`, `release-notes.py`, `pages-index.py`; and `check-pin.py`, which says whether the proof's repository has moved past the pin |
 | `proof-posters.toml` | where the `proof-posters` skills find this repository's pin, checks and build |
 | `PLAN.md` | what is planned, decided and done |
 | `CLAUDE.md`, `.claude/` | the rules every change keeps, and the poster recipe, for Claude Code sessions here |
 | `.github/workflows/posters.yml` | regenerates at the pin and fails on any byte that differs |
+| `.github/workflows/sources.yml` | runs `tools/check-pin.py` daily and fails when the proof's repository has a commit the pin does not have |
 | `.github/workflows/release.yml`, `pages.yml` | a release from a pushed `v*` tag, and the Pages site that serves one release |
 | `github-settings` | sets the repository's settings on GitHub that are not in the tree: the two rulesets (`main` is not rewritten, a `v*` tag is never moved), the Actions restrictions, Dependabot; its head says which calls wait on the repository being public |
 
