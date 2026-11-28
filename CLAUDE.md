@@ -26,7 +26,7 @@ And:
 - **Never loosen a check.** Fix a failure by recording what the source now says, traced to a source line.
 - **Never touch a published release or tag:** no edits, moves, deletions or re-creations, and no suggesting them.
   A wrong release gets a successor. The custodian (scottcochran) signs and pushes tags. Draft the message; don't
-  push. No release exists yet (`PLAN.md`, Phase 3).
+  push. The first release is `v0.1.0` (`PLAN.md`, Phase 3).
 - **Never switch Pages on, or make the repository public, on your own judgment.** A Pages site is public even
   while the repository is private. Say what would become public and leave the step to the custodian.
 - **Stage files by name**, never a directory. Keep notes out of the tree.
@@ -58,5 +58,5 @@ repository's own, in `.claude/skills/`.
 | `proof-posters:linking-posters` | posters are linked, a link lands on nothing, or a target should be framed when a link opens it |
 | `proof-posters:extracting-lean-deps` | the references Lean records are wanted (`PLAN.md`, Phase 5); nothing here reads them yet |
 | `proof-posters:linking-papers` | F2's citations are to be linked to papers (`PLAN.md`, Phase 6); there is no papers file yet |
-| `proof-posters:cutting-releases` | a release is due (`PLAN.md`, Phase 3), or a published one needs checking; the workflows are written and no release has been cut |
+| `proof-posters:cutting-releases` | a release is due (`PLAN.md`, Phase 3), or a published one needs checking |
 | `drawing-posters` | a poster is added, or its layout or wording changes |

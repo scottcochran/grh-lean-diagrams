@@ -65,14 +65,14 @@ unrendered = ["[[@"]          # this library's link marker (grh.linked): never l
 allow = []
 
 [release]
-# The two workflows are written and have not run: no release has been cut. Pages is switched on for the
-# repository and serves nothing yet (PLAN.md, Phase 3; github-settings has the calls).
+# The first release is v0.1.0, and the Pages site serves it (PLAN.md, Phase 3; github-settings has the calls that
+# switched Pages on).
 classification = "PLAN.md, Phase 3: the MAJOR / MINOR / PATCH table"
 tag = "vMAJOR.MINOR.PATCH, annotated and signed (git tag -s), on main, pushed by the custodian"
 tag_match = "v*"                                   # the glob that finds the last release tag (git describe --match)
 workflow = ".github/workflows/release.yml"
 pages_workflow = ".github/workflows/pages.yml"
-pages_url = "https://scottcochran.github.io/grh-lean-diagrams/"   # where the site will be; nothing is served yet
+pages_url = "https://scottcochran.github.io/grh-lean-diagrams/"   # public, though the repository is private
 assets = ["diagrams/*.svg"]                        # each is in the release's checksum file under its file name
 generated_assets = ["pins.json"]                   # written by the workflow (tools/release-pins.py), not in the tree
 checksums = "SHA256SUMS"                           # the release asset with the SHA-256 of every other asset
