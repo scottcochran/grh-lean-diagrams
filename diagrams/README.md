@@ -131,8 +131,8 @@ does not see rotated text.
 
 `.github/workflows/posters.yml` checks the proof out at the pin (sparse: `grh/` and the files at the top),
 regenerates with Python 3.12, and fails on a `WARNING`, an `ERROR`, or a byte that differs from the committed
-files. It is written and has not run (`PLAN.md`, Phase 2); the same steps were rehearsed locally, from a sparse
-clone, and gave the committed bytes.
+files. Its first run, on pull request 1, passed; it has not yet been seen to fail on a moved pin (`PLAN.md`,
+Phase 2).
 
 ## Files
 
