@@ -88,7 +88,7 @@ Six posters and what they need: the reader of the proof's files (`grh.py`), the 
 **Done when** all six build clean against the pinned commit, their recorded expectations are exactly what the
 files give, the output is byte-identical over two runs with different hash seeds, and every link lands.
 
-**Built 2026.11.27**, in the working tree; the commit is recorded here when it lands. `check-expectations.py`
+**Built 2026.11.27** (commit `05467d4`). `check-expectations.py`
 reports 6 modules and 27 expectations under 26 names, all literals; `determinism.py` reports the 7 files
 byte-identical over two rounds; `check-links.py` reports 915 links, 563 to the source at its pin, 237 within a
 poster and 115 to another poster's card. All six were looked at in both themes, rendered with Chromium. What the
@@ -118,7 +118,7 @@ a `WARNING`, an `ERROR` or any byte that differs from the committed SVGs.
 
 **Written 2026.11.27, not run**: `.github/workflows/posters.yml`. It reads `GRH_COMMIT` from `grh.py`, resolves
 it through the GitHub API, checks the proof out sparse (the readable edition and the repository's `README.md`)
-and regenerates with Python 3.12. It has not run, because nothing has been pushed. Locally, Python 3.12.12 and
+and regenerates with Python 3.12. It has not run: it starts on a pull request or a push to `main`, and neither has happened. Locally, Python 3.12.12 and
 3.14.0 give the same bytes for all six posters and the manifest.
 
 ### Phase 3: releases and a site
@@ -177,8 +177,7 @@ method; it needs a published export or a build cache, so the first step is to as
 - **Depth as geometry.** Every file on one figure, by the length of the chain of imports below it and by folder,
   with T1 drawn through.
 
-  **Built 2026.11.27 as F3**, after riemann-diagrams' F6, in the working tree; the commit is recorded here when
-  it lands. Not as planned: the rings are the breadth-first distance from `Main`, F6's measure, and not the
+  **Built 2026.11.27 as F3**, after riemann-diagrams' F6 (commit `05467d4`). Not as planned: the rings are the breadth-first distance from `Main`, F6's measure, and not the
   length of the chain below a file. That length runs to 53, and 54 rings leave no room for a name; the distance
   runs to 21. So T1's chain, which is the longest and not a shortest one, does not step outward ring by ring but
   doubles back through rings 0 to 12, and a second chain is drawn that does step outward, to the one file in
@@ -206,8 +205,8 @@ method; it needs a published export or a build cache, so the first step is to as
 
 ## Open
 
-1. **Push, CI and the first release.** Nothing is committed or pushed. Phase 2 is done when the workflow has
-   run; Phase 3 follows.
+1. **CI and the first release.** The posters are on the branch `first-posters`, not yet on `main`. Phase 2 is
+   done when the workflow has run, which a pull request or a push to `main` starts; Phase 3 follows.
 2. **Whether upstream wants to hear of it.** The posters check the proof's documents against its files and found
    them in agreement everywhere they looked. That is worth a note to the authors, and so would be any
    disagreement a later poster finds.
