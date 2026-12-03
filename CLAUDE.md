@@ -2,7 +2,7 @@
 
 Generated SVG posters of the Lean proof of the Generalized Riemann Hypothesis for Dirichlet L-functions in
 lsernau/grh-lean, read from that repository at a pinned commit: the Lean files of its readable edition and the
-documents beside them. The build fails when the files no longer say what a poster draws. `README.md` says what
+documents beside them, and for F4 alone its compact edition as well. The build fails when the files no longer say what a poster draws. `README.md` says what
 each poster shows, `diagrams/README.md` what is checked, `PLAN.md` what is planned, decided and done. The
 repository is patterned on `../riemann-diagrams`; `PLAN.md`, "Decisions", says where it departs from it.
 
@@ -33,8 +33,8 @@ And:
 - Run Python with `uv run`. The generator is `uv run python diagrams/gen-diagrams.py`. Any WARNING or ERROR is a
   failure. An exit of 1 with a NOTE means anchors moved: run it again.
 - The source is a checkout of lsernau/grh-lean at the pin, at `../grh-lean` or wherever `GRH_LEAN` points (the
-  top of the checkout, the directory that holds `grh/`). CI's sparse checkout needs `grh/` and the `README.md`
-  at the top.
+  top of the checkout, the directory that holds `grh/`). CI's sparse checkout needs `grh/`, `grh-compact/` (F4
+  reads it) and the `README.md` at the top.
 - A character outside the embedded fonts is a WARNING. Add it to `WANT` in `tools/build-fonts.py` and rebuild
   the fonts and `diagrams/src/metrics.py`; the script's head says how.
 

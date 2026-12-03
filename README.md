@@ -1,12 +1,14 @@
 # GRH proof diagrams
 
 Diagrams of the Lean 4 proof of the Riemann Hypothesis and of the Generalized Riemann Hypothesis for Dirichlet
-L-functions in [lsernau/grh-lean](https://github.com/lsernau/grh-lean): seven generated posters of what the proof
-claims, how its last step goes, which folders carry the argument and what they rest on.
+L-functions in [lsernau/grh-lean](https://github.com/lsernau/grh-lean): eight generated posters of what the proof
+claims, how its last step goes, which folders carry the argument and what they rest on, and of the repository's
+two editions of the proof side by side.
 
 Nothing here builds the Lean source. The posters are read from the proof's repository at one pinned commit: the
 803 Lean files of its readable edition (`grh/`), and the documents it keeps beside them, `README.md`, `GUIDE.md`,
-`CONTENTS.md`, `INDEX.md` and `REFERENCES.md`. A declaration is found by its keyword and an import by its
+`CONTENTS.md`, `INDEX.md` and `REFERENCES.md`. One poster, F4, also reads the 794 Lean files of the compact
+edition (`grh-compact/`) and its `README.md` and `GUIDE.md`. A declaration is found by its keyword and an import by its
 `import` line; the build fails when the files no longer say what a poster draws
 ([diagrams/README.md](diagrams/README.md)).
 
@@ -38,6 +40,11 @@ Open them on their own and zoom in.
 - [Depth as geometry](diagrams/F3-depth-2026.11.27.svg): all 803 files on one wheel, rings by distance from
   `Main.lean` along the import lines and sectors by folder, with the longest chain of imports and a shortest chain
   to the farthest file drawn through the rings.
+- [The two editions, side by side](diagrams/F4-editions-2026.11.27.svg): the readable edition and the compact
+  one, which the other seven posters do not draw: the files that state the five theorems, which are the same;
+  the sizes, 299,902 lines of code against 76,149, by measure and by subject of `Lib`; the folders of the
+  argument, 8 against 21, with the declarations whose names both editions have; and Theorems A, B and C as each
+  edition names and states them.
 
 [![Main.lean, theorem by theorem](diagrams/R1-main-theorems-2026.11.27.svg)](diagrams/R1-main-theorems-2026.11.27.svg)
 
@@ -58,7 +65,7 @@ Needs Python 3.12 or later, [uv](https://docs.astral.sh/uv/), and a checkout of
 `diagrams/src/grh.py`), either beside this repository as `../grh-lean` or wherever `GRH_LEAN` points.
 
 ```sh
-uv run python diagrams/gen-diagrams.py          # all seven
+uv run python diagrams/gen-diagrams.py          # all eight
 uv run python diagrams/gen-diagrams.py R1 F2    # some
 ```
 
@@ -75,6 +82,11 @@ An arrow on R1 says that one declaration's source text names another. Lean resol
 and `open` lines, and this reading does not; it was not compared with the references Lean records in a compiled
 file (`PLAN.md`, Phase 5). An arrow on R3 or T1, and a ring on F3, is a matter of `import` lines, which are exact,
 and say that a file may use another, not what it uses.
+
+F4 compares the two editions' files, counts and names, and no statement or proof. A declaration of one edition
+with the name of a declaration of the other is counted as that and no more: the compact edition's README says
+that some of the readable edition's steps use other arguments. That the five theorems are stated in the same text
+in both editions is read from the files; that either edition proves them is not checked here.
 
 What the build does check is that the proof's documents and its files agree where a poster draws both. At the
 pinned commit they do: every count of code lines in `CONTENTS.md`, every title, the totals in `INDEX.md` and

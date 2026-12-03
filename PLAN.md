@@ -1,7 +1,7 @@
 # Development plan
 
 Written 2026.11.27, with the first six posters. It is a plan, not a record: nothing below is built unless the
-README says so. Phase 1 is built, and one poster of Phase 6, F3. Phase 2, the build in CI, has run and
+README says so. Phase 1 is built, and two posters of Phase 6, F3 and F4. Phase 2, the build in CI, has run and
 passed; that it fails when it should is untested, and its daily check of the pin against the proof's repository
 has run once, by hand, and passed. Phase 3, releases and a site, is done but for one test: `v0.1.0` is published
 and served. The rest is planned.
@@ -19,7 +19,8 @@ pinned commit, and its build fails when the files no longer say what the diagram
 
 R1 shows the top of the tree (the five theorems and the last step of the proof), R2 the map of the folders, R3
 the first folder from the inside, file by file, T1 one chain of imports through the whole, F1 the vocabulary, F2
-the citations, and F3 every file on one wheel by its distance from `Main`. What is drawn in full is the top of the proof and its frame. The seven other folders of the
+the citations, F3 every file on one wheel by its distance from `Main`, and F4 the readable edition beside the
+compact one. What is drawn in full is the top of the proof and its frame. The seven other folders of the
 argument and the sixteen subjects of the background are counted on R2 and not yet drawn from the inside.
 
 ## Rules the design keeps
@@ -51,8 +52,9 @@ Taken on 2026.11.27, where this repository departs from riemann-diagrams.
    citations. The posters read those and the Lean files. So the unit of most posters is a file or a folder, where
    riemann-diagrams' is a blueprint statement, and R1 alone draws single declarations.
 2. **The readable edition is drawn, not the compact one.** The repository holds the proof twice: `grh/`, about
-   300,000 lines with heads and docstrings, and `grh-compact/`, about 76,000 lines with neither. The documents the
-   posters read are the readable edition's. A poster comparing the two is planned (Phase 6).
+   300,000 lines with heads and docstrings, and `grh-compact/`, about 76,000 lines. The documents the
+   posters read are the readable edition's. F4 compares the two (Phase 6). This decision first said the compact
+   edition has neither heads nor docstrings; F4's reading found that it has both, shorter (its note, below).
 3. **One pin.** Everything is read from one commit of one repository. riemann-diagrams has three pins, re-read
    hashes for web pages and four derived files; here there is `GRH_COMMIT` and one re-read hash, `README_SHA256`.
 4. **No map set.** riemann-diagrams draws every poster twice, the second time quoting nothing, because its
@@ -241,6 +243,35 @@ method; it needs a published export or a build cache, so the first step is to as
 - **The two editions.** `grh/` against `grh-compact/`: the same five theorems, the folders of each, where the
   compact edition names Theorems A, B and C differently (`Data.short_forms`, `Data.enough_forms`,
   `Data.integral_forms_long`), and what each folder's size becomes.
+
+  **Built 2026.11.29 as F4**, not yet committed when this note was written. The reader gained `load_compact`
+  (`grh.py`): the compact edition's Lean files by the same rules, and what its `README.md` and `GUIDE.md` say. The
+  build checks 11 recorded values (`SAID`, `FILES`, `N_PATHS`, `SIZES`, `COMPACT`, `LIB_ONLY`, `SERVES`,
+  `SHARED`, `SHARED_LIB`, `N_SHARED`, `STEPS`), that each edition's counts of lines round to its README's, and
+  that the theorems of the two `Main.lean` are the same text. `check-expectations.py` now reports 8 modules and
+  41 expectations under 40 names, all literals; `determinism.py` the 9 files byte-identical over two rounds;
+  `check-links.py` 1,939 links, 1,450 to the source at its pin, 252 to another poster's card and 237 within a
+  poster. F4 was looked at in both themes, rendered with Chrome. CI's sparse checkout now takes `grh-compact/`
+  as well, and `tools/check-pin.py` counts changed files under it; neither has run since. What the reading found
+  that this entry did not foresee:
+
+  - `Statements.lean` has the same bytes in both editions and `Main.lean` the same code with other comments; 9
+    of the 17 files compared have the same bytes. Of the 74 paths under `src` that both editions have, no other
+    file is the same.
+  - The compact edition is not bare: 792 of its 794 files have a `/-! … -/` comment, none with a title, and 6,149
+    of its 10,386 declarations have a docstring. Counted here it has 76,149 lines of code, the readable edition
+    299,902; both round to the READMEs' numbers.
+  - Only Theorem A is named differently: two declarations in the readable edition
+    (`span_short_integralRamified_eq_top`, `indexLe_normalizedPoincare`), one in the compact
+    (`Data.short_forms`). B and C have the same names but for the namespace `New`, which the compact edition does
+    not declare in. The one-sided bound is `eventually_primeRemainder_le_rpow` in one and
+    `eventually_primeError_le_rpow` in the other.
+  - The folders of `New` do not correspond: 8 against 21. The compact guide groups its folders by the theorem
+    each mainly serves, and F4 draws that grouping. The only bridge computed is names: 4,922 compact declarations
+    have a name the readable edition declares, 688 of them with the same signature text. Whether any two state
+    the same is not compared, and the compact README says some steps of the readable edition use other arguments.
+  - `Lib` has the same 16 subjects in both. `Lib/Cohomology` and `Lib/PadicComparison` share almost no names
+    with their readable namesakes (3 of 719 and 1 of 276 declarations).
 - **What is adapted from Mathlib.** `ATTRIBUTION.md` lists each declaration that adapts one of Mathlib's, with the
   Mathlib file: by folder here and by area there.
 - **The results.** `INDEX.md`'s 81 steps of the argument and 235 known results, each with its file and its

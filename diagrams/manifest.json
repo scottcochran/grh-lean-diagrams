@@ -76,6 +76,16 @@
   "links_out": 91,
   "links_ext": 762
  },
+ "F4": {
+  "file": "F4-editions-2026.11.27.svg",
+  "title": "The two editions, side by side: what is the same, what each folder's size becomes, and where the three theorems are",
+  "cards": 7,
+  "arrows": 0,
+  "anchors": [],
+  "links": 0,
+  "links_out": 46,
+  "links_ext": 38
+ },
  "R1": {
   "file": "R1-main-theorems-2026.11.27.svg",
   "title": "`Main.lean`, theorem by theorem: the five theorems, the definitions they are stated with, and the last step of the proof",

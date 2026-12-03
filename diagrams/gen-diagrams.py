@@ -3,7 +3,7 @@
 
 Each diagram is a module diagrams/src/d_<id>_<slug>.py exposing ID, SLUG and build() -> Canvas. It reads the proof's
 repository at its pinned commit at build time (the Lean files of the readable edition and the documents beside
-them), and fails if they disagree with what the diagram draws. Output: diagrams/<ID>-<slug>-<DATE>.svg. Run with no
+them; for F4, the compact edition as well), and fails if they disagree with what the diagram draws. Output: diagrams/<ID>-<slug>-<DATE>.svg. Run with no
 arguments for all, or with ids (R1 R2). The set's manifest.json is the registry of the links between posters: it
 lists every poster's anchors, and a name with no card on a poster links to the poster that draws it. When a run
 moves a poster's anchors it updates the manifest and exits 1, asking for a second run so that the links of every
