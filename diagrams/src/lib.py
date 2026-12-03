@@ -316,8 +316,9 @@ POSTERS, ANCHORS_OF, REGISTRY = {}, {}, {}
 # The links out, set by grh.load: EXTERNAL, every file of the proof (by its module name) to its source in the proof's
 # repository at GRH_COMMIT; PINNED, the prefixes an absolute href may have, that repository at its pinned commit.
 EXTERNAL, PINNED = {}, []
-# PAPERS and SOURCES are empty in this set: no poster links a paper or a page that is not at the pin. An absolute
-# href must be under a PINNED prefix or be one of these.
+# PAPERS, set by grh.load from src/papers.toml: a citation of REFERENCES.md to the work itself, this repository's own
+# data; F2 links them. SOURCES is empty in this set. An absolute href must be under a PINNED prefix or be one of
+# these.
 PAPERS, SOURCES = {}, {}
 
 

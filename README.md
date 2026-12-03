@@ -12,7 +12,9 @@ No Lean is built to draw a poster. The posters are read from the proof's reposit
 edition (`grh-compact/`) and its `README.md` and `GUIDE.md`. Two, F5 and F6, read a file counted from the Lean
 files of both editions, `diagrams/src/lean-tactics.json`, which the build checks against them. Three, R1, T2 and F9, read
 `diagrams/src/lean-refs.json`: what the compiled declarations refer to, read once from a build of the proof at the
-pin by `tools/lean-refs.py`, and checked against the source at every build of the posters. A declaration is found by its keyword and an import by its
+pin by `tools/lean-refs.py`, and checked against the source at every build of the posters. One, F2, also reads
+`diagrams/src/papers.toml`, this repository's own list of an address for each work the proof's `REFERENCES.md`
+cites, which the build checks against that document's table. A declaration is found by its keyword and an import by its
 `import` line; the build fails when the files no longer say what a poster draws
 ([diagrams/README.md](diagrams/README.md)).
 
@@ -52,7 +54,7 @@ Open them on their own and zoom in.
   the guide's tables of letters and sizes.
 - [The proof as literature](diagrams/F2-literature-2026.11.27.svg): the 228 citations the repository compared
   with their sources, by what the comparison found and by the folder that cites them, and the 122 files whose
-  citations were not part of that check.
+  citations were not part of that check. 185 of the 228 are links to the work cited.
 - [Depth as geometry](diagrams/F3-depth-2026.11.27.svg): all 803 files on one wheel, rings by distance from
   `Main.lean` along the import lines and sectors by folder, with the longest chain of imports and a shortest chain
   to the farthest file drawn through the rings.
@@ -115,6 +117,12 @@ export of the five theorems was made and the names it declares compared with tha
 the independent checkers, and Comparator was not run. The README also says that "no
 mathematician has read it through".
 
+On F2, 185 of the 228 citations are links to the work they cite, at an address looked up on Crossref and zbMATH
+Open for this repository (`diagrams/src/papers.toml`); 43 have none, 31 because the citation names no single
+work and 12 because the work was not found. A DOI was checked against its own record. No cited work was opened,
+so that an address holds the passage a file cites was not checked, and where a citation gives only authors and
+a year the link is to the one record zbMATH Open holds for them.
+
 An arrow on R1 says that one declaration's source text names another. Lean resolves a name through namespaces
 and `open` lines, and this reading does not; the build fails unless R1's 24 arrows are the references
 `lean-refs.json` records among its 25 declarations. On T2 and F9, "refers to" and "used" are of compiled
@@ -148,6 +156,7 @@ pinned commit they do: every count of code lines in `CONTENTS.md`, every title, 
 | `diagrams/src/lib.py`, `cards.py`, `topic.py` | the drawing library, the card and the arrow router, and the folder poster |
 | `diagrams/src/d_*.py` | one module for each poster, with what it expects the source to say |
 | `diagrams/src/lean-tactics.json` | the tactic steps of both editions, counted from their text; written by `tools/tactics.py`, read by F5 and F6 |
+| `diagrams/src/papers.toml` | an address for each citation of the proof's `REFERENCES.md`, or why there is none; this repository's own data, looked up on Crossref and zbMATH Open; read by F2 |
 | `diagrams/src/lean-refs.json` | what the compiled declarations refer to, the axioms under the five theorems and the declarations they use; written by `tools/lean-refs.py` from a build of the proof, read by R1, T2 and F9 |
 | `tools/` | `build-fonts.py`, which builds the embedded fonts and their metrics; `measure-page.py`; what the release and Pages workflows run: `release-pins.py`, `release-notes.py`, `pages-index.py`; `tactics.py`, which writes `lean-tactics.json` with the plugin's counting script, its families file `tactic-families.toml` and what it was counted with, `meta-tactics.json`; `lean-refs.py`, which writes `lean-refs.json` from a build of the proof with the Lean script `lean-refs.lean`, and what it was read with, `meta-lean-refs.json`; and `check-pin.py`, which says whether the proof's repository has moved past the pin |
 | `proof-posters.toml` | where the `proof-posters` skills find this repository's pin, checks and build |
@@ -179,7 +188,9 @@ to this repository and is in `.claude/skills/drawing-posters/`.
 * **The Noto fonts** every poster embeds are Copyright 2022 The Noto Project Authors, under the SIL Open Font
   License 1.1 (`diagrams/src/fonts/OFL.txt`). The drawing library `diagrams/src/lib.py` is TOPAK's, Apache-2.0,
   by the same author as this repository.
-* **The works the proof cites** are named as the proof's `REFERENCES.md` names them, on F2.
+* **The works the proof cites** are named as the proof's `REFERENCES.md` names them, on F2, and linked where an
+  address was found. The addresses were looked up on [Crossref](https://www.crossref.org) and
+  [zbMATH Open](https://zbmath.org).
 
 ## License
 

@@ -4,8 +4,7 @@ Written 2026.11.27, with the first six posters. It is a plan, not a record: noth
 README says so. Phases 1, 4 and 5 are built, and of Phase 6 the posters F3 to F9 and T2. Phase 2, the build in CI,
 has run and passed, and has been seen to fail when it should (2026.12.03); its daily check of the pin against the
 proof's repository has run once, by hand, and passed. Phase 3, releases and a site, is done but for one test: `v0.1.0`
-to `v0.5.0` are published, and the site serves the last. What is left is under "Open" and, in Phase 6, the links
-to the papers.
+to `v0.5.0` are published, and the site serves the last. What is left is under "Open".
 
 This repository is patterned on [riemann-diagrams](https://github.com/scottcochran/riemann-diagrams), which draws
 Alpöge's Lean proof from a blueprint of it. The method is the same; the source is not. The differences are under
@@ -500,6 +499,23 @@ and its meta file in a release's `pins.json`.
 - **Links to the papers.** F2 links no citation. `REFERENCES.md` gives citations as text, some as a name and a
   year. The plugin's `linking-papers` finds stable links; here it would first need a list of works, which the
   document does not hold.
+  **Built 2026.12.03**: `diagrams/src/papers.toml`, keyed by the citation's text, since the document has no ids.
+  Of the 228 rows (225 distinct citations), 185 link to a work and 43 do not. By how the address was found: 117
+  rows by Crossref's match on title, author and year, each DOI checked against its own record; 39 by zbMATH
+  Open's record; 10 where the row gives authors and a year, or a journal and volume, and no title, and zbMATH
+  Open holds exactly one record with them; 4 by the arXiv number the row gives; 15 by hand (SGA, the Stacks
+  project, the DLMF, Bourbaki's Algebra, and two rows of Jantzen 2003 that another row names by title). Of the
+  43 without a link, 31 name no single work (no title, several works, notes, or authors and a year that several
+  records share) and 12 were not found; each entry says which. Where Crossref holds a first printing and a
+  reprint, the first printing is taken; where its match was a review or another volume, zbMATH's record.
+  Only a citation's title, an author's surname and its year were sent to the two services. All 128 addresses
+  that are not on zbmath.org answered a request; the 26 on zbmath.org refuse an automated one, and their records
+  were read by id through zbMATH Open's interface. The reader fails unless the file and the table have the same
+  citations, and F2 records `LINKS`; `check-links.py` allows the seven hosts of `PAPER_HOSTS` and reports 205
+  links out, a citation that wraps being a link on each line. F2 gained a column, "Link found by", so that a row with a link can be told from one without.
+  Not done: no cited work was opened, so that an address holds the passage a file cites is not checked; the
+  citations of the 122 files outside the document's table are not linked; and a build does not ask whether an
+  address still answers.
 
 ## Risks
 
@@ -513,6 +529,9 @@ and its meta file in a release's `pins.json`.
   that guard a move are never exercised. If it does move, the documents may be regenerated wholesale, and a
   poster's expectations with them. Nothing in the build notices a move; `sources.yml` asks daily (Phase 2),
   while its schedule is on.
+- **A link can go stale or be wrong.** F2's addresses were found by title, author and year, not by reading the
+  work; DOIs are stable, and a zbMATH record or an arXiv page nearly so, but nothing at a build asks. A wrong
+  link is fixed in `src/papers.toml` and goes out with the next release.
 - **A file card says little about a long file.** A head's opening and the last theorem's signature stand for
   hundreds of lines. The cards say what they show; a reader who wants the file follows the link.
 - **Size.** T1 has 54 cards, F2 a table of 228 rows. The posters of Phase 4 are larger.

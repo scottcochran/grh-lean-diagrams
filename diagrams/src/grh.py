@@ -37,6 +37,7 @@ import os
 import pathlib
 import re
 import subprocess
+import tomllib
 
 import lib
 
@@ -64,6 +65,12 @@ LEAN_TACTICS_SHA256 = "044000270b1a79627041df62b8333cf3f92e8fa7747bf1fa16d5a2468
 # tools/lean-refs.py from a build of the proof at the pin. It is the one thing here that comes from a build; no
 # poster is drawn from one. The build of the posters fails if the file no longer hashes to this.
 LEAN_REFS_SHA256 = "a1c77d84b1cc22ef9bc2166ad8224320cad8591787cee4bbf45137a040841176"
+
+# How an entry of src/papers.toml was found (its head says what each means), and the hosts a paper's address may
+# be on. A link to any other address fails the build.
+PAPER_VIA = ("crossref", "zbmath", "zbmath-one", "citation", "hand")
+PAPER_HOSTS = ("https://doi.org/", "https://zbmath.org/", "https://www.numdam.org/", "https://eudml.org/",
+               "https://arxiv.org/abs/", "https://stacks.math.columbia.edu/tag/", "https://dlmf.nist.gov/")
 
 KINDS = ("theorem", "lemma", "def", "abbrev", "structure", "class", "instance", "inductive")
 TOP_FOLDERS = ("New", "Lib")
@@ -454,6 +461,7 @@ class Proof:
         self._read_guide()
         self._read_index()
         self._read_references()
+        self._read_papers()
         self._read_main()
         self._read_attribution()
         self._depth = {}
@@ -610,6 +618,32 @@ class Proof:
         if not m:
             raise ValueError("REFERENCES.md: cannot find its count of the files that were not part of the check")
         self.unchecked_said = (int(m.group(1)), int(m.group(2)))
+
+    # -- papers.toml
+    def _read_papers(self):
+        """src/papers.toml, this repository's own data: for each citation of REFERENCES.md's table, by its text,
+        the one address a reader is sent to, or why there is none. Checked both ways: every citation has an entry
+        and every entry is a citation. An entry has `url` and `via` (PAPER_VIA), or `none`, and never both; an
+        entry settled by hand or without a link says why in `note` or `none`; a url is under one of PAPER_HOSTS."""
+        papers = tomllib.loads((pathlib.Path(__file__).parent / "papers.toml").read_text(encoding="utf-8"))
+        cited = {r["citation"] for r in self.references}
+        if set(papers) != cited:
+            raise ValueError("src/papers.toml and REFERENCES.md's table differ: no entry for "
+                             f"{sorted(cited - set(papers))[:4]}, no citation for {sorted(set(papers) - cited)[:4]}")
+        for k, e in papers.items():
+            linked_ = set(e) in ({"url", "via"}, {"url", "via", "note"})
+            if not linked_ and set(e) != {"none"}:
+                raise ValueError(f"src/papers.toml, {k!r}: an entry is `url` and `via`, with a `note` or not, or "
+                                 f"`none` alone; this one has {sorted(e)}")
+            if linked_ and (e["via"] not in PAPER_VIA or (e["via"] in ("hand", "zbmath-one") and not e.get("note"))
+                            or not any(e["url"].startswith(h) for h in PAPER_HOSTS)):
+                raise ValueError(f"src/papers.toml, {k!r}: via {e['via']!r} is not one of {PAPER_VIA}, or it needs "
+                                 f"a note, or {e['url']} is under none of PAPER_HOSTS")
+            if not linked_ and not e["none"].strip():
+                raise ValueError(f"src/papers.toml, {k!r}: `none` must say why there is no link")
+        self.papers = papers
+        lib.PAPERS.clear()
+        lib.PAPERS.update({k: e["url"] for k, e in papers.items() if "url" in e})
 
     # -- ATTRIBUTION.md
     def _read_attribution(self):

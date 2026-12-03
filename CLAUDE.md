@@ -72,6 +72,6 @@ The general method is the `proof-posters` plugin that riemann-diagrams publishes
 | `proof-posters:linking-posters` | posters are linked, a link lands on nothing, or a target should be framed when a link opens it |
 | `proof-posters:reading-tactics` | the tactics file is to be recounted (`LEAN_TACTICS_SHA256` fails, the pin moved, the plugin's rule or the families file changed), or a new fact about how the proof is written is wanted |
 | `proof-posters:extracting-lean-deps` | `lean-refs.json` is to be read again (`LEAN_REFS_SHA256` fails, the pin moved), or a new fact about the compiled proof is wanted; here it is read from a build made by hand, not from an export (`PLAN.md`, Decisions, 9) |
-| `proof-posters:linking-papers` | F2's citations are to be linked to papers (`PLAN.md`, Phase 6); there is no papers file yet |
+| `proof-posters:linking-papers` | a citation of F2 is to be linked, or its link fixed or checked (`diagrams/src/papers.toml`); the build fails on a citation with no entry or an entry with no citation, as it will when a pin move changes `REFERENCES.md` |
 | `proof-posters:cutting-releases` | a release is due (`PLAN.md`, Phase 3), or a published one needs checking |
 | `drawing-posters` | a poster is added, or its layout or wording changes |

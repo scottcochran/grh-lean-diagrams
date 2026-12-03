@@ -6,7 +6,9 @@ says what was found, from "compared, place confirmed" to "not compared, no place
 table whole, grouped by state, and counts it: by state (which must be the counts the document itself states), by
 the folder of the citing files (BY_FOLDER), by decade where a citation carries a year (YEARS), and the files that
 cite the most (TOP). The files whose citations were not part of the check are counted by folder
-(UNCHECKED_BY_FOLDER). No citation is linked to a paper: the document gives no identifiers, and none was looked up."""
+(UNCHECKED_BY_FOLDER). The document gives no identifiers. A citation in the table is a link to the work where
+src/papers.toml, this repository's own data, has an address for it (LINKS); the reader checks that file against the
+table both ways. No cited work was opened."""
 import collections
 import re
 
@@ -100,6 +102,8 @@ TOP = [
 # The citations that carry a year in their text, by decade (the last year in the text), and those that carry none.
 YEARS = {1910: 2, 1930: 2, 1940: 2, 1950: 4, 1960: 12, 1970: 13, 1980: 19, 1990: 18, 2000: 23, 2010: 9, 2020: 2}
 N_NO_YEAR = 122
+# The rows of the table by how src/papers.toml found the address their citation links to, and those with no link.
+LINKS = {"crossref": 117, "zbmath": 39, "zbmath-one": 10, "citation": 4, "hand": 15, "none": 43}
 _YEAR = re.compile(r"(?<![\d.])(1[6-9]\d\d|20[0-2]\d)(?![\d.])")
 
 
@@ -153,6 +157,15 @@ def build():
     if cited & {q for q, _ in p.unchecked}:
         raise ValueError("F2: a file is both in the table and in the list of files outside the check")
     n_rel = sum(1 for f in p.files.values() if f.section("Relation to the literature"))
+    links = collections.Counter(p.papers[r["citation"]].get("via", "none") for r in refs)
+    if dict(links) != LINKS:
+        raise ValueError(f"F2: src/papers.toml links the rows {dict(sorted(links.items()))}, the diagram says LINKS "
+                         f"{LINKS}")
+    n_linked = len(refs) - links["none"]
+    why = collections.Counter("no work" if e["none"].startswith("names") else "not found"
+                              for r in refs for e in [p.papers[r["citation"]]] if "none" in e)
+    if set(why) - {"no work", "not found"} or sum(why.values()) != links["none"]:
+        raise ValueError("F2: an entry of src/papers.toml without a link gives a reason the diagram does not sort")
     url = p.doc_url("REFERENCES.md")
     acc = dict(STATES)
 
@@ -165,11 +178,14 @@ def build():
                f"{unchecked[0]} more files whose citations were not part of the check. This diagram draws that "
                "record: the citations by state and by the folder that cites them, the whole table, and the files "
                "left out. The states are the repository's, and so is the check: **this diagram compared no "
-               "citation with its source** and looked up no paper. It counts what the document says, and fails if "
-               "the document's own counts and its table disagree.",
+               "citation with its source**. It counts what the document says, and fails if the document's own "
+               f"counts and its table disagree. {n_linked} of the {len(refs)} citations are links to the work, at "
+               "an address looked up for this diagram; the document gives none, and no cited work was opened.",
                W, f"`{grh.REPO}` at {p.commit}, the readable edition (`{grh.EDITION}/`): `REFERENCES.md`, its table "
                "quoted whole, its counts and its list of files; the heads of the files under `src` for the count of "
-               "sections “Relation to the literature”. The counts by folder and by decade are the diagram's own.",
+               "sections “Relation to the literature”. The counts by folder and by decade are the diagram's own, "
+               "and so are the addresses the citations link to (`src/papers.toml` of this repository, looked up on "
+               "Crossref and zbMATH Open).",
                state=f"State drawn: {grh.REPO} at {p.commit}, edition {grh.EDITION}/")
     X0, X1 = c.x0, c.x1
 
@@ -234,7 +250,9 @@ def build():
     # ---------------------------------------------------------------------------------- band 2: the table
     y = band(c, X0, y, f"2 · The {len(refs)} citations, by state",
              "The table of `REFERENCES.md`, whole and in its order, grouped by state: the citation as the document "
-             "writes it, and the files that cite it. Read down each column, then the next.")
+             "writes it, and the files that cite it. Read down each column, then the next. The middle column is "
+             "this diagram's, not the document's: where it names a lookup, the citation is a link that opens the "
+             "work, or its record where no copy has a stable address.")
     flat = []
     for s in order:
         rows = [r for r in refs if r["state"] == s]
@@ -242,8 +260,12 @@ def build():
         flat += [("row", s, r) for r in rows]
     ncol, gap = 3, 36
     colw = (X1 - X0 - (ncol - 1) * gap) / ncol
-    cw = [round(colw * 0.56), 0]
-    cw[1] = colw - cw[0]
+    cw = [round(colw * 0.50), round(colw * 0.10), 0]
+    cw[2] = colw - cw[0] - cw[1]
+    found = {"crossref": "Crossref", "zbmath": "zbMATH", "zbmath-one": "zbMATH, one record", "citation": "arXiv",
+             "hand": "by hand", "none": "no link"}
+    if set(found) != set(LINKS):
+        raise ValueError("F2: the words for how a link was found are not those of LINKS")
     per = -(-len(flat) // ncol)
     bottom = y
     for i in range(ncol):
@@ -255,8 +277,12 @@ def build():
             if kind == "group":
                 trows.append({"group": f"{s} · {r} citations", "accent": acc[s]})
             else:
-                trows.append([rich(r["citation"]), ", ".join(f"`{q}`" for q in r["files"])])
-        h = c.table(X0 + i * (colw + gap), y, [("Citation", cw[0]), ("Cited in", cw[1])], trows, size=12.5)
+                e = p.papers[r["citation"]]
+                paper = e.get("url")
+                trows.append([linked(paper, rich(r["citation"])) if paper else rich(r["citation"]),
+                              found[e.get("via", "none")], ", ".join(f"`{q}`" for q in r["files"])])
+        h = c.table(X0 + i * (colw + gap), y, [("Citation", cw[0]), ("Link found by", cw[1]), ("Cited in", cw[2])], trows,
+                    size=12.5)
         bottom = max(bottom, y + h)
     y = bottom + 60
 
@@ -273,9 +299,15 @@ def build():
     kx = X0 + sum(uw) + 50
     in_new = sum(a for f, (a, b) in got_un.items() if f.startswith("New/"))
     c.card(kx, y, X1 - kx, "Read: what this diagram is not", [
-        "**It is not a bibliography.** A citation is drawn as the document writes it, with no author list, "
-        "title or identifier added, and none is linked to a paper. Some rows are a name and a year, and the "
-        "document says so (“no title given”).",
+        "**It is not a bibliography.** A citation is drawn as the document writes it, with no author list or "
+        "title added. Some rows are a name and a year, and the document says so (“no title given”).",
+        f"**The links are a lookup, not a reading.** {n_linked} rows link to a work: {links['crossref']} by "
+        f"Crossref's match on title, author and year, checked against the DOI's own record; {links['zbmath']} by "
+        f"zbMATH Open's record; {links['zbmath-one']} where the row names authors and a year and zbMATH Open holds "
+        f"exactly one such record; {links['citation']} by the arXiv number the row gives; {links['hand']} settled "
+        f"by hand. {links['none']} rows have no link: {why['no work']} name no work, or several, or notes, or authors and "
+        f"a year that several records share, and {why['not found']} were not found. The reasons are in "
+        "`src/papers.toml`. That an address holds the passage a file cites was not checked.",
         "**It is not the check.** The states are the repository's record of its own comparison. Nothing here "
         "opened a cited work.",
         f"**It is not all of the proof's citations.** {n_rel} files have a section “Relation to the literature”; "
