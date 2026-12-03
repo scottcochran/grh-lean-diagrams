@@ -1,15 +1,18 @@
 # GRH proof diagrams
 
 Diagrams of the Lean 4 proof of the Riemann Hypothesis and of the Generalized Riemann Hypothesis for Dirichlet
-L-functions in [lsernau/grh-lean](https://github.com/lsernau/grh-lean): nineteen generated posters of what the proof
+L-functions in [lsernau/grh-lean](https://github.com/lsernau/grh-lean): twenty-one generated posters of what the proof
 claims, how its last step goes, which folders carry the argument and what they rest on, the repository's two
-editions of the proof side by side, and the tactics the proof is written in.
+editions of the proof side by side, the tactics the proof is written in, and which of its declarations the
+five theorems use.
 
-Nothing here builds the Lean source. The posters are read from the proof's repository at one pinned commit: the
+No Lean is built to draw a poster. The posters are read from the proof's repository at one pinned commit: the
 803 Lean files of its readable edition (`grh/`), and the documents it keeps beside them, `README.md`, `GUIDE.md`,
 `CONTENTS.md`, `INDEX.md`, `REFERENCES.md` and `ATTRIBUTION.md`. One poster, F4, also reads the 794 Lean files of the compact
 edition (`grh-compact/`) and its `README.md` and `GUIDE.md`. Two, F5 and F6, read a file counted from the Lean
-files of both editions, `diagrams/src/lean-tactics.json`, which the build checks against them. A declaration is found by its keyword and an import by its
+files of both editions, `diagrams/src/lean-tactics.json`, which the build checks against them. Three, R1, T2 and F9, read
+`diagrams/src/lean-refs.json`: what the compiled declarations refer to, read once from a build of the proof at the
+pin by `tools/lean-refs.py`, and checked against the source at every build of the posters. A declaration is found by its keyword and an import by its
 `import` line; the build fails when the files no longer say what a poster draws
 ([diagrams/README.md](diagrams/README.md)).
 
@@ -41,6 +44,9 @@ Open them on their own and zoom in.
   [`New/Congruences`](diagrams/R10-congruences-2026.11.27.svg), 53 in 6.
 - [The longest chain of imports](diagrams/T1-trace-deepest-2026.11.27.svg): 54 files, each importing the one
   before it, from the settings every file rests on to `Main.lean`, read as text.
+- [The longest chain of declarations](diagrams/T2-trace-declarations-2026.11.27.svg): 109 declarations, the
+  compiled form of each referring to the one before it, from `FinPlace` in `Lib/Adelic` to `riemannHypothesis`,
+  each with its signature and the opening of its docstring.
 - [The words of the proof](diagrams/F1-glossary-2026.11.27.svg): the 46 entries of the guide's glossary, each
   with its meaning and the Lean names the guide gives for it, found in the source and linked to their lines; and
   the guide's tables of letters and sizes.
@@ -68,6 +74,10 @@ Open them on their own and zoom in.
 - [What is adapted from Mathlib](diagrams/F8-mathlib-2026.11.27.svg): the 126 declarations `ATTRIBUTION.md` lists as
   adapting one of Mathlib's, by folder of the proof and by area of Mathlib, with the copyright and author lines
   of the 116 Mathlib files it names.
+- [What the five theorems use](diagrams/F9-used-2026.11.27.svg): what a build of the proof showed. Each of the
+  five theorems rests on `propext`, `Classical.choice` and `Quot.sound` and no other axiom; a walk from them
+  reaches 22,706 of the 23,228 declarations of the source that are joined to a compiled one; and the 522 it does
+  not reach, listed by folder.
 
 [![Main.lean, theorem by theorem](diagrams/R1-main-theorems-2026.11.27.svg)](diagrams/R1-main-theorems-2026.11.27.svg)
 
@@ -88,7 +98,7 @@ Needs Python 3.12 or later, [uv](https://docs.astral.sh/uv/), and a checkout of
 `diagrams/src/grh.py`), either beside this repository as `../grh-lean` or wherever `GRH_LEAN` points.
 
 ```sh
-uv run python diagrams/gen-diagrams.py          # all nineteen
+uv run python diagrams/gen-diagrams.py          # all twenty-one
 uv run python diagrams/gen-diagrams.py R1 F2    # some
 ```
 
@@ -97,13 +107,21 @@ poster's anchors exits 1 with a `NOTE` and asks to be run again, so that the lin
 
 ## What the posters are not
 
-No Lean was built for them. A card says what a declaration or a file states, not that it is proved. The proof's
-own README says what has been checked of it (R1 quotes that section) and that "no mathematician has read it
-through". The posters repeat none of those checks.
+No Lean is built to draw them, and a card says what a declaration or a file states, not that it is proved. The
+proof was built once, at the pin, with the Lean and the Mathlib it pins, on one machine: all 803 files compiled,
+and `tools/lean-refs.py` read from the compiled files what `diagrams/src/lean-refs.json` holds. That is what F9
+draws, and it is the only check of the proof's own README (R1 quotes that section) that was repeated here. The
+export of the five theorems was made and the names it declares compared with that reading; it was not given to
+the independent checkers, and Comparator was not run. The README also says that "no
+mathematician has read it through".
 
 An arrow on R1 says that one declaration's source text names another. Lean resolves a name through namespaces
-and `open` lines, and this reading does not; it was not compared with the references Lean records in a compiled
-file (`PLAN.md`, Phase 5). An arrow on R3 or T1, and a ring on F3, is a matter of `import` lines, which are exact,
+and `open` lines, and this reading does not; the build fails unless R1's 24 arrows are the references
+`lean-refs.json` records among its 25 declarations. On T2 and F9, "refers to" and "used" are of compiled
+declarations: 15 of the 23,243 declarations the reader finds in the source are joined to none and are counted
+neither way, and that a declaration is not used does not say why. What `lean-refs.json` says of which declaration
+refers to which cannot be checked without the build; the build of the posters checks its hash, its commit, the
+bytes of the source it was built from and every declaration it names. An arrow on R3 or T1, and a ring on F3, is a matter of `import` lines, which are exact,
 and say that a file may use another, not what it uses.
 
 F4 compares the two editions' files, counts and names, and no statement or proof. A declaration of one edition
@@ -130,7 +148,8 @@ pinned commit they do: every count of code lines in `CONTENTS.md`, every title, 
 | `diagrams/src/lib.py`, `cards.py`, `topic.py` | the drawing library, the card and the arrow router, and the folder poster |
 | `diagrams/src/d_*.py` | one module for each poster, with what it expects the source to say |
 | `diagrams/src/lean-tactics.json` | the tactic steps of both editions, counted from their text; written by `tools/tactics.py`, read by F5 and F6 |
-| `tools/` | `build-fonts.py`, which builds the embedded fonts and their metrics; `measure-page.py`; what the release and Pages workflows run: `release-pins.py`, `release-notes.py`, `pages-index.py`; `tactics.py`, which writes `lean-tactics.json` with the plugin's counting script, its families file `tactic-families.toml` and what it was counted with, `meta-tactics.json`; and `check-pin.py`, which says whether the proof's repository has moved past the pin |
+| `diagrams/src/lean-refs.json` | what the compiled declarations refer to, the axioms under the five theorems and the declarations they use; written by `tools/lean-refs.py` from a build of the proof, read by R1, T2 and F9 |
+| `tools/` | `build-fonts.py`, which builds the embedded fonts and their metrics; `measure-page.py`; what the release and Pages workflows run: `release-pins.py`, `release-notes.py`, `pages-index.py`; `tactics.py`, which writes `lean-tactics.json` with the plugin's counting script, its families file `tactic-families.toml` and what it was counted with, `meta-tactics.json`; `lean-refs.py`, which writes `lean-refs.json` from a build of the proof with the Lean script `lean-refs.lean`, and what it was read with, `meta-lean-refs.json`; and `check-pin.py`, which says whether the proof's repository has moved past the pin |
 | `proof-posters.toml` | where the `proof-posters` skills find this repository's pin, checks and build |
 | `PLAN.md` | what is planned, decided and done |
 | `CLAUDE.md`, `.claude/` | the rules every change keeps, and the poster recipe, for Claude Code sessions here |

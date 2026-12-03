@@ -33,7 +33,8 @@ expected_names = ["EXPECTED", "PLACE", "OUTSIDE", "PATH", "IMPORTS", "LIB_IMPORT
                   "UNRESOLVED", "WHERE", "COUNTS", "N_CITATIONS", "N_UNCHECKED", "BY_FOLDER",
                   "UNCHECKED_BY_FOLDER", "TOP", "YEARS", "N_NO_YEAR", "DEPTHS", "UNREACHED", "FARTHEST", "SAID",
                   "FILES", "N_PATHS", "SIZES", "COMPACT", "LIB_ONLY", "SERVES", "SHARED", "SHARED_LIB",
-                  "N_SHARED", "STEPS", "TOTALS", "FINDINGS", "HISTOGRAM", "LONGEST", "NAMED", "ABSENT"]
+                  "N_SHARED", "STEPS", "TOTALS", "FINDINGS", "HISTOGRAM", "LONGEST", "NAMED", "ABSENT",
+                  "AXIOMS", "EXPORT"]
 # The expected_names whose change makes a release MINOR (PLAN.md, "Releases"): the arrows and the chain. A change
 # to the others is reported, and is PATCH unless something else moved.
 minor_names = ["EXPECTED", "PATH"]
@@ -56,6 +57,14 @@ watch = ".github/workflows/sources.yml, daily: tools/check-pin.py fails when the
 name = "LEAN_TACTICS_SHA256"
 file = "diagrams/src/lean-tactics.json"
 meta = "tools/meta-tactics.json"
+
+# A second derived file, which R1, T2 and F9 read: what the compiled declarations of the proof refer to, read by
+# tools/lean-refs.py from a build of the proof at the pin with tools/lean-refs.lean. The meta file records the
+# commit, the toolchain, Mathlib's commit, the Lean script's hash and the files whose references are kept whole.
+[[pins.derived]]
+name = "LEAN_REFS_SHA256"
+file = "diagrams/src/lean-refs.json"
+meta = "tools/meta-lean-refs.json"
 
 # Hashes that stop the build until a person has re-read the poster's own prose against a changed source.
 [[pins.reread]]
@@ -90,3 +99,10 @@ checksums = "SHA256SUMS"                           # the release asset with the 
 metadata = "pins.json"                             # the workflow's record of the release; the site serves it too
 metadata_tag = "tag"                               # the key in metadata that names the release's tag
 done_note = "the phase's Done paragraph in PLAN.md: tag, commit, run id, asset count, checksums against the tree"
+
+# For extracting-lean-deps. Nothing of the proof is published as an export or a build cache, so the references
+# are read from a build made by hand (PLAN.md, Decisions, 9). The head of the tool is the runbook.
+[lean]
+method = "tools/lean-refs.py"
+tools = "tools"
+data_dir = "outside the repository: a checkout of the proof with its build, about 8 GB, and the raw output, 28 MB"
