@@ -304,7 +304,7 @@ def build():
         "files.",
         "**The names** read along the radius, in the folder's colour: the last part of the file's path. A "
         "dot's place within its sector and ring is the file's place in `CONTENTS.md`. A name links to the file's "
-        "card on R3 or T1 where one of them draws it, else to the file in the proof's repository.",
+        "card on the diagram that draws it, where one does (R3 to R7 and T1 draw files), else to the file in the proof's repository.",
         f"**The chains.** In red, the {len(CHAIN_T1)} files of T1, the longest chain of imports: it is long "
         "because it doubles back, so it moves inward, outward and along the rings. In violet, a shortest chain "
         f"from `Main` to `{FARTHEST[-1]}`, the one file in ring {D}: {len(FARTHEST)} files, one step outward "

@@ -53,8 +53,8 @@
    "word-type"
   ],
   "links": 0,
-  "links_out": 15,
-  "links_ext": 11
+  "links_out": 16,
+  "links_ext": 10
  },
  "F2": {
   "file": "F2-literature-2026.11.27.svg",
@@ -63,8 +63,8 @@
   "arrows": 0,
   "anchors": [],
   "links": 0,
-  "links_out": 40,
-  "links_ext": 275
+  "links_out": 54,
+  "links_ext": 261
  },
  "F3": {
   "file": "F3-depth-2026.11.27.svg",
@@ -73,8 +73,8 @@
   "arrows": 0,
   "anchors": [],
   "links": 0,
-  "links_out": 91,
-  "links_ext": 762
+  "links_out": 172,
+  "links_ext": 681
  },
  "F4": {
   "file": "F4-editions-2026.11.27.svg",
@@ -103,8 +103,28 @@
   "arrows": 0,
   "anchors": [],
   "links": 0,
-  "links_out": 48,
-  "links_ext": 67
+  "links_out": 61,
+  "links_ext": 54
+ },
+ "F7": {
+  "file": "F7-results-2026.11.27.svg",
+  "title": "The results: the 81 steps of the argument and the 235 known results, as the proof's index sorts them",
+  "cards": 0,
+  "arrows": 0,
+  "anchors": [],
+  "links": 0,
+  "links_out": 60,
+  "links_ext": 344
+ },
+ "F8": {
+  "file": "F8-mathlib-2026.11.27.svg",
+  "title": "What is adapted from Mathlib: the 126 declarations the proof's attribution lists",
+  "cards": 0,
+  "arrows": 0,
+  "anchors": [],
+  "links": 0,
+  "links_out": 13,
+  "links_ext": 162
  },
  "R1": {
   "file": "R1-main-theorems-2026.11.27.svg",
@@ -193,8 +213,193 @@
    "Statements"
   ],
   "links": 65,
-  "links_out": 22,
-  "links_ext": 27
+  "links_out": 23,
+  "links_ext": 26
+ },
+ "R4": {
+  "file": "R4-derivatives-2026.11.27.svg",
+  "title": "Derivatives of theta functions, file by file: the files of `New/Derivatives`",
+  "cards": 23,
+  "arrows": 28,
+  "anchors": [
+   "New.Derivatives.Divisibility.Count",
+   "New.Derivatives.Divisibility.NormalForm",
+   "New.Derivatives.Divisibility.NullFrames",
+   "New.Derivatives.Field.ChosenPlaces",
+   "New.Derivatives.Field.PrimeDecomposition",
+   "New.Derivatives.Field.WeilData",
+   "New.Derivatives.FormalGroup.Exponent",
+   "New.Derivatives.FormalGroup.FrobeniusCongruence",
+   "New.Derivatives.FormalGroup.Resolution",
+   "New.Derivatives.FormalGroup.ThetaProducts",
+   "New.Derivatives.Sharpness.BoundAttained",
+   "New.Derivatives.Sharpness.Cases",
+   "New.Derivatives.Sharpness.Couplings",
+   "New.Derivatives.Sharpness.LeastValuation",
+   "New.Derivatives.Sharpness.NearPairs",
+   "New.Derivatives.Sharpness.OneCurve",
+   "New.Derivatives.Vacuum.Divisibility",
+   "New.Derivatives.Vacuum.IntegralVacuum",
+   "New.Derivatives.Vacuum.JetIntegrality",
+   "New.Derivatives.Vacuum.Scale",
+   "New.Derivatives.Vacuum.ShortVectors",
+   "New.Derivatives.Vacuum.StandardDataProducts",
+   "New.Derivatives.Vacuum.TightFrames"
+  ],
+  "links": 78,
+  "links_out": 16,
+  "links_ext": 31
+ },
+ "R5": {
+  "file": "R5-determinant-2026.11.27.svg",
+  "title": "Lower bound: the determinant, file by file: the files of `New/Determinant`",
+  "cards": 33,
+  "arrows": 43,
+  "anchors": [
+   "New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod",
+   "New.Determinant.AuxiliaryForms.DeepLevelVanishing",
+   "New.Determinant.AuxiliaryForms.DiagonalTurns",
+   "New.Determinant.AuxiliaryForms.FirstPath",
+   "New.Determinant.AuxiliaryForms.GridFirstColumns",
+   "New.Determinant.AuxiliaryForms.GridPaths",
+   "New.Determinant.AuxiliaryForms.LastPath",
+   "New.Determinant.AuxiliaryForms.PathData",
+   "New.Determinant.AuxiliaryForms.RegularParameters",
+   "New.Determinant.AuxiliaryForms.SpanningForms",
+   "New.Determinant.AuxiliaryForms.Turns",
+   "New.Determinant.Chain.ChainNorms",
+   "New.Determinant.Chain.Moduli",
+   "New.Determinant.Chain.NormOfChain",
+   "New.Determinant.Chain.SquareLaw",
+   "New.Determinant.Chain.TriangleLifts",
+   "New.Determinant.Chain.TriangleNorms",
+   "New.Determinant.Exchange.ConeImage",
+   "New.Determinant.Exchange.EquivariantDifference",
+   "New.Determinant.Exchange.ExplicitMatching",
+   "New.Determinant.Exchange.LargeTriple",
+   "New.Determinant.Exchange.MatchingPartners",
+   "New.Determinant.Exchange.NegativeIndices",
+   "New.Determinant.Exchange.OneSquare",
+   "New.Determinant.Exchange.RealVectors",
+   "New.Determinant.Exchange.RemovingPlanes",
+   "New.Determinant.Exchange.StableSpacesStandardData",
+   "New.Determinant.Exchange.TheoremForPartners",
+   "New.Determinant.Exchange.VanishingDescends",
+   "New.Determinant.Norms.AdjointThetaLift",
+   "New.Determinant.Norms.VectorKernel",
+   "New.Determinant.Twist.FitTwists",
+   "New.Determinant.Twist.LongForms"
+  ],
+  "links": 129,
+  "links_out": 51,
+  "links_ext": 34
+ },
+ "R6": {
+  "file": "R6-one-lift-2026.11.27.svg",
+  "title": "Lower bound: one lift, file by file: the files of `New/OneLift`",
+  "cards": 24,
+  "arrows": 29,
+  "anchors": [
+   "New.OneLift.ComparisonOperator.DeterminantProducts",
+   "New.OneLift.ComparisonOperator.ExchangeData",
+   "New.OneLift.ComparisonOperator.FirstFactors",
+   "New.OneLift.ComparisonOperator.GluedForms",
+   "New.OneLift.ComparisonOperator.GluedLattices",
+   "New.OneLift.ComparisonOperator.GluingMaps",
+   "New.OneLift.ComparisonOperator.LineCoordinates",
+   "New.OneLift.ComparisonOperator.OneExchange",
+   "New.OneLift.ComparisonOperator.ProductsSpan",
+   "New.OneLift.ComparisonOperator.ThetaKernelEstimates",
+   "New.OneLift.ComparisonOperator.ThreeExchanges",
+   "New.OneLift.FalseLifts.BottomOfTower",
+   "New.OneLift.FalseLifts.HyperbolicPlaneStep",
+   "New.OneLift.FalseLifts.PeriodsOfFalseLifts",
+   "New.OneLift.HeckeValues.AlgebraicPartIntegrality",
+   "New.OneLift.HeckeValues.AlgebraicPartSize",
+   "New.OneLift.HeckeValues.CentralAction",
+   "New.OneLift.HeckeValues.CharacterLift",
+   "New.OneLift.HeckeValues.CharacterLiftNorm",
+   "New.OneLift.HeckeValues.PeriodAtOne",
+   "New.OneLift.HeckeValues.TwistedRatio",
+   "New.OneLift.HeckeValues.TwistedValueHeights",
+   "New.OneLift.LiftVolumeHeight",
+   "New.OneLift.TestedForms"
+  ],
+  "links": 92,
+  "links_out": 35,
+  "links_ext": 31
+ },
+ "R7": {
+  "file": "R7-appendix-2026.11.27.svg",
+  "title": "Supplement, file by file: the files of `New/Appendix`",
+  "cards": 9,
+  "arrows": 9,
+  "anchors": [
+   "New.Appendix.DiscreteSeries.GaussianShape",
+   "New.Appendix.DiscreteSeries.Localization",
+   "New.Appendix.DiscreteSeries.MinorSecondOrder",
+   "New.Appendix.DiscreteSeries.OneMinor",
+   "New.Appendix.DiscreteSeries.Periods",
+   "New.Appendix.DiscreteSeries.PositionGroup",
+   "New.Appendix.DiscreteSeries.Positions",
+   "New.Appendix.DiscreteSeries.StationaryPosition",
+   "New.Appendix.DiscreteSeries.SteepParameters"
+  ],
+  "links": 27,
+  "links_out": 8,
+  "links_ext": 15
+ },
+ "R8": {
+  "file": "R8-upper-bound-2026.11.27.svg",
+  "title": "Upper bound: a composite lift, section by section: the files of `New/UpperBound`",
+  "cards": 6,
+  "arrows": 0,
+  "anchors": [
+   "New.UpperBound.Divisibility",
+   "New.UpperBound.ElementaryDivisors",
+   "New.UpperBound.Kernels",
+   "New.UpperBound.Objects",
+   "New.UpperBound.Seesaw",
+   "New.UpperBound.Size"
+  ],
+  "links": 111,
+  "links_out": 37,
+  "links_ext": 114
+ },
+ "R9": {
+  "file": "R9-spanning-2026.11.27.svg",
+  "title": "Spanning: a second moment, section by section: the files of `New/Spanning`",
+  "cards": 7,
+  "arrows": 0,
+  "anchors": [
+   "New.Spanning.Bessel",
+   "New.Spanning.Frames",
+   "New.Spanning.MainTerm",
+   "New.Spanning.Multiplicities",
+   "New.Spanning.RemainingTerms",
+   "New.Spanning.SecondMoment",
+   "New.Spanning.Unfolding"
+  ],
+  "links": 133,
+  "links_out": 26,
+  "links_ext": 164
+ },
+ "R10": {
+  "file": "R10-congruences-2026.11.27.svg",
+  "title": "Lower bound: congruences, section by section: the files of `New/Congruences`",
+  "cards": 6,
+  "arrows": 0,
+  "anchors": [
+   "New.Congruences.FirstOrder",
+   "New.Congruences.FitTwistsExist",
+   "New.Congruences.GaloisRepresentations",
+   "New.Congruences.Lifting",
+   "New.Congruences.LocalLoss",
+   "New.Congruences.Selmer"
+  ],
+  "links": 106,
+  "links_out": 31,
+  "links_ext": 94
  },
  "T1": {
   "file": "T1-trace-deepest-2026.11.27.svg",

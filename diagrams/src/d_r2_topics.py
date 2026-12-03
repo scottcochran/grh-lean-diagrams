@@ -10,6 +10,7 @@ import re
 
 import grh
 import lib
+import topic
 from cards import band, node
 from grh import code, linked, rich
 from lib import Canvas
@@ -208,7 +209,7 @@ def build():
         cards.append(dict(anchor=f.replace("/", "."), name=t["title"], accent=grh.FOLDER_ACCENT[f],
                           pill=f"{short(f)} · {len(files)} files · {p.code_lines(files):,} lines", formula=[],
                           say=None, bullets=bullets, foot=foot,
-                          href=lib.poster("R3") if f == "New/Reduction" else None))
+                          href=lib.poster(topic.FOLDER_POSTER[f]) if f in topic.FOLDER_POSTER else None))
     for r in range(0, len(cards), NCOLS):
         row = cards[r:r + NCOLS]
         hh = max(node(c, 0, 0, CW, draw=False, **kw) for kw in row)

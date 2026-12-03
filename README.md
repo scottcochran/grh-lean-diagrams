@@ -1,13 +1,13 @@
 # GRH proof diagrams
 
 Diagrams of the Lean 4 proof of the Riemann Hypothesis and of the Generalized Riemann Hypothesis for Dirichlet
-L-functions in [lsernau/grh-lean](https://github.com/lsernau/grh-lean): ten generated posters of what the proof
+L-functions in [lsernau/grh-lean](https://github.com/lsernau/grh-lean): nineteen generated posters of what the proof
 claims, how its last step goes, which folders carry the argument and what they rest on, the repository's two
 editions of the proof side by side, and the tactics the proof is written in.
 
 Nothing here builds the Lean source. The posters are read from the proof's repository at one pinned commit: the
 803 Lean files of its readable edition (`grh/`), and the documents it keeps beside them, `README.md`, `GUIDE.md`,
-`CONTENTS.md`, `INDEX.md` and `REFERENCES.md`. One poster, F4, also reads the 794 Lean files of the compact
+`CONTENTS.md`, `INDEX.md`, `REFERENCES.md` and `ATTRIBUTION.md`. One poster, F4, also reads the 794 Lean files of the compact
 edition (`grh-compact/`) and its `README.md` and `GUIDE.md`. Two, F5 and F6, read a file counted from the Lean
 files of both editions, `diagrams/src/lean-tactics.json`, which the build checks against them. A declaration is found by its keyword and an import by its
 `import` line; the build fails when the files no longer say what a poster draws
@@ -30,6 +30,15 @@ Open them on their own and zoom in.
 - [The theorem and its reduction, file by file](diagrams/R3-reduction-2026.11.27.svg): the 17 files of
   `New/Reduction` and the three files above them, each a card, laid out from their own import lines, with the
   files the folder imports from the rest of the proof.
+- Four more folders of the argument, file by file, drawn the same way, each under the title the guide gives its
+  topic: [`New/Derivatives`](diagrams/R4-derivatives-2026.11.27.svg), 23 files;
+  [`New/Determinant`](diagrams/R5-determinant-2026.11.27.svg), 33; [`New/OneLift`](diagrams/R6-one-lift-2026.11.27.svg), 24;
+  and [`New/Appendix`](diagrams/R7-appendix-2026.11.27.svg), 9.
+- The three largest folders of the argument, section by section: a card for each section of the guide with the
+  title of every file in it, a table of the import lines between the sections, and the files imported from
+  outside: [`New/UpperBound`](diagrams/R8-upper-bound-2026.11.27.svg), 55 files in 6 sections;
+  [`New/Spanning`](diagrams/R9-spanning-2026.11.27.svg), 91 in 7; and
+  [`New/Congruences`](diagrams/R10-congruences-2026.11.27.svg), 53 in 6.
 - [The longest chain of imports](diagrams/T1-trace-deepest-2026.11.27.svg): 54 files, each importing the one
   before it, from the settings every file rests on to `Main.lean`, read as text.
 - [The words of the proof](diagrams/F1-glossary-2026.11.27.svg): the 46 entries of the guide's glossary, each
@@ -53,6 +62,12 @@ Open them on their own and zoom in.
 - [Where the tactics are](diagrams/F6-tactic-areas-2026.11.27.svg): the same steps by folder, each folder's mix
   of families, the 28 directories with the most steps, how many steps a tactic block runs to, the 24 longest
   declarations, and the steps of the declarations of the last step.
+- [The results](diagrams/F7-results-2026.11.27.svg): the 81 steps of the argument and the 235 known results as
+  `INDEX.md` sorts them, each with its file and the related work or sources the document gives, counted by
+  folder.
+- [What is adapted from Mathlib](diagrams/F8-mathlib-2026.11.27.svg): the 126 declarations `ATTRIBUTION.md` lists as
+  adapting one of Mathlib's, by folder of the proof and by area of Mathlib, with the copyright and author lines
+  of the 116 Mathlib files it names.
 
 [![Main.lean, theorem by theorem](diagrams/R1-main-theorems-2026.11.27.svg)](diagrams/R1-main-theorems-2026.11.27.svg)
 
@@ -73,7 +88,7 @@ Needs Python 3.12 or later, [uv](https://docs.astral.sh/uv/), and a checkout of
 `diagrams/src/grh.py`), either beside this repository as `../grh-lean` or wherever `GRH_LEAN` points.
 
 ```sh
-uv run python diagrams/gen-diagrams.py          # all ten
+uv run python diagrams/gen-diagrams.py          # all nineteen
 uv run python diagrams/gen-diagrams.py R1 F2    # some
 ```
 
