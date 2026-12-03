@@ -2,8 +2,8 @@
 
 Written 2026.11.27, with the first six posters. It is a plan, not a record: nothing below is built unless the
 README says so. Phases 1, 4 and 5 are built, and of Phase 6 the posters F3 to F9 and T2. Phase 2, the build in CI,
-has run and passed; that it fails when it should is untested, and its daily check of the pin against the proof's
-repository has run once, by hand, and passed. Phase 3, releases and a site, is done but for one test: `v0.1.0`
+has run and passed, and has been seen to fail when it should (2026.12.03); its daily check of the pin against the
+proof's repository has run once, by hand, and passed. Phase 3, releases and a site, is done but for one test: `v0.1.0`
 to `v0.5.0` are published, and the site serves the last. What is left is under "Open" and, in Phase 6, the links
 to the papers.
 
@@ -145,6 +145,22 @@ again on `main` when pull request 1 was merged (run 46099634890, at the merge co
 pull request that regenerates passes. The other half is untested: no pull request has moved the pin without
 regenerating, so the workflow has not been seen to fail. Locally, Python 3.12.12 and 3.14.0 give the same bytes
 for all seven posters and the manifest.
+
+**The failing half, seen 2026.12.03**, on a throwaway branch, `ci-must-fail-test`, in pull request 16, a draft
+closed without merging, its branch deleted. lsernau/grh-lean has one commit, so the pin could not be moved to
+another; the branch made the two things a moved pin without a regeneration would make, one push each, with 21
+posters in the tree:
+
+- A committed poster that is not the one the source gives: R2's SVG edited by hand to say 804 files for 803.
+  Run 47148060638 at `3b1e144`: the generator passed, and the step "The committed posters are the regenerated
+  ones" failed, naming `diagrams/R2-topics-2026.11.27.svg` and printing the line that differs.
+- A recorded expectation the source does not bear out: the pair (`New.zeros_on_line`, `LFunction_eq_zero_re`)
+  taken out of R1's `EXPECTED`, the edit of R2 taken back. Run 47148243093 at `f063d00`: the step "Regenerate the
+  posters" failed with R1's error, which names the pair, and the byte comparison was skipped.
+
+So `posters.yml` fails on a stale poster and on a failing check, and says which. Not seen: a pin that names
+another commit, or none, since there is no other commit to name; the step that resolves the pin has only ever
+succeeded.
 
 **The pin against the proof's repository: written 2026.11.28, not run.** `posters.yml` reads the proof at the
 pin, so a new commit upstream fails nothing. `.github/workflows/sources.yml`, as riemann-diagrams' workflow of
@@ -504,7 +520,8 @@ and its meta file in a release's `pins.json`.
 ## Open
 
 1. **The failing half of CI.** Phase 2 is done when a branch that moves the pin without regenerating has been
-   seen to fail, as riemann-diagrams tested its workflow on a throwaway branch.
+   seen to fail, as riemann-diagrams tested its workflow on a throwaway branch. Seen 2026.12.03 (Phase 2), as far
+   as a repository of one commit allows: a stale poster and a failing check each fail the workflow.
 5. **The repository is public**, since 2026.11.27, at the custodian's word, after `v0.1.0`. Before the change
    the history was read for what it would show: the commit emails are the ones riemann-diagrams' public history
    already carries, and no committed file at any commit holds a local path, a token or a key. The links the
