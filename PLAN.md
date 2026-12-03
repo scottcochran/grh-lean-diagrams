@@ -3,8 +3,8 @@
 Written 2026.11.27, with the first six posters. It is a plan, not a record: nothing below is built unless the
 README says so. Phase 1 is built, and four posters of Phase 6, F3 to F6. Phase 2, the build in CI, has run and
 passed; that it fails when it should is untested, and its daily check of the pin against the proof's repository
-has run once, by hand, and passed. Phase 3, releases and a site, is done but for one test: `v0.1.0` is published
-and served. The rest is planned.
+has run once, by hand, and passed. Phase 3, releases and a site, is done but for one test: `v0.1.0`, `v0.2.0` and
+`v0.3.0` are published, and the site serves the last. The rest is planned.
 
 This repository is patterned on [riemann-diagrams](https://github.com/scottcochran/riemann-diagrams), which draws
 Alpöge's Lean proof from a blueprint of it. The method is the same; the source is not. The differences are under
@@ -211,6 +211,25 @@ made public later the same day ("Open", 5), so the links the index makes to it n
 custodian's is refused. No such tag was pushed, and the tag ruleset would keep one from being removed
 afterwards.
 
+**`v0.2.0`, 2026.12.03.** MINOR: F4 added, `GRH_COMMIT` unchanged. Cut from `ab6b6ed`, the merge of pull request
+10: an annotated tag, signed and pushed by the custodian, its signature good. `release.yml` ran once (run
+47072357189) and every job passed: the tag checks, the posters check, the release, and the build and deploy of
+`pages.yml`, whose last step read `v0.2.0` back from the site. The release has 10 assets, the eight SVGs,
+`pins.json` and `SHA256SUMS`. `verify-release.py v0.2.0`, run after `v0.3.0` was published, reports that the 8
+assets match the tree at the tag and that `pins.json` names `v0.2.0`; it also reports that the site serves
+`v0.3.0` and not `v0.2.0`, as it must, since the site serves the latest release. So the site was not read by
+that script while it served `v0.2.0`; the deploy job's own check is the record of that.
+
+**`v0.3.0`, 2026.12.03.** MINOR: F5 and F6 added, `GRH_COMMIT` unchanged, `LEAN_TACTICS_SHA256` new. Cut from
+`3a3d5dc`, the merge of pull request 11: an annotated tag, signed and pushed by the custodian, its signature
+good. `release.yml` ran once (run 47076393674) and every job passed on its first run. The release has 12
+assets, the ten SVGs, `pins.json` and `SHA256SUMS`. `verify-release.py v0.3.0` reports that the 10 assets match
+the tree at the tag, that `pins.json` names `v0.3.0`, and that the site serves `v0.3.0`; `pins.json` is the
+workflow's own and is not compared with the tree. `pins.json` records `GRH_COMMIT` and the edition `grh` only:
+it names neither the compact edition, which F4 to F6 read, nor `LEAN_TACTICS_SHA256`. The tag message states
+that hash; `tools/release-pins.py` does not yet. Not tested, as for `v0.1.0`: that a tag that is unannotated,
+off `main` or not the custodian's is refused.
+
 ### Phase 4: the other folders from the inside
 
 R3 is one folder of eight. `topic.py` draws any folder from a few lines: its `EXPECTED` imports and its `OUTSIDE`
@@ -307,7 +326,7 @@ method; it needs a published export or a build cache, so the first step is to as
   - Not checked: the 58 added words against a Lean toolchain or a Mathlib checkout, so no poster says where a
     tactic comes from; the counting script beyond three declarations counted by eye (`New.grh`, 28 steps;
     `New.Data.indexLe_normalizedPoincare`, 2; `New.Data.enough_forms`, none); a link opened in a browser. CI has
-    not run with the new file. Two posters added is a MINOR release, not cut.
+    not run with the new file when this was written; it has since (Phase 3, `v0.3.0`).
 - **What is adapted from Mathlib.** `ATTRIBUTION.md` lists each declaration that adapts one of Mathlib's, with the
   Mathlib file: by folder here and by area there.
 - **The results.** `INDEX.md`'s 81 steps of the argument and 235 known results, each with its file and its
