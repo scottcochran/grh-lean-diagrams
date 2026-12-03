@@ -175,7 +175,8 @@ Before 1.0, releases stay at `0.x`. The first release, `v0.1.0`, would be the se
 - **`release.yml`** runs on a pushed `v*` tag. It refuses a tag that is not the custodian's, not annotated, not
   `vMAJOR.MINOR.PATCH` or not on `main`; runs `posters.yml` on the tag; writes `pins.json`
   (`tools/release-pins.py`: the tag, `GRH_COMMIT` and the commit it resolves to, this repository's commit, the
-  Python, the run) and `SHA256SUMS`; creates the release with the SVGs, the two files and notes
+  Python, the run; from the release after `v0.3.0`, also the editions read, `README_SHA256`, and
+  `LEAN_TACTICS_SHA256` with what the tactics file was counted with) and `SHA256SUMS`; creates the release with the SVGs, the two files and notes
   (`tools/release-notes.py`); then calls `pages.yml`.
 - **`pages.yml`** publishes one release to GitHub Pages: the tag's SVGs at their paths in the tree, `pins.json`, and
   an index (`tools/pages-index.py`: `diagrams/README.md` at the tag, rendered, above the list of posters). It
@@ -227,7 +228,9 @@ assets, the ten SVGs, `pins.json` and `SHA256SUMS`. `verify-release.py v0.3.0` r
 the tree at the tag, that `pins.json` names `v0.3.0`, and that the site serves `v0.3.0`; `pins.json` is the
 workflow's own and is not compared with the tree. `pins.json` records `GRH_COMMIT` and the edition `grh` only:
 it names neither the compact edition, which F4 to F6 read, nor `LEAN_TACTICS_SHA256`. The tag message states
-that hash; `tools/release-pins.py` does not yet. Not tested, as for `v0.1.0`: that a tag that is unannotated,
+that hash. `tools/release-pins.py` was changed afterwards to record both, with `README_SHA256` and what the
+tactics file was counted with, and `tools/release-notes.py` to print them; run locally under the tag's name
+and read, not yet run by a release. Not tested, as for `v0.1.0`: that a tag that is unannotated,
 off `main` or not the custodian's is refused.
 
 ### Phase 4: the other folders from the inside
