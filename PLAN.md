@@ -1,10 +1,11 @@
 # Development plan
 
 Written 2026.11.27, with the first six posters. It is a plan, not a record: nothing below is built unless the
-README says so. Phase 1 is built, and four posters of Phase 6, F3 to F6. Phase 2, the build in CI, has run and
-passed; that it fails when it should is untested, and its daily check of the pin against the proof's repository
-has run once, by hand, and passed. Phase 3, releases and a site, is done but for one test: `v0.1.0`, `v0.2.0` and
-`v0.3.0` are published, and the site serves the last. The rest is planned.
+README says so. Phases 1, 4 and 5 are built, and of Phase 6 the posters F3 to F9 and T2. Phase 2, the build in CI,
+has run and passed; that it fails when it should is untested, and its daily check of the pin against the proof's
+repository has run once, by hand, and passed. Phase 3, releases and a site, is done but for one test: `v0.1.0`
+to `v0.5.0` are published, and the site serves the last. What is left is under "Open" and, in Phase 6, the links
+to the papers.
 
 This repository is patterned on [riemann-diagrams](https://github.com/scottcochran/riemann-diagrams), which draws
 Alpöge's Lean proof from a blueprint of it. The method is the same; the source is not. The differences are under
@@ -244,6 +245,29 @@ that hash. `tools/release-pins.py` was changed afterwards to record both, with `
 tactics file was counted with, and `tools/release-notes.py` to print them; run locally under the tag's name
 and read, not yet run by a release. Not tested, as for `v0.1.0`: that a tag that is unannotated,
 off `main` or not the custodian's is refused.
+
+**`v0.4.0`, 2026.12.03.** MINOR: R4 to R10, F7 and F8 added, `GRH_COMMIT` unchanged. Cut from `18485a2`, the
+merge of pull request 13: an annotated tag, signed and pushed by the custodian, its signature good.
+`release.yml` ran once (run 47124849077) and every job passed on its first run: the tag checks, the posters
+check, the release, and the build and deploy of `pages.yml`. The release has 21 assets, the nineteen SVGs,
+`pins.json` and `SHA256SUMS`. `verify-release.py v0.4.0`, run while it was the latest release, reported that the
+19 assets match the tree at the tag, that `pins.json` names `v0.4.0`, and that the site serves `v0.4.0`; run
+again after `v0.5.0`, it reports the same of the assets and of `pins.json`, and that the site serves `v0.5.0`,
+as it must. `pins.json` is the first to name both editions, `README_SHA256`, and `LEAN_TACTICS_SHA256` with what
+the tactics file was counted with: the change to `tools/release-pins.py` noted under `v0.3.0` has now been run
+by a release.
+
+**`v0.5.0`, 2026.12.03.** MINOR: T2 and F9 added, `GRH_COMMIT` unchanged, `LEAN_REFS_SHA256` new. R1 has one
+check more, against `lean-refs.json`, which the table above counts as MAJOR; before 1.0 it took a MINOR, and the
+tag message says so. Cut from `1ba6aaa`, the merge of pull request 14: an annotated tag, signed and pushed by
+the custodian, its signature good. `release.yml` ran once (run 47146624649) and every job passed on its first
+run. The release has 23 assets, the twenty-one SVGs, `pins.json` and `SHA256SUMS`. `verify-release.py v0.5.0`
+reports that the 21 assets match the tree at the tag, that `pins.json` names `v0.5.0`, and that the site serves
+`v0.5.0`; `pins.json` is the workflow's own and is not compared with the tree. It records both derived files,
+`LEAN_TACTICS_SHA256` and `LEAN_REFS_SHA256`, the second with the commit, toolchain, Mathlib commit and Lean
+script it was read with. The build of the proof that `lean-refs.json` was read from is not an asset of the
+release and is kept nowhere public; the release run did not repeat it. Not tested, as for `v0.1.0`: that a tag
+that is unannotated, off `main` or not the custodian's is refused.
 
 ### Phase 4: the other folders from the inside
 
