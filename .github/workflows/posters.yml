@@ -42,8 +42,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
-      # Both editions (F4 reads the compact one, every poster the readable one), and the files at the top of the
-      # repository (its README.md, which R1 and F4 quote).
+      # Both editions (F4 reads the compact one, every poster the readable one, and F5 and F6 check that
+      # lean-tactics.json was counted from the .lean files of both), and the files at the top of the repository
+      # (its README.md, which R1 and F4 quote).
       - name: Check out the proof at its pin, only what the generator reads
         uses: actions/checkout@v5
         with:

@@ -2,15 +2,19 @@
 
 Generated SVG posters of the Lean proof of the Generalized Riemann Hypothesis for Dirichlet L-functions in
 lsernau/grh-lean, read from that repository at a pinned commit: the Lean files of its readable edition and the
-documents beside them, and for F4 alone its compact edition as well. The build fails when the files no longer say what a poster draws. `README.md` says what
-each poster shows, `diagrams/README.md` what is checked, `PLAN.md` what is planned, decided and done. The
-repository is patterned on `../riemann-diagrams`; `PLAN.md`, "Decisions", says where it departs from it.
+documents beside them, and for F4 its compact edition as well. F5 and F6 read one derived file,
+`diagrams/src/lean-tactics.json`, counted from the Lean files of both editions and pinned by its hash. The build
+fails when the files no longer say what a poster draws. `README.md` says what each poster shows,
+`diagrams/README.md` what is checked, `PLAN.md` what is planned, decided and done. The repository is patterned on
+`../riemann-diagrams`; `PLAN.md`, "Decisions", says where it departs from it.
 
 ## Rules every change keeps
 
 From `PLAN.md`, "Rules the design keeps". Read them there in full before changing a poster.
 
-1. Every node is read from the files at build time. A poster's own words are marked as its own.
+1. Every node is read from the files at build time, or from a derived file the build checks against them
+   (`lean-tactics.json`: its hash, its commit, and the hash of the files it was counted from). A poster's own
+   words are marked as its own.
 2. The arrows are checked. Each poster records what it expects, so a source change is a failing check, never a
    silent redraw.
 3. The source is pinned (`GRH_COMMIT` in `diagrams/src/grh.py`). Moving it is deliberate: bump, regenerate, fix
@@ -33,8 +37,11 @@ And:
 - Run Python with `uv run`. The generator is `uv run python diagrams/gen-diagrams.py`. Any WARNING or ERROR is a
   failure. An exit of 1 with a NOTE means anchors moved: run it again.
 - The source is a checkout of lsernau/grh-lean at the pin, at `../grh-lean` or wherever `GRH_LEAN` points (the
-  top of the checkout, the directory that holds `grh/`). CI's sparse checkout needs `grh/`, `grh-compact/` (F4
-  reads it) and the `README.md` at the top.
+  top of the checkout, the directory that holds `grh/`). CI's sparse checkout needs `grh/`, `grh-compact/` (F4, F5
+  and F6 read it) and the `README.md` at the top.
+- `diagrams/src/lean-tactics.json` is written by `tools/tactics.py`, never by hand. It needs the plugin's
+  `reading-tactics` skill (`--skill`), which CI does not have, so CI reads the file and checks it against the
+  source. To recount, change `tools/meta-tactics.json` first; the tool's head says how.
 - A character outside the embedded fonts is a WARNING. Add it to `WANT` in `tools/build-fonts.py` and rebuild
   the fonts and `diagrams/src/metrics.py`; the script's head says how.
 
@@ -48,14 +55,16 @@ what the build now checks.
 ## Skills
 
 The general method is the `proof-posters` plugin that riemann-diagrams publishes, enabled for this repository by
-`.claude/settings.json`. It reads this repository's paths from `proof-posters.toml`. The poster recipe is this
-repository's own, in `.claude/skills/`.
+`.claude/settings.json`, which pins it to the tag `proof-posters-v0.5.0` of that repository (plugin version
+0.5.0). It reads this repository's paths from `proof-posters.toml`. The poster recipe is this repository's own, in
+`.claude/skills/`.
 
 | Skill | When |
 |---|---|
 | `proof-posters:moving-pins` | the proof's repository moved (the daily `sources` workflow fails, or `tools/check-pin.py` says so); `GRH_COMMIT` or `README_SHA256` fails |
 | `proof-posters:recording-expectations` | the method for any poster: read, record, compare both ways, four kinds of sentence, deterministic |
 | `proof-posters:linking-posters` | posters are linked, a link lands on nothing, or a target should be framed when a link opens it |
+| `proof-posters:reading-tactics` | the tactics file is to be recounted (`LEAN_TACTICS_SHA256` fails, the pin moved, the plugin's rule or the families file changed), or a new fact about how the proof is written is wanted |
 | `proof-posters:extracting-lean-deps` | the references Lean records are wanted (`PLAN.md`, Phase 5); nothing here reads them yet |
 | `proof-posters:linking-papers` | F2's citations are to be linked to papers (`PLAN.md`, Phase 6); there is no papers file yet |
 | `proof-posters:cutting-releases` | a release is due (`PLAN.md`, Phase 3), or a published one needs checking |

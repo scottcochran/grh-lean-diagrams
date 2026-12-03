@@ -23,6 +23,8 @@ The imports are exact, because `import` lines are.
   Proof.names(a, b)      whether the source text of declaration b names declaration a
   load_compact()         the compact edition (Compact): its Lean files, read the same way, and what its README.md
                          and GUIDE.md say of its size, its folders and its three theorems
+  read_tactics()         lean-tactics.json, the tactic steps of both editions counted from their text by
+                         tools/tactics.py, checked against LEAN_TACTICS_SHA256, the pin and the files read here
   rich(md)               Markdown of the documents and docstrings to the drawing library's rich text
 """
 import collections
@@ -50,6 +52,11 @@ COMPACT = "grh-compact"    # the compact edition, at the same commit; F4 alone r
 # README.md of the edition, whose section "Checks" R1's band 5 quotes and its subtitle frames. The build fails if the file no
 # longer hashes to this, so that the band's own cards are re-read against the new text rather than left standing.
 README_SHA256 = "2b4950f6495cd801359292328c932a0cb8aaf3e6deafd67460e85825e5de6a7a"
+
+# diagrams/src/lean-tactics.json, which F5 and F6 read: the tactic steps of both editions, counted from the text
+# of their Lean files by tools/tactics.py with the proof-posters plugin's count-tactics.py. The build fails if the
+# file no longer hashes to this, so that a recount is read before the posters are redrawn from it.
+LEAN_TACTICS_SHA256 = "044000270b1a79627041df62b8333cf3f92e8fa7747bf1fa16d5a2468cf92aa3"
 
 KINDS = ("theorem", "lemma", "def", "abbrev", "structure", "class", "instance", "inductive")
 TOP_FOLDERS = ("New", "Lib")
@@ -834,6 +841,45 @@ class Compact:
 @functools.lru_cache(maxsize=None)
 def load():
     return Proof()
+
+
+@functools.lru_cache(maxsize=None)
+def read_tactics():
+    """lean-tactics.json, checked. Its hash is LEAN_TACTICS_SHA256. Its commit is the pin's. For each edition, the
+    hash it records of the files it was counted from is the hash of the `.lean` files the checkout holds now,
+    computed here the same way, so the counts are of the bytes the other posters read. And for the readable
+    edition its folders, with the files of each, are the folders the reader finds under `src`. tools/tactics.py
+    writes the file and says what it holds."""
+    p = load()
+    raw = (pathlib.Path(__file__).parent / "lean-tactics.json").read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != LEAN_TACTICS_SHA256:
+        raise ValueError(f"src/lean-tactics.json hashes to {digest[:12]}…, not {LEAN_TACTICS_SHA256[:12]}…: read "
+                         "what changed, bring F5 and F6 up to date, and update LEAN_TACTICS_SHA256")
+    t = json.loads(raw)
+    if t["commit"] != p.full:
+        raise ValueError(f"src/lean-tactics.json was counted at {t['commit'][:10]}, the posters are drawn from "
+                         f"{p.commit}: change tools/meta-tactics.json and run tools/tactics.py")
+    if set(t["editions"]) != {EDITION, COMPACT}:
+        raise ValueError(f"src/lean-tactics.json holds the editions {sorted(t['editions'])}")
+    for e, v in t["editions"].items():
+        top = CHECKOUT / e
+        if not top.is_dir():
+            raise ValueError(f"no {e}/ at {CHECKOUT}: the checkout must hold both editions")
+        h = hashlib.sha256()
+        files = sorted(f for f in top.glob("**/*.lean") if f.is_file() and ".lake" not in f.relative_to(top).parts)
+        for f in files:
+            h.update(f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {e}/{f.relative_to(top).as_posix()}\n".encode())
+        if h.hexdigest() != v["files_sha256"] or len(files) != v["totals"]["files"]:
+            raise ValueError(f"src/lean-tactics.json was counted from other `.lean` files than {e}/ holds now "
+                             f"({v['totals']['files']} files then, {len(files)} now): run tools/tactics.py")
+    here = collections.Counter(p.folder(q) for q in p.files)
+    there = {k: a["files"] for k, a in t["editions"][EDITION]["areas"].items() if k in here or "/" in k and
+             k.split("/")[0] in TOP_FOLDERS}
+    if there != dict(here):
+        raise ValueError("src/lean-tactics.json and the reader give the folders of `src` different files: "
+                         f"{sorted(set(there.items()) ^ set(here.items()))[:6]}")
+    return t
 
 
 @functools.lru_cache(maxsize=None)

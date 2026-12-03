@@ -52,6 +52,8 @@ files'.
 - On F3: a file's ring and its place in its sector, the two chains, and the table of folders by ring.
 - The colour of a card: the folder of its file (`FOLDER_ACCENT` in `src/grh.py`). The hues carry no meaning.
   On F4 alone a colour is an edition, and its legend says so.
+- On F5 and F6: every count of steps, declarations and files, every share, every bar, and the lists of words,
+  directories and declarations. They are read from `src/lean-tactics.json`, which is counted from the source.
 - On F4: every number of its tables, the percentages, the bars (8 px for 1,000 lines of code, one scale for the
   poster), and how each file compares with its counterpart.
 - The file and line at the foot of a card, and the link to it.
@@ -81,6 +83,10 @@ Interpretations, each computed or behind a check that fails the build when the d
 | F4 | "Reading the sizes": the READMEs' round numbers hold; the compact edition is not bare; every subject shrinks | `SIZES`, `COMPACT`; every number is computed, and the rounding is checked |
 | F4 | "Reading the names": a name in both is not a statement in both; no folder is said to become another | `SHARED`, `SHARED_LIB`, `N_SHARED`; every number is computed |
 | F4 | "Read: names and places, not statements": the pairing is the documents'; Theorem A is two declarations and one | `STEPS`; computed from it |
+| F5 | "What was found": every `sorry` is in `Challenge.lean`; no search was left in | `FINDINGS`, `TOTALS`; a check that the files under `src` hold no `sorry` |
+| F5 | "Reading the two": the largest family differs; the rule misreads the compact edition more | `COUNTS`, `TOTALS`; both are checked, and every number is computed |
+| F6 | the subtitle and "The tree in numbers": where the steps are | `COUNTS`; every number is computed |
+| F6 | "Read with care": the last step is short as text; six of its declarations are terms | `NAMED`; computed from it |
 
 ## 5. Relations the source does not state
 
@@ -102,10 +108,16 @@ Interpretations, each computed or behind a check that fails the build when the d
 - **A row of F4's table of the last step** pairs declarations of the two editions that their documents call by
   the same words ("A, short forms", "the one-sided bound"). The documents do not pair them; the rows are
   recorded in `STEPS`. Whether paired declarations state the same is not compared.
+- **A tactic step** on F5 and F6 is a word where the counting rule says a step starts. The source marks no
+  steps; the rule is `count-tactics.py`'s, by indentation and a few tokens, and it is wrong in the ways its
+  docstring lists.
+- **A family** is a grouping of tactic words that neither Lean nor the proof makes. Each family's sentence is the
+  `proof-posters` plugin's, shown as the grouping's own words; the words added here are in
+  `tools/tactic-families.toml`, and F5 names them.
 
 ## 6. What is not used
 
 `ATTRIBUTION.md`, the bodies of proofs beyond the names in them, and the comments inside proofs are not read for
-any poster. The compact edition (`grh-compact/`) is read for F4 alone, and of it `ATTRIBUTION.md` and
+any poster. The compact edition (`grh-compact/`) is read for F4, and counted for F5; of it `ATTRIBUTION.md` and
 `REFERENCES.md` are compared with the readable edition's as bytes and not read further. `PLAN.md`, Phase 6,
 plans a poster from `ATTRIBUTION.md`.

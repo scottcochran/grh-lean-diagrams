@@ -1,7 +1,7 @@
 # Development plan
 
 Written 2026.11.27, with the first six posters. It is a plan, not a record: nothing below is built unless the
-README says so. Phase 1 is built, and two posters of Phase 6, F3 and F4. Phase 2, the build in CI, has run and
+README says so. Phase 1 is built, and four posters of Phase 6, F3 to F6. Phase 2, the build in CI, has run and
 passed; that it fails when it should is untested, and its daily check of the pin against the proof's repository
 has run once, by hand, and passed. Phase 3, releases and a site, is done but for one test: `v0.1.0` is published
 and served. The rest is planned.
@@ -19,8 +19,8 @@ pinned commit, and its build fails when the files no longer say what the diagram
 
 R1 shows the top of the tree (the five theorems and the last step of the proof), R2 the map of the folders, R3
 the first folder from the inside, file by file, T1 one chain of imports through the whole, F1 the vocabulary, F2
-the citations, F3 every file on one wheel by its distance from `Main`, and F4 the readable edition beside the
-compact one. What is drawn in full is the top of the proof and its frame. The seven other folders of the
+the citations, F3 every file on one wheel by its distance from `Main`, F4 the readable edition beside the
+compact one, and F5 and F6 the tactics the source is written in and where they are. What is drawn in full is the top of the proof and its frame. The seven other folders of the
 argument and the sixteen subjects of the background are counted on R2 and not yet drawn from the inside.
 
 ## Rules the design keeps
@@ -57,14 +57,17 @@ Taken on 2026.11.27, where this repository departs from riemann-diagrams.
    edition has neither heads nor docstrings; F4's reading found that it has both, shorter (its note, below).
 3. **One pin.** Everything is read from one commit of one repository. riemann-diagrams has three pins, re-read
    hashes for web pages and four derived files; here there is `GRH_COMMIT` and one re-read hash, `README_SHA256`.
+   Since F5 there is also one derived file, `lean-tactics.json`, pinned by `LEAN_TACTICS_SHA256` and counted at
+   the same commit.
 4. **No map set.** riemann-diagrams draws every poster twice, the second time quoting nothing, because its
    sources were unlicensed. grh-lean is under the Apache License 2.0, so the posters quote it with attribution
    (`NOTICE`) and there is one set.
 5. **No Graphviz family.** riemann-diagrams began as Graphviz diagrams, since retired in favour of the posters.
    This repository starts with the posters, and `pyproject.toml` has no dependency.
 6. **The plugin is used, not copied.** The method is the `proof-posters` plugin that riemann-diagrams publishes.
-   `.claude/settings.json` enables it from that marketplace, and `proof-posters.toml` tells its scripts where
-   this repository's parts are. The poster recipe, `.claude/skills/drawing-posters/`, is this repository's own.
+   `.claude/settings.json` enables it from that marketplace, pinned since 2026.12.03 to its tag
+   `proof-posters-v0.5.0` (plugin version 0.5.0), so that the skills change here only when the pin is moved, and
+   `proof-posters.toml` tells its scripts where this repository's parts are. The poster recipe, `.claude/skills/drawing-posters/`, is this repository's own.
 7. **An anchor is a name of the source**: a declaration's full name (`New.grh`), a file's module name
    (`New.Reduction.MainInequality`), a folder's (`New.Reduction`), or `word-` and a glossary word. A code run that
    names one links to its card; a file or folder no poster draws links to the proof's repository at the pin.
@@ -272,6 +275,39 @@ method; it needs a published export or a build cache, so the first step is to as
     the same is not compared, and the compact README says some steps of the readable edition use other arguments.
   - `Lib` has the same 16 subjects in both. `Lib/Cohomology` and `Lib/PadicComparison` share almost no names
     with their readable namesakes (3 of 719 and 1 of 276 declarations).
+- **How the proof is written.** Not in the first plan: the plugin gained `reading-tactics` with its version
+  0.5.0. The tactic steps of the source, by family and word, and where in the tree they are.
+
+  **Built 2026.12.03 as F5 and F6** (commit `4501e09`), after riemann-diagrams' F11 and F12. `tools/tactics.py` writes
+  `diagrams/src/lean-tactics.json` (135 kB of summaries) from every `.lean` file of both editions with the
+  plugin's `count-tactics.py`, rule 2, and `tools/tactic-families.toml`, the plugin's families with 58 words
+  added; `tools/meta-tactics.json` records the commit, the rule and the two hashes. The count takes 5 seconds,
+  and a second run gave the same bytes. The posters read the file and not the source because the script is the
+  plugin's, which CI does not have. The build checks `LEAN_TACTICS_SHA256`, the file's commit against the pin,
+  the hash of the `.lean` files of each edition against the hash the file records, and its folders against the
+  reader's; F5 records `TOTALS`, `COUNTS`, `TOP` and `FINDINGS` for both editions, F6 `COUNTS`, `HISTOGRAM`,
+  `LONGEST`, `NAMED` and `ABSENT`. `check-expectations.py` reports 10 modules and 50 expectations under 46
+  names, all literals; `determinism.py` 11 files byte-identical over two rounds; `check-links.py` 2,101 links,
+  1,561 to the source at its pin, 303 to another poster's card and 237 within a poster. Both posters were looked
+  at in both themes, rendered with Chrome. What the reading found:
+
+  - The readable edition has 152,624 steps in 16,882 declarations with a tactic block, of 23,844 declarations
+    in 805 files. Structure, simp and rewriting hold 88.1% of them. 478 steps (0.3%) are under 265 words no
+    family holds, most of them structure fields the rule misreads.
+  - There are five `sorry` in each edition, all in `Challenge.lean`, and no search left in. No file under `src`
+    holds the word. Whether the theorems' terms rest on `sorryAx` is Lean's to say after a build; not checked.
+  - The compact edition is written differently: 52,600 steps, its largest family simp (34.0%) where the
+    readable edition's is structure (56.3%), with `grind`, `aesop`, `simp_all` and `<;>` far more frequent.
+    3.7% of its steps are under words no family holds, mostly names the rule takes for steps, so its counts
+    are less exact.
+  - `New` holds 40.0% of the readable edition's steps and `Lib` 59.9%; `New/Spanning` alone 13.6%. Half of the
+    declarations with a tactic block have fewer than 8 steps; the longest has 88.
+  - The 15 declarations of the last step hold 197 steps. Six are terms, the five theorems of `Main.lean` among
+    them.
+  - Not checked: the 58 added words against a Lean toolchain or a Mathlib checkout, so no poster says where a
+    tactic comes from; the counting script beyond three declarations counted by eye (`New.grh`, 28 steps;
+    `New.Data.indexLe_normalizedPoincare`, 2; `New.Data.enough_forms`, none); a link opened in a browser. CI has
+    not run with the new file. Two posters added is a MINOR release, not cut.
 - **What is adapted from Mathlib.** `ATTRIBUTION.md` lists each declaration that adapts one of Mathlib's, with the
   Mathlib file: by folder here and by area there.
 - **The results.** `INDEX.md`'s 81 steps of the argument and 235 known results, each with its file and its
