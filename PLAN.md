@@ -253,6 +253,25 @@ Spanning are not: 91 full cards with their imports would be taller than any post
 a decision first: one poster for each section of `CONTENTS.md` (Spanning has seven), or one card for each section
 with the files listed inside. Then the subjects of `Lib`, the same way, where a reader wants one.
 
+**The four small folders built 2026.12.03 as R4 to R7**, not yet committed when this was written: R4
+`New/Derivatives` (23 files, 28 `import` lines between them, 20 files imported from outside), R5
+`New/Determinant` (33, 43, 38), R6 `New/OneLift` (24, 29, 28) and R7 `New/Appendix` (9, 9, 7). The ids follow
+the guide's order of the four; the three large folders take the next ones. Each module records `EXPECTED` and
+`OUTSIDE` and nothing else: `topic.folder_poster` fills the title from the guide's title of the topic and the
+subtitle from the guide's sections and from the files outside the folder that import it, counted by folder. So
+no sentence on these posters says what a folder does in this repository's words. `topic.FOLDER_POSTER` says
+which poster draws which folder; a module whose id it does not give fails the build, and R2's card for a folder
+links to its poster by it. `GRH_COMMIT` did not move.
+
+Four posters of the last release changed in their links only, with every recorded value as it was: a file of
+the four folders named on R2, R3, F2 or F3 now opens its card on R4 to R7 and no longer the file in the
+proof's repository; R2's four cards for these folders link to the posters' headers; and F3's note on where a
+name links was reworded. `check-expectations.py` reports 14 modules and 58 expectations under 46 names, all
+literals; `determinism.py` 15 files byte-identical over two rounds; `check-links.py` 2,786 links, 1,710 to the
+source at its pin, 563 within a poster and 513 to another poster's card. The four were looked at in both
+themes, rendered with Chrome, in whole and in parts at zoom; no arrow was seen to cross a card. Not checked: a link opened in a browser. Still to decide and draw: `New/UpperBound`, `New/Congruences` and
+`New/Spanning` ("Open", 3).
+
 ### Phase 5: the references Lean records
 
 Every arrow on R1 is a reading of text: one declaration's source names another. Lean records the real references

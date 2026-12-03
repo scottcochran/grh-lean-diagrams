@@ -1,7 +1,7 @@
 # GRH proof diagrams
 
 Diagrams of the Lean 4 proof of the Riemann Hypothesis and of the Generalized Riemann Hypothesis for Dirichlet
-L-functions in [lsernau/grh-lean](https://github.com/lsernau/grh-lean): ten generated posters of what the proof
+L-functions in [lsernau/grh-lean](https://github.com/lsernau/grh-lean): fourteen generated posters of what the proof
 claims, how its last step goes, which folders carry the argument and what they rest on, the repository's two
 editions of the proof side by side, and the tactics the proof is written in.
 
@@ -30,6 +30,10 @@ Open them on their own and zoom in.
 - [The theorem and its reduction, file by file](diagrams/R3-reduction-2026.11.27.svg): the 17 files of
   `New/Reduction` and the three files above them, each a card, laid out from their own import lines, with the
   files the folder imports from the rest of the proof.
+- Four more folders of the argument, file by file, drawn the same way, each under the title the guide gives its
+  topic: [`New/Derivatives`](diagrams/R4-derivatives-2026.11.27.svg), 23 files;
+  [`New/Determinant`](diagrams/R5-determinant-2026.11.27.svg), 33; [`New/OneLift`](diagrams/R6-one-lift-2026.11.27.svg), 24;
+  and [`New/Appendix`](diagrams/R7-appendix-2026.11.27.svg), 9.
 - [The longest chain of imports](diagrams/T1-trace-deepest-2026.11.27.svg): 54 files, each importing the one
   before it, from the settings every file rests on to `Main.lean`, read as text.
 - [The words of the proof](diagrams/F1-glossary-2026.11.27.svg): the 46 entries of the guide's glossary, each
@@ -73,7 +77,7 @@ Needs Python 3.12 or later, [uv](https://docs.astral.sh/uv/), and a checkout of
 `diagrams/src/grh.py`), either beside this repository as `../grh-lean` or wherever `GRH_LEAN` points.
 
 ```sh
-uv run python diagrams/gen-diagrams.py          # all ten
+uv run python diagrams/gen-diagrams.py          # all fourteen
 uv run python diagrams/gen-diagrams.py R1 F2    # some
 ```
 

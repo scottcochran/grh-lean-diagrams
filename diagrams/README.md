@@ -1,6 +1,6 @@
 # Diagrams of the Lean proof of the Generalized Riemann Hypothesis for Dirichlet L-functions
 
-Ten generated SVG posters of the proof in [lsernau/grh-lean](https://github.com/lsernau/grh-lean). They have
+Fourteen generated SVG posters of the proof in [lsernau/grh-lean](https://github.com/lsernau/grh-lean). They have
 clickable links, adapt to light and dark, and are meant to be opened on their own and zoomed.
 
 Nothing here builds the Lean source. The posters are read from the proof's repository at one pinned commit: the
@@ -19,7 +19,8 @@ from the Lean files of both editions, `src/lean-tactics.json`.
 Three families.
 
 - Read the proof at one level each: [R1](R1-main-theorems-2026.11.27.svg), [R2](R2-topics-2026.11.27.svg),
-  [R3](R3-reduction-2026.11.27.svg)
+  [R3](R3-reduction-2026.11.27.svg); and four more folders as R3 draws its own: [R4](R4-derivatives-2026.11.27.svg),
+  [R5](R5-determinant-2026.11.27.svg), [R6](R6-one-lift-2026.11.27.svg), [R7](R7-appendix-2026.11.27.svg)
 - Follow one chain: [T1](T1-trace-deepest-2026.11.27.svg), the longest chain of imports
 - View from another frame of reference: [F1](F1-glossary-2026.11.27.svg), the vocabulary;
   [F2](F2-literature-2026.11.27.svg), the citations; [F3](F3-depth-2026.11.27.svg), depth as geometry;
@@ -33,6 +34,10 @@ Three families.
 | R1 | [`Main.lean`, theorem by theorem](R1-main-theorems-2026.11.27.svg) | The five theorems of `Main.lean`, the four definitions of `Statements.lean`, and the last step of the proof: the 10 declarations `INDEX.md` names in its table "The last step", the 9 of `New/Reduction/OneSidedBound`, `New.eventually_exists_data`, and the two lemmas of `New/Main`. Each card has the declaration's signature, its docstring, and `INDEX.md`'s sentence on it. An arrow from A to B: the source text of B names A. A reference band has the table of the five theorems, what the diagram read for itself, and the README's section "Checks", quoted. |
 | R2 | [The proof, topic by topic](R2-topics-2026.11.27.svg) | The eight folders of the argument as cards, in the guide's order: the sections of each as `CONTENTS.md` lists them, with files and lines of code, and the folders it imports and is imported by. A table of the `import` lines between the folders, a card setting two sentences of the proof's documents beside what the import lines say, and a table of the 16 subjects of `Lib` with the folders that import each. |
 | R3 | [The theorem and its reduction, file by file](R3-reduction-2026.11.27.svg) | The 17 files of `New/Reduction` and `New/Main`, `Statements` and `Main`: each card has the file's title and the opening of its head, the signature of its last theorem, its imports and the kinds of its declarations. An arrow from A to B: B imports A; thin where other drawn imports imply it. A table of the 20 files outside the folder that the drawn files import. |
+| R4 | [Derivatives of theta functions, file by file](R4-derivatives-2026.11.27.svg) | The 23 files of `New/Derivatives`, drawn as R3 draws `New/Reduction`: a card for each file, 28 arrows for the `import` lines between them, and a table of the 20 files outside the folder that they import. The title is the guide's title of the topic, and the subtitle gives the guide's sections and the folders that import the folder, counted. |
+| R5 | [Lower bound: the determinant, file by file](R5-determinant-2026.11.27.svg) | The 33 files of `New/Determinant`, drawn as R3 draws `New/Reduction`: a card for each file, 43 arrows for the `import` lines between them, and a table of the 38 files outside the folder that they import. The title is the guide's title of the topic, and the subtitle gives the guide's sections and the folders that import the folder, counted. |
+| R6 | [Lower bound: one lift, file by file](R6-one-lift-2026.11.27.svg) | The 24 files of `New/OneLift`, drawn as R3 draws `New/Reduction`: a card for each file, 29 arrows for the `import` lines between them, and a table of the 28 files outside the folder that they import. The title is the guide's title of the topic, and the subtitle gives the guide's sections and the folders that import the folder, counted. |
+| R7 | [Supplement, file by file](R7-appendix-2026.11.27.svg) | The 9 files of `New/Appendix`, drawn as R3 draws `New/Reduction`: a card for each file, 9 arrows for the `import` lines between them, and a table of the 7 files outside the folder that they import. The title is the guide's title of the topic, and the subtitle gives the guide's sections and the folders that import the folder, counted. |
 | T1 | [The longest chain of imports](T1-trace-deepest-2026.11.27.svg) | 54 files from `Lib/Speed` to `Main`, each importing the one before it, as short cards in reading order, coloured by folder, with a table of the chain by folder. |
 | F1 | [The words of the proof](F1-glossary-2026.11.27.svg) | The 46 entries of `GUIDE.md`'s glossary as cards: the word, its meaning quoted in full, and each of the 79 Lean names the guide gives, with its kind, file and line in the source. The guide's tables of letters and of sizes, quoted whole, and a table of the folders that declare the names. |
 | F2 | [The proof as literature](F2-literature-2026.11.27.svg) | The 228 citations of `REFERENCES.md`: a table by citing folder and by the four states of the repository's comparison, the ten files that cite the most, the citations that carry a year by decade, the whole table grouped by state, and the 122 files whose citations were not part of the check, by folder. |
@@ -110,6 +115,11 @@ Each poster then compares what the files give with what it records, in both dire
 | R2 | `GUIDE.md`'s topics and their sections are `CONTENTS.md`'s; `README.md`'s counts of files are the tree's | checked against the documents |
 | R3 | the `import` lines between the drawn files | `EXPECTED`, 19 pairs |
 | R3 | the files outside the folder that the drawn files import | `OUTSIDE`, 20 files |
+| R4 | the `import` lines between the files of `New/Derivatives`; the files outside it that they import | `EXPECTED`, 28 pairs; `OUTSIDE`, 20 files |
+| R5 | the `import` lines between the files of `New/Determinant`; the files outside it that they import | `EXPECTED`, 43 pairs; `OUTSIDE`, 38 files |
+| R6 | the `import` lines between the files of `New/OneLift`; the files outside it that they import | `EXPECTED`, 29 pairs; `OUTSIDE`, 28 files |
+| R7 | the `import` lines between the files of `New/Appendix`; the files outside it that they import | `EXPECTED`, 9 pairs; `OUTSIDE`, 7 files |
+| R4 to R7 | the folder is one topic of `GUIDE.md`, and `topic.FOLDER_POSTER` gives it to this poster | checked, not recorded |
 | T1 | the chain, computed from the import lines, and that none is longer | `PATH`, 54 files |
 | F1 | the counts of words, Lean names, letters and sizes in the guide's tables | `N_WORDS`, `N_NAMES`, `N_LETTERS`, `N_SIZES` |
 | F1 | the Lean names that are not exactly one declaration or field of the source | `UNRESOLVED`, none |
@@ -197,7 +207,7 @@ hand on `main`, passed; it has not yet been seen to fail (`PLAN.md`, Phase 2).
 | `src/grh.py` | the reader: the pin, the Lean files as text, the documents' tables, names and imports; the compact edition, for F4 |
 | `src/lib.py` | the drawing library: the canvas, text measured with the fonts' own widths, tables, the themes, the links |
 | `src/cards.py` | the card with its Lean panel, the arrow router of a grid, and the layering of a graph into rows |
-| `src/topic.py` | a folder poster, from a folder's files and import lines (R3) |
+| `src/topic.py` | a folder poster, from a folder's files and import lines (R3 to R7); which poster draws which folder |
 | `src/lean-tactics.json` | the tactic steps of both editions, counted from their text by `../tools/tactics.py`; pinned by `LEAN_TACTICS_SHA256` |
 | `src/tactics.py` | what F5 and F6 share: the families' colours and the bars |
 | `src/d_f3_depth.py` | F3: the wheel, its rings, its sectors and the placing of the names; `DEPTHS`, `UNREACHED`, `FARTHEST` |

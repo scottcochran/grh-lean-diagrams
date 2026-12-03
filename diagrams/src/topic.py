@@ -4,7 +4,11 @@ The layout is computed (cards.layers): a file's row is below the rows of the fil
 allow, so the files that import nothing drawn are at the top and the last file is at the foot. The arrows are the `import`
 lines between the drawn files, and the build fails if they are not exactly the module's EXPECTED. An import that
 another chain of imports already implies is drawn thin. The table at the foot lists the files outside the folder
-that the drawn files import, which must be the module's OUTSIDE."""
+that the drawn files import, which must be the module's OUTSIDE.
+
+`build` draws a folder with a title, subtitle and legend its module writes (R3). `folder_poster` draws a folder
+alone, with the title the guide gives its topic and a subtitle filled from the guide's sections and the import
+lines (R4 to R7). FOLDER_POSTER says which poster draws which folder: R2 links a folder's card by it."""
 import collections
 
 import grh
@@ -19,6 +23,9 @@ G = 64
 VG = 96
 S = 13.5
 NCOLS = 5
+# The folder each folder poster draws. A module whose id is not its folder's here fails the build.
+FOLDER_POSTER = {"New/Reduction": "R3", "New/Derivatives": "R4", "New/Determinant": "R5", "New/OneLift": "R6",
+                 "New/Appendix": "R7"}
 
 
 def file_card(p, q, w, inside, outside_of, users_in, users_out):
@@ -154,3 +161,37 @@ def build(ident, folder, also, expected, outside, title, subtitle, legend):
     c.table(X0, y, [("File", tw[0]), ("Title, from its head", tw[1]), ("Lines of code", tw[2]),
                     ("Imported by, among the drawn files", tw[3])], trows, size=S)
     return c
+
+
+def folder_poster(ident, folder, expected, outside):
+    """The poster of one folder of the argument, alone. The title is the title of the guide's topic; the subtitle
+    is filled from the guide's sections of it and from the import lines."""
+    p = grh.load()
+    if FOLDER_POSTER.get(folder) != ident:
+        raise ValueError(f"{ident} draws {folder}, which topic.FOLDER_POSTER gives to {FOLDER_POSTER.get(folder)}")
+    topics = [t for t in p.topics if t["folder"] == folder]
+    if len(topics) != 1:
+        raise ValueError(f"{ident}: GUIDE.md has {len(topics)} topics for {folder}; re-read its list of topics")
+    t = topics[0]
+    files = p.under(folder)
+    drawn = set(files)
+    users = sorted({u for q in files for u in p.importers[q] if u not in drawn})
+    by = collections.Counter(p.folder(u) for u in users)
+    by = sorted(by.items(), key=lambda kv: (-kv[1], kv[0]))
+    secs = "; ".join(f"{s['title']} ({', '.join(f'`{n}`' for n in s['names'])})" for s in t["subs"])
+    n = len(t["subs"])
+    others = sorted(i for i in FOLDER_POSTER.values() if i != ident)
+    subtitle = (
+        f"`{folder}` is the topic \"{t['title']}\" of the proof's guide, `GUIDE.md`, which gives it "
+        f"{n} section{'s' if n != 1 else ''}: {secs}. This diagram draws its {len(files)} files, "
+        f"{p.code_lines(files):,} lines of code, one card each, in the order their `import` lines give. "
+        f"The {len(outside)} files outside the folder that they import are listed at the foot. "
+        + (f"{len(users)} files outside the folder import one of its files: "
+           + ", ".join(f"{k} of `{f}`" for f, k in by) + ". " if users else
+           "No file outside the folder imports one of its files. ")
+        + f"Diagram R2 draws the folders, and {', '.join(others[:-1])} and {others[-1]} draw other folders the "
+        "same way. **No Lean was built** for this diagram: an arrow is an `import` line, which says that a file "
+        "may use another, not what it uses, and a card says what a file's head and its last theorem state, not "
+        "that anything is proved.")
+    return build(ident, folder, [], expected, outside, f"{t['title']}, file by file: the files of `{folder}`",
+                 subtitle, [("box", grh.FOLDER_ACCENT[folder], f"`{folder}`")])

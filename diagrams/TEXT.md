@@ -9,11 +9,11 @@ so that a reader can tell the proof's words from this repository's. The proof's 
 
 | What | Where it is drawn | How it is marked |
 |---|---|---|
-| A declaration's signature: its text up to the first `:=`, `where` or `|` outside brackets | the Lean panel of a card on R1 and R3 | a white panel in the code face; wrapped, and cut at 7 or 9 lines with "… n more lines" |
+| A declaration's signature: its text up to the first `:=`, `where` or `|` outside brackets | the Lean panel of a card on R1 and R3 to R7 | a white panel in the code face; wrapped, and cut at 7 or 9 lines with "… n more lines" |
 | The theorems of `Main.lean` and the definitions of `Statements.lean`, whole | R1, bands 1 and 4 | the same panel |
 | A docstring | R1: the first paragraph in italics, the next four as bullets | italics, and the card's key; abridged at a sentence end with " …" |
-| The opening of a file's head | R3 and T1, in italics | italics; abridged with " …" |
-| A file's title | the title of a card on R3 and T1; the tables of R3 | the card's title; cut with " …" on T1 past 96 characters |
+| The opening of a file's head | R3 to R7 and T1, in italics | italics; abridged with " …" |
+| A file's title | the title of a card on R3 to R7 and T1; the tables of R3 to R7 | the card's title; cut with " …" on T1 past 96 characters |
 | The signatures of Theorems A, B and C in each edition, and the first paragraph of each docstring | F4, band 4: the Lean panel of a card, and the line in italics | the same panel, cut at 14 lines; italics, abridged with " …"; the pill names the edition |
 | The theorems of the two `Main.lean`: name, proposition, proof term | F4, band 1, a table in the code face | the code face; the build fails unless both editions give the same text |
 | Sections of the head of `New/Reduction/MainInequality` | R1, the card "The main inequality and its inputs" | a card with the pill "quoted"; its footer says which sections |
@@ -31,6 +31,7 @@ footer says so. Nothing else is changed.
 | The section "Status" | the `README.md` at the top of the repository | R1, band 5 |
 | Topic titles; section titles | `GUIDE.md`; `CONTENTS.md` | R2, card titles and bullets |
 | Two sentences on the layout | `README.md`, `GUIDE.md` | R2, band 2, in quotation marks |
+| The title of a topic and of each of its sections | `GUIDE.md` | R4 to R7: the poster's title, and the subtitle, the topic's title in quotation marks |
 | What each subject of `Lib` holds | `CONTENTS.md`, the headings under `Lib` | R2, band 3 |
 | A word and its meaning | `GUIDE.md`, the glossary | F1: the card's title, and the line in italics, in full |
 | The tables of letters and of sizes | `GUIDE.md`, sections 2 and 3 | F1, band 2, whole |
@@ -47,7 +48,9 @@ files'.
 
 - Counts of files, of lines of code, of declarations by keyword, of `import` lines, of citations.
 - **Names**, **Named by**, **Imports**, **Imported by** in a card's footer, and every arrow.
-- The tables of R2, R3's foot, T1's foot, F1's band 3 and F2's bands 1 and 3.
+- The title and the subtitle of R4 to R7: the guide's title of the topic, its sections, and the folders that
+  import the folder, counted.
+- The tables of R2, the foot of R3 to R7, T1's foot, F1's band 3 and F2's bands 1 and 3.
 - The length of the longest chain of imports below a file, and the chain T1 draws.
 - On F3: a file's ring and its place in its sector, the two chains, and the table of folders by ring.
 - The colour of a card: the folder of its file (`FOLDER_ACCENT` in `src/grh.py`). The hues carry no meaning.
@@ -95,7 +98,7 @@ Interpretations, each computed or behind a check that fails the build when the d
 - **A name of the glossary** is matched to a declaration by the rule in `Proof.resolve` (`src/grh.py`): `D.x` is
   `New.Data.x`, `P.x` is `New.Parameters.x`, the prefix `New.` may be left out. The guide states the first two
   conventions; the matching is this repository's.
-- **A thin arrow on R3** is an import that other drawn imports imply. The file still has the `import` line.
+- **A thin arrow on R3 to R7** is an import that other drawn imports imply. The file still has the `import` line.
 - **The decade of a citation** on F2 is the last four-digit year in its text. `REFERENCES.md` has no year column.
 - **A ring on F3** is the fewest `import` lines from `Main` to a file. The proof's documents give no such
   measure; `CONTENTS.md` orders files so that each comes after what it imports, which is a different one. The
