@@ -28,6 +28,11 @@ def main(tag, pins_path, manifest_path):
     out.append(f"| The proof, lsernau/grh-lean, editions {editions} (`GRH_COMMIT`) | `{pr['pin']}` | "
                f"[{pr['commit'][:10]}]({pr['url']}) |")
     for name, d in pins["derived"].items():
+        if "read" in d:
+            c = d["read"]
+            out.append(f"| `{d['file']}` (`{name}`) | `{d['sha256'][:12]}` | read at {c['commit'][:10]} from a build "
+                       f"with {c['toolchain']} and Mathlib at {c['mathlib'][:10]}, by `{c['script']}` |")
+            continue
         c = d["counted"]
         out.append(f"| `{d['file']}` (`{name}`) | `{d['sha256'][:12]}` | counted at {c['commit'][:10]} by rule "
                    f"{c['rule']} of {c['plugin']}, sorted by `{c['families']}` |")

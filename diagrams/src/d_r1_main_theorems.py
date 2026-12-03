@@ -4,7 +4,9 @@ the proof, from the three theorems A, B and C through the main inequality to the
 Every card is read from the proof's files at build time (grh.py): the Lean panel is the declaration's signature as
 the source writes it, the line in italics and the bullets are its docstring, and the footer's INDEX.md line is that
 document's sentence on it. An arrow from A to B says that the source text of B names A. The declarations drawn are
-those of DRAWN, and the build fails if the arrows are not exactly the ones listed in EXPECTED."""
+those of DRAWN, and the build fails if the arrows are not exactly the ones listed in EXPECTED, or if they are not
+exactly the references Lean records among those declarations (lean-refs.json, read from a build by
+tools/lean-refs.py)."""
 import re
 
 import grh
@@ -120,6 +122,14 @@ def build():
     edges = [(a, b) for b in order for a in order if p.names(drawn[a], drawn[b])]
     if set(edges) != set(EXPECTED):
         raise ValueError(f"R1: the arrows and what the source text names differ: {sorted(set(edges) ^ set(EXPECTED))}")
+    graph = grh.read_refs()["graph"]
+    if set(drawn) - set(graph):
+        raise ValueError(f"R1: src/lean-refs.json's graph has no {sorted(set(drawn) - set(graph))}: add their files "
+                         "to `graph` in tools/meta-lean-refs.json and run tools/lean-refs.py")
+    recorded = [(a, b) for b in order for a in graph[b] if a in drawn]
+    if set(recorded) != set(EXPECTED):
+        raise ValueError("R1: the arrows and the references Lean records among the drawn declarations "
+                         f"(src/lean-refs.json) differ: {sorted(set(recorded) ^ set(EXPECTED))}")
     n_sorry, n_axiom = p.count_code(r"\bsorry\b"), p.count_code(r"^axiom\b")
     if (n_sorry, n_axiom) != (N_SORRY, N_AXIOM):
         raise ValueError(f"R1: the source has {n_sorry} lines of code with `sorry` and {n_axiom} that begin with "
@@ -139,15 +149,19 @@ def build():
                "theorems the proof calls A, B and C. Each card is one Lean declaration: its signature as the source "
                "writes it, its docstring, and which of the other drawn declarations its text names. **Read it from "
                "the foot up**: the five theorems are at the bottom, and everything above is what their proofs "
-               "name. **No Lean was built** for this diagram: a declaration is found by its keyword, and an arrow "
+               "name. **No Lean is built** to draw this diagram: a declaration is found by its keyword, and an arrow "
                "says that one declaration's text names another, which is a reading of the source text and not "
-               "Lean's own resolution of the name. A card says what a declaration states, not that it is proved; "
-               "band 5 quotes what the repository says has been checked.",
+               f"Lean's own resolution of the name. The {len(EXPECTED)} arrows are also the references Lean records "
+               f"among the {len(PLACE)} declarations, read once from a build of the proof at this commit "
+               "(`lean-refs.json`), and the diagram is not drawn if the two differ. A card says what a declaration "
+               "states, not that it is proved; band 5 quotes what the repository says has been checked, and "
+               "diagram F9 draws what a build of it showed.",
                W, f"`{grh.REPO}` at {p.commit}, the readable edition (`{grh.EDITION}/`): `src/Main.lean`, "
                "`src/Statements.lean`, `comparator.json`, `Challenge.lean`, `lean-toolchain`, `lakefile.toml` and "
                "`README.md`; `INDEX.md` for the table “The last step”; the source of every drawn declaration for "
-               "its signature, docstring, file and line. The arrows, the counts and the abridgements are the "
-               "diagram's own, computed or cut as marked.",
+               "its signature, docstring, file and line; and `lean-refs.json` of this repository, read from a "
+               "build of the proof, for the references the arrows are compared with. The arrows, the counts and "
+               "the abridgements are the diagram's own, computed or cut as marked.",
                state=f"State drawn: {grh.REPO} at {p.commit}, edition {grh.EDITION}/")
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
@@ -230,8 +244,8 @@ def build():
         "paragraphs after it. Both are abridged where marked with …. **INDEX.md** in the footer quotes that "
         "document's sentence on the declaration.",
         "**Names** lists the drawn declarations this one's source text names; **Named by** the drawn declarations "
-        "whose text names it. **An arrow from A to B**: the text of B names A. A declaration names many more than "
-        "are drawn here.",
+        "whose text names it. **An arrow from A to B**: the text of B names A, and the compiled B refers to A. A "
+        "declaration names many more than are drawn here.",
     ]
     rh_body = [
         "`riemannHypothesis` is stated with `RiemannHypothesis`, which is Mathlib's definition and not this "
@@ -324,9 +338,10 @@ def build():
         "`Mathlib` and nothing else.",
         f"**The words.** {n_sorry} lines of code hold the word `sorry` and {n_axiom} begin with `axiom`. This is "
         "a search of the text, comments left out. It is not a check by Lean: only `#print axioms` after a build "
-        "says what a theorem depends on.",
-        "**The arrows** are the diagram's reading of which declaration's text names which. They were not compared "
-        "with the references Lean records in a compiled file.",
+        "says what a theorem depends on. Diagram F9 draws what a build of the proof at this commit showed.",
+        "**The arrows** are the diagram's reading of which declaration's text names which. They are compared with "
+        "the references Lean records in the compiled files, read once from a build into `lean-refs.json`: the "
+        f"two give the same {len(EXPECTED)} arrows among the {len(PLACE)} declarations.",
     ], "grey", size=S, tint=False)
     rx = X0 + lw + 70
     rw = X1 - rx

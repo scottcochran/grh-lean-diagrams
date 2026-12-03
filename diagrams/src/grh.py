@@ -25,6 +25,8 @@ The imports are exact, because `import` lines are.
                          and GUIDE.md say of its size, its folders and its three theorems
   read_tactics()         lean-tactics.json, the tactic steps of both editions counted from their text by
                          tools/tactics.py, checked against LEAN_TACTICS_SHA256, the pin and the files read here
+  read_refs()            lean-refs.json, what the compiled declarations refer to, read from a build of the proof
+                         by tools/lean-refs.py, checked against LEAN_REFS_SHA256, the pin and the files read here
   rich(md)               Markdown of the documents and docstrings to the drawing library's rich text
 """
 import collections
@@ -57,6 +59,11 @@ README_SHA256 = "2b4950f6495cd801359292328c932a0cb8aaf3e6deafd67460e85825e5de6a7
 # of their Lean files by tools/tactics.py with the proof-posters plugin's count-tactics.py. The build fails if the
 # file no longer hashes to this, so that a recount is read before the posters are redrawn from it.
 LEAN_TACTICS_SHA256 = "044000270b1a79627041df62b8333cf3f92e8fa7747bf1fa16d5a2468cf92aa3"
+
+# diagrams/src/lean-refs.json, which R1, T2 and F9 read: what the proof's compiled declarations refer to, read by
+# tools/lean-refs.py from a build of the proof at the pin. It is the one thing here that comes from a build; no
+# poster is drawn from one. The build of the posters fails if the file no longer hashes to this.
+LEAN_REFS_SHA256 = "a1c77d84b1cc22ef9bc2166ad8224320cad8591787cee4bbf45137a040841176"
 
 KINDS = ("theorem", "lemma", "def", "abbrev", "structure", "class", "instance", "inductive")
 TOP_FOLDERS = ("New", "Lib")
@@ -886,6 +893,21 @@ def load():
     return Proof()
 
 
+def lean_files(edition):
+    """Every `.lean` file of an edition in the checkout, in path order."""
+    top = CHECKOUT / edition
+    return sorted(f for f in top.glob("**/*.lean") if f.is_file() and ".lake" not in f.relative_to(top).parts)
+
+
+def files_sha256(edition, files):
+    """The hash the derived files record of the files they were read from: one `<sha256>  <path>` line a file."""
+    h = hashlib.sha256()
+    for f in files:
+        rel = f.relative_to(CHECKOUT / edition).as_posix()
+        h.update(f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {edition}/{rel}\n".encode())
+    return h.hexdigest()
+
+
 @functools.lru_cache(maxsize=None)
 def read_tactics():
     """lean-tactics.json, checked. Its hash is LEAN_TACTICS_SHA256. Its commit is the pin's. For each edition, the
@@ -909,11 +931,8 @@ def read_tactics():
         top = CHECKOUT / e
         if not top.is_dir():
             raise ValueError(f"no {e}/ at {CHECKOUT}: the checkout must hold both editions")
-        h = hashlib.sha256()
-        files = sorted(f for f in top.glob("**/*.lean") if f.is_file() and ".lake" not in f.relative_to(top).parts)
-        for f in files:
-            h.update(f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {e}/{f.relative_to(top).as_posix()}\n".encode())
-        if h.hexdigest() != v["files_sha256"] or len(files) != v["totals"]["files"]:
+        files = lean_files(e)
+        if files_sha256(e, files) != v["files_sha256"] or len(files) != v["totals"]["files"]:
             raise ValueError(f"src/lean-tactics.json was counted from other `.lean` files than {e}/ holds now "
                              f"({v['totals']['files']} files then, {len(files)} now): run tools/tactics.py")
     here = collections.Counter(p.folder(q) for q in p.files)
@@ -922,6 +941,64 @@ def read_tactics():
     if there != dict(here):
         raise ValueError("src/lean-tactics.json and the reader give the folders of `src` different files: "
                          f"{sorted(set(there.items()) ^ set(here.items()))[:6]}")
+    return t
+
+
+@functools.lru_cache(maxsize=None)
+def read_refs():
+    """lean-refs.json, checked. Its hash is LEAN_REFS_SHA256. Its commit is the pin's. The hash it records of the
+    readable edition's `.lean` files is the hash of the files the checkout holds now, so what was built is what the
+    other posters read. Its files are the reader's files, with no more declarations joined than the reader finds
+    in each; the declarations it counts are the reader's count; every declaration it names (not joined, not used,
+    on the chain, in the graph) is one the reader finds at that file, and for the first three at that line and
+    with that kind; and its theorems are those of Main.lean. tools/lean-refs.py writes the file and says what it
+    holds. What the build cannot check is what only the compiled modules say: which declaration refers to which."""
+    p = load()
+    raw = (pathlib.Path(__file__).parent / "lean-refs.json").read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != LEAN_REFS_SHA256:
+        raise ValueError(f"src/lean-refs.json hashes to {digest[:12]}…, not {LEAN_REFS_SHA256[:12]}…: read what "
+                         "changed, bring R1, T2 and F9 up to date, and update LEAN_REFS_SHA256")
+    t = json.loads(raw)
+    if t["commit"] != p.full:
+        raise ValueError(f"src/lean-refs.json was read from a build at {t['commit'][:10]}, the posters are drawn "
+                         f"from {p.commit}: change tools/meta-lean-refs.json and run tools/lean-refs.py")
+    files = lean_files(EDITION)
+    if files_sha256(EDITION, files) != t["files_sha256"] or len(files) != t["files"]:
+        raise ValueError(f"src/lean-refs.json was read from a build of other `.lean` files than {EDITION}/ holds "
+                         f"now ({t['files']} files then, {len(files)} now): run tools/lean-refs.py")
+    if (t["toolchain"], t["mathlib"]) != ("leanprover/lean4:" + p.main["lean"], p.main["mathlib"]):
+        raise ValueError("src/lean-refs.json was read with another toolchain or Mathlib than the proof pins: "
+                         f"{t['toolchain']}, {t['mathlib'][:10]}")
+    d = t["declarations"]
+    by_file = t["by_file"]
+    if set(by_file) != set(p.files) or any(by_file[q][2] > len(f.decls) or by_file[q][3] > by_file[q][2] or
+                                           by_file[q][1] > by_file[q][0] for q, f in p.files.items()):
+        raise ValueError("src/lean-refs.json and the reader give `src` different files, or a file more "
+                         "declarations than it has")
+    read = sum(len(f.decls) for f in p.files.values())
+    sums = [sum(v[i] for v in by_file.values()) for i in range(4)]
+    if (d["read"], d["joined"] + len(d["unjoined"]), d["used"] + d["unused"], len(t["unused"])) != (
+            read, read, d["joined"], d["unused"]) or sums != [t["constants"]["all"], t["constants"]["used"],
+                                                             d["joined"], d["used"]]:
+        raise ValueError(f"src/lean-refs.json counts {d['read']} declarations and the reader {read}, or its counts "
+                         "do not add up")
+    where = {(x.name, x.file, x.line, x.kind) for f in p.files.values() for x in f.decls}
+    for what in ("unused", "chain"):
+        for e in t[what] + (d["unjoined"] if what == "unused" else []):
+            if (e["declaration"], e["file"], e["line"], e["kind"]) not in where:
+                raise ValueError(f"src/lean-refs.json names {e['declaration']} at {e['file']}:{e['line']}, which the "
+                                 "reader does not find there")
+    apart = {(e["declaration"], e["file"]) for e in d["unjoined"]}
+    drawn = collections.Counter(x.name for q, f in p.files.items() for x in f.decls
+                                if any(q == g or q.startswith(g + "/") for g in t["graph_files"])
+                                and (x.name, q) not in apart)
+    if set(drawn) != set(t["graph"]) or any(n > 1 for n in drawn.values()) or any(
+            a not in drawn for v in t["graph"].values() for a in v):
+        raise ValueError("src/lean-refs.json's graph is not of the declarations the reader finds under "
+                         f"{t['graph_files']}")
+    if [x["theorem"] for x in t["theorems"]] != [x["name"] for x in p.main["theorems"]]:
+        raise ValueError("src/lean-refs.json's theorems are not those of Main.lean")
     return t
 
 

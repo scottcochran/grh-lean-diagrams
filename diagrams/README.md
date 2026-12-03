@@ -1,12 +1,13 @@
 # Diagrams of the Lean proof of the Generalized Riemann Hypothesis for Dirichlet L-functions
 
-Nineteen generated SVG posters of the proof in [lsernau/grh-lean](https://github.com/lsernau/grh-lean). They have
+Twenty-one generated SVG posters of the proof in [lsernau/grh-lean](https://github.com/lsernau/grh-lean). They have
 clickable links, adapt to light and dark, and are meant to be opened on their own and zoomed.
 
-Nothing here builds the Lean source. The posters are read from the proof's repository at one pinned commit: the
+No Lean is built to draw a poster. The posters are read from the proof's repository at one pinned commit: the
 803 Lean files of its readable edition, as text, and the six documents beside them; for F4, also the 794
 Lean files of its compact edition and that edition's `README.md` and `GUIDE.md`; for F5 and F6, a file counted
-from the Lean files of both editions, `src/lean-tactics.json`.
+from the Lean files of both editions, `src/lean-tactics.json`; and for R1, T2 and F9, a file read once from a
+build of the proof at the pin, `src/lean-refs.json`.
 
 ## The posters
 
@@ -22,11 +23,14 @@ Three families.
   [R3](R3-reduction-2026.11.27.svg); and four more folders as R3 draws its own: [R4](R4-derivatives-2026.11.27.svg),
   [R5](R5-determinant-2026.11.27.svg), [R6](R6-one-lift-2026.11.27.svg), [R7](R7-appendix-2026.11.27.svg); and the three largest
   section by section: [R8](R8-upper-bound-2026.11.27.svg), [R9](R9-spanning-2026.11.27.svg), [R10](R10-congruences-2026.11.27.svg)
-- Follow one chain: [T1](T1-trace-deepest-2026.11.27.svg), the longest chain of imports
+- Follow one chain: [T1](T1-trace-deepest-2026.11.27.svg), the longest chain of imports;
+  [T2](T2-trace-declarations-2026.11.27.svg), the longest chain of declarations
 - View from another frame of reference: [F1](F1-glossary-2026.11.27.svg), the vocabulary;
   [F2](F2-literature-2026.11.27.svg), the citations; [F3](F3-depth-2026.11.27.svg), depth as geometry;
   [F4](F4-editions-2026.11.27.svg), the two editions; [F5](F5-tactics-2026.11.27.svg) and
-  [F6](F6-tactic-areas-2026.11.27.svg), the tactics the proof is written in and where they are
+  [F6](F6-tactic-areas-2026.11.27.svg), the tactics the proof is written in and where they are;
+  [F7](F7-results-2026.11.27.svg), the results; [F8](F8-mathlib-2026.11.27.svg), what is adapted from Mathlib;
+  [F9](F9-used-2026.11.27.svg), what the five theorems use
 
 [![The proof, topic by topic](R2-topics-2026.11.27.svg)](R2-topics-2026.11.27.svg)
 
@@ -43,6 +47,7 @@ Three families.
 | R9 | [Spanning: a second moment, section by section](R9-spanning-2026.11.27.svg) | The 91 files of `New/Spanning` in the 7 sections the guide gives the folder: a card for each section with the title and lines of code of every file in it; a table of the `import` lines between the sections, 48 in all; and a table of the 54 files outside the folder that its files import. |
 | R10 | [Lower bound: congruences, section by section](R10-congruences-2026.11.27.svg) | The 53 files of `New/Congruences` in the 6 sections the guide gives the folder: a card for each section with the title and lines of code of every file in it; a table of the `import` lines between the sections, 19 in all; and a table of the 44 files outside the folder that its files import. |
 | T1 | [The longest chain of imports](T1-trace-deepest-2026.11.27.svg) | 54 files from `Lib/Speed` to `Main`, each importing the one before it, as short cards in reading order, coloured by folder, with a table of the chain by folder. |
+| T2 | [The longest chain of declarations](T2-trace-declarations-2026.11.27.svg) | 109 declarations from `New.FinPlace` in `Lib/Adelic/Adeles/Basic` to `riemannHypothesis`, the compiled form of each referring to the one before it, as `lean-refs.json` records: each a card with its signature, the opening of its docstring, its keyword and its line, in 21 files; and the chain by folder, with at how many of its 108 steps the text of the later declaration also names the earlier one (96). |
 | F1 | [The words of the proof](F1-glossary-2026.11.27.svg) | The 46 entries of `GUIDE.md`'s glossary as cards: the word, its meaning quoted in full, and each of the 79 Lean names the guide gives, with its kind, file and line in the source. The guide's tables of letters and of sizes, quoted whole, and a table of the folders that declare the names. |
 | F2 | [The proof as literature](F2-literature-2026.11.27.svg) | The 228 citations of `REFERENCES.md`: a table by citing folder and by the four states of the repository's comparison, the ten files that cite the most, the citations that carry a year by decade, the whole table grouped by state, and the 122 files whose citations were not part of the check, by folder. |
 | F3 | [Depth as geometry](F3-depth-2026.11.27.svg) | Every file on one wheel: rings by breadth-first distance from `Main` along the `import` lines, sectors by folder, each file a dot in its folder's colour with its name along the radius, linked to the file. The 54 files of T1's chain and a shortest chain of 22 files to the one file in ring 21 are traced through the rings. The one poster on which all 803 files fit one page; a table gives how far each folder lies from `Main`. It is 4200 pixels wide, where the others are 3400. |
@@ -51,6 +56,7 @@ Three families.
 | F6 | [Where the tactics are](F6-tactic-areas-2026.11.27.svg) | The same steps by folder: a table of the 8 folders of the argument and the 16 subjects of `Lib` with files, declarations, steps and the share of each of nine families, each folder's mix as a bar, the 28 directories with the most steps, the declarations by how many steps their tactic block has, the 24 with the most, and the 15 declarations of the last step with the steps of each. |
 | F7 | [The results](F7-results-2026.11.27.svg) | `INDEX.md`'s tables “Steps of the argument” (81 rows) and “Known results” (235 rows), whole and in the document's order under the folder of each row's file, with the related work or sources as the document writes them; the rows by folder, with the 45 files of its table “General lemmas”; the ten rows that name the most files; and how many of the 803 files the three tables name. |
 | F8 | [What is adapted from Mathlib](F8-mathlib-2026.11.27.svg) | `ATTRIBUTION.md`'s table of 126 declarations that adapt one of Mathlib's, whole, each linked to its line where the reader finds it by name (123 of 126); the rows by folder of the proof and by directory of `Mathlib/`; and its table of the copyright and author lines of the 116 Mathlib files. No Mathlib file was read. |
+| F9 | [What the five theorems use](F9-used-2026.11.27.svg) | What a build of the proof at the pin showed, from `lean-refs.json`: the axioms each of the five theorems reaches (`Classical.choice`, `Quot.sound`, `propext`) and how many constants; the 64,456 compiled constants by kind and how many are used; by folder, the declarations joined to a compiled constant and those the five theorems do not use (522 of 23,228); the 12 files with the most; and the 522 listed by folder, each with its keyword and a link to its line. |
 
 ## Where the content comes from
 
@@ -83,6 +89,19 @@ Everything is read at build time from a checkout of the proof's repository, by `
   `tools/meta-tactics.json` records the commit, the rule, the script's hash and the families file's hash. The
   posters read this file and not the source because the counting script is the plugin's and not in this
   repository; the tool gives the same bytes when run again.
+- **`src/lean-refs.json`**, for R1, T2 and F9, read by `read_refs` in `src/grh.py`. It is the one file here that
+  comes from a build. `tools/lean-refs.py` writes it from a checkout of the proof at the pin in which
+  `lake exe cache get` and `lake build` have run (one to two hours on 12 cores, about 8 GB): it runs
+  `tools/lean-refs.lean` there with the proof's toolchain, which imports the 803 compiled modules and prints, for
+  each of their 64,456 constants, the constants its type and value refer to, and for each theorem of `Main.lean`
+  the axioms it reaches; and the proof's own `scripts/PrintAxioms.lean`, which is `#print axioms` for each. It also reads the names declared by an export of the five theorems made
+  in the same build with `lean4export` (4.5 GB), to compare them with its own walk. The tool joins the reader's declarations to those constants by file and name, walks
+  from the five theorems, and writes summaries only: the counts, the axioms, per file the constants and
+  declarations and how many are used, the 522 declarations not used, the longest chain of declarations from
+  `riemannHypothesis`, and the references among the declarations of `Main`, `New/Main`, `New/Reduction` and
+  `New/Determinant/Twist/LongForms`. `tools/meta-lean-refs.json` records the commit, the toolchain, Mathlib's
+  commit, the Lean script's hash and those files. The tool's head defines "joined", "used" and "refers to"; it
+  gives the same bytes when run again on the same build.
 
 `TEXT.md` says, for every kind of text on a poster, whether it is quoted, computed or written here.
 
@@ -106,12 +125,21 @@ And for F5 and F6 (`read_tactics`), if `lean-tactics.json` no longer hashes to `
 at another commit than the pin; records, for either edition, another hash of the `.lean` files than the checkout's
 files give now; or gives a folder of `src` other files than the reader finds.
 
+And for R1, T2 and F9 (`read_refs`), if `lean-refs.json` no longer hashes to `LEAN_REFS_SHA256`; was read from a
+build at another commit than the pin, or with another toolchain or Mathlib than the proof's files pin; records
+another hash of the readable edition's `.lean` files than the checkout's files give now; gives `src` other files
+than the reader finds, or a file more declarations than the reader finds in it; counts other declarations than
+the reader does, or counts that do not add up; names a declaration (not joined, not used, on the chain) that the
+reader does not find at that file and line with that keyword; holds a graph of other declarations than the
+reader finds in the graph's files; or names other theorems than `Main.lean`'s.
+
 Each poster then compares what the files give with what it records, in both directions:
 
 | Poster | What must match | The recorded value |
 |---|---|---|
 | R1 | the declarations to draw: `INDEX.md`'s last step, the declarations of `New/Reduction/OneSidedBound` and `New/Main`, `New.eventually_exists_data`, the theorems of `Main.lean` | `PLACE` |
 | R1 | the pairs (A, B) of drawn declarations where the text of B names A | `EXPECTED`, 24 pairs |
+| R1 | the same pairs are the references `lean-refs.json` records among the drawn declarations | `EXPECTED`, the same 24 pairs |
 | R1 | the last component of each drawn name is the last component of no other declaration | checked, not recorded |
 | R1 | the lines of code with the word `sorry`, and those that begin with `axiom` | `N_SORRY`, `N_AXIOM`, both 0 |
 | R1 | `INDEX.md`'s counts of files and lines for `Lib` and the rest are the tree's | checked against the document |
@@ -131,6 +159,7 @@ Each poster then compares what the files give with what it records, in both dire
 | R10 | the sections of `New/Congruences` with their files; the `import` lines between sections; the files outside the folder that its files import | `FILES`, 6 sections; `IMPORTS`; `OUTSIDE`, 44 files |
 | R8 to R10 | each section is one subfolder or file the guide names, and every file `CONTENTS.md` puts in it is under that name | checked, not recorded |
 | T1 | the chain, computed from the import lines, and that none is longer | `PATH`, 54 files |
+| T2 | the chain `lean-refs.json` records, from the declaration that refers to no other up to `riemannHypothesis`; each declaration on it is in the source at its file and line; where both ends of a step are in the file's graph, the graph has the reference | `PATH`, 109 declarations |
 | F1 | the counts of words, Lean names, letters and sizes in the guide's tables | `N_WORDS`, `N_NAMES`, `N_LETTERS`, `N_SIZES` |
 | F1 | the Lean names that are not exactly one declaration or field of the source | `UNRESOLVED`, none |
 | F1 | the names by the folder that declares them | `WHERE` |
@@ -161,6 +190,11 @@ Each poster then compares what the files give with what it records, in both dire
 | F8 | the rows of `ATTRIBUTION.md`'s first table, the files of the proof and of Mathlib they name, and the rows of its second table, whose files must be those | `COUNTS` |
 | F8 | the rows by folder of the proof, and by directory of `Mathlib/` | `BY_FOLDER`, `TOP` |
 | F8 | the declarations not found in their files by name | `UNRESOLVED`, 3 |
+| F9 | the compiled constants and those used; the declarations read, joined, used and not used | `COUNTS` |
+| F9 | the axioms each of the five theorems reaches, by the tool's walk and by `#print axioms`, the same for each; `sorryAx` is not among them | `AXIOMS`, 3 |
+| F9 | the export of the five theorems: the names it declares, those that are constants of the proof, and those of them the walk does not reach, all recursors; it declares every constant the walk reaches, and the same three axioms | `EXPORT` |
+| F9 | by folder: files, declarations joined, declarations not used; the 12 files with the most declarations not used | `BY_FOLDER`, `TOP` |
+| F9 | the two quoted sentences are still in the first paragraph of the README's section “Checks” | checked against the document |
 | F3 | every sector's fullest rings fit the circle, and every sector's label fits inside the rim | checked, not recorded: the build fails and names the constant to change |
 
 The generator then fails on any of these, for every poster: a character outside the embedded fonts; two texts
@@ -173,9 +207,13 @@ Three scripts of the `proof-posters` plugin check the set from outside (`CLAUDE.
 `determinism.py`, that two builds with different hash seeds give the same bytes; `check-links.py`, that every
 link lands and every target is framed.
 
-**What is not checked.** No Lean is built, so nothing here says that a declaration is proved, that a docstring
-or a head says what its declaration says, or that a name in one declaration's text is the declaration Lean
-would resolve it to. The meanings in the glossary and the states of the citations are the proof repository's,
+**What is not checked.** No Lean is built by the generator, so its checks do not say that a declaration is
+proved, that a docstring or a head says what its declaration says, or, outside R1's 25 declarations, that a name
+in one declaration's text is the declaration Lean would resolve it to. What `lean-refs.json` holds was read from
+one build on one machine; the generator checks the file against the source's bytes and declarations and cannot
+check which constant refers to which, that the chain on T2 is the longest, or the axioms. Of the export only the
+names it declares were read; it was not given to an independent checker, and Comparator was not run. 15 of the reader's 23,243 declarations are joined to
+no compiled constant and are counted neither as used nor as not used. The meanings in the glossary and the states of the citations are the proof repository's,
 quoted. On F4 a name in both editions is a matter of text: nothing says the two declarations state the same, and
 the compact edition's lines of code are not checked against a document file by file, since it has none that
 lists them, only against its README's rounded totals. On F5 and F6 a count is of words in the text: no tactic
@@ -225,6 +263,7 @@ hand on `main`, passed; it has not yet been seen to fail (`PLAN.md`, Phase 2).
 | `src/cards.py` | the card with its Lean panel, the arrow router of a grid, and the layering of a graph into rows |
 | `src/topic.py` | a folder poster, file by file (R3 to R7) or section by section (R8 to R10), from a folder's files and import lines; which poster draws which folder |
 | `src/lean-tactics.json` | the tactic steps of both editions, counted from their text by `../tools/tactics.py`; pinned by `LEAN_TACTICS_SHA256` |
+| `src/lean-refs.json` | what the compiled declarations refer to, read from a build of the proof by `../tools/lean-refs.py`; pinned by `LEAN_REFS_SHA256` |
 | `src/tactics.py` | what F5 and F6 share: the families' colours and the bars |
 | `src/d_f3_depth.py` | F3: the wheel, its rings, its sectors and the placing of the names; `DEPTHS`, `UNREACHED`, `FARTHEST` |
 | `src/d_<id>_<slug>.py` | one module for each poster: `ID`, `SLUG`, its recorded expectations, `build()` |

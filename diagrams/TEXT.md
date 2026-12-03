@@ -9,9 +9,9 @@ so that a reader can tell the proof's words from this repository's. The proof's 
 
 | What | Where it is drawn | How it is marked |
 |---|---|---|
-| A declaration's signature: its text up to the first `:=`, `where` or `|` outside brackets | the Lean panel of a card on R1 and R3 to R7 | a white panel in the code face; wrapped, and cut at 7 or 9 lines with "… n more lines" |
+| A declaration's signature: its text up to the first `:=`, `where` or `|` outside brackets | the Lean panel of a card on R1, R3 to R7 and T2 | a white panel in the code face; wrapped, and cut at 6, 7 or 9 lines with "… n more lines" |
 | The theorems of `Main.lean` and the definitions of `Statements.lean`, whole | R1, bands 1 and 4 | the same panel |
-| A docstring | R1: the first paragraph in italics, the next four as bullets | italics, and the card's key; abridged at a sentence end with " …" |
+| A docstring | R1: the first paragraph in italics, the next four as bullets; T2: the first paragraph in italics | italics, and the card's key; abridged at a sentence end with " …" |
 | The opening of a file's head | R3 to R7 and T1, in italics | italics; abridged with " …" |
 | A file's title | the title of a card on R3 to R7 and T1; the tables of R3 to R10; a line of a section card on R8 to R10 | the card's title; cut with " …" on T1 past 96 characters |
 | The signatures of Theorems A, B and C in each edition, and the first paragraph of each docstring | F4, band 4: the Lean panel of a card, and the line in italics | the same panel, cut at 14 lines; italics, abridged with " …"; the pill names the edition |
@@ -53,6 +53,9 @@ files'.
 - The title and the subtitle of R4 to R10: the guide's title of the topic, its sections, and the folders that
   import the folder, counted. On R8 to R10, every count in a card's footer and both tables.
 - On F7 and F8, the tables of band 1 and every number in "Reading the counts".
+- On F9, every table and every number, and the list of band 3; on T2, the chain, its arrows, the table of its
+  foot and every number in "Reading the chain". They are read from `src/lean-refs.json`, which was read from a
+  build of the proof; the file, line and keyword of a declaration are the source's.
 - The tables of R2, the foot of R3 to R7, T1's foot, F1's band 3 and F2's bands 1 and 3.
 - The length of the longest chain of imports below a file, and the chain T1 draws.
 - On F3: a file's ring and its place in its sector, the two chains, and the table of folders by ring.
@@ -98,11 +101,24 @@ Interpretations, each computed or behind a check that fails the build when the d
 | F7 | the subtitle: the document calls its sorting a working classification | a check that its opening still says so |
 | F8 | "Reading the counts": why three names are not found (two unnamed instances, one `class abbrev`) | `UNRESOLVED` |
 | F8 | "The Mathlib commit": which of the document's two commits `lakefile.toml` pins | computed |
+| R1 | the subtitle and "What this diagram read for itself": the arrows read from text are the references Lean records | a check against `lean-refs.json`; `EXPECTED` |
+| T2 | "Referring and naming": at how many steps the text also names the earlier declaration | computed |
+| F9 | the subtitle and "Reading the counts": three axioms and no other; no theorem rests on a `sorry` | `AXIOMS`, and a check that `sorryAx` is not in it |
+| F9 | "The export": the two readings of the build agree on what is used | `EXPORT`, and checks that the export declares every constant the walk reaches and that the rest are recursors |
+| F9 | "Reading the table": most files are used whole; the files with no declaration used | computed from `lean-refs.json`; `BY_FOLDER`, `TOP` |
+| F9 | "Not used is not unproved"; "What the count does not say" | framing: the list is of declarations that compiled |
 
 ## 5. Relations the source does not state
 
 - **An arrow on R1** is inferred: the source text of one declaration holds an identifier whose last component is
-  the other's name. Lean's own resolution is not run. The pairs are recorded in `EXPECTED`.
+  the other's name. Lean's own resolution is not run to draw it; the build fails unless the pairs are also the
+  references `src/lean-refs.json` records among the drawn declarations. The pairs are recorded in `EXPECTED`.
+- **A declaration joined to a compiled constant**, on T2 and F9, is `tools/lean-refs.py`'s matching: the constant
+  of the same file with the same name, a private name's prefix left out, or the one constant of the file whose
+  name ends with the name as written. Lean keeps no such table in what was read.
+- **"Refers to"** on T2 and **"used"** on F9 are that tool's definitions, stated in its head: a reference in a
+  compiled type or value, followed through constants no declaration is joined to; and reached by a walk from the
+  five theorems. A declaration can refer to more than its text names.
 - **A name of the glossary** is matched to a declaration by the rule in `Proof.resolve` (`src/grh.py`): `D.x` is
   `New.Data.x`, `P.x` is `New.Parameters.x`, the prefix `New.` may be left out. The guide states the first two
   conventions; the matching is this repository's.
@@ -128,7 +144,6 @@ Interpretations, each computed or behind a check that fails the build when the d
 
 ## 6. What is not used
 
-`ATTRIBUTION.md`, the bodies of proofs beyond the names in them, and the comments inside proofs are not read for
-any poster. The compact edition (`grh-compact/`) is read for F4, and counted for F5; of it `ATTRIBUTION.md` and
-`REFERENCES.md` are compared with the readable edition's as bytes and not read further. `PLAN.md`, Phase 6,
-plans a poster from `ATTRIBUTION.md`.
+The bodies of proofs beyond the names in them, and the comments inside proofs, are not read for any poster. The compact edition (`grh-compact/`) is read for F4, and counted for F5; of it `ATTRIBUTION.md` and
+`REFERENCES.md` are compared with the readable edition's as bytes and not read further. The compact edition was
+not built; `src/lean-refs.json` is of the readable edition alone.

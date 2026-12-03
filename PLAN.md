@@ -34,10 +34,13 @@ argument and the sixteen subjects of the background are counted on R2 and not ye
    change: bump the pin, regenerate, fix what the checks report, never loosen the checks.
 4. **The output is deterministic.** Unchanged inputs give unchanged bytes, so a diff in an SVG means the source
    moved under a diagram. The CI workflow fails on the first such byte.
-5. **No Lean is built.** A declaration is found by its keyword, its name by the `namespace` lines around it, an
-   arrow between declarations by one's text naming the other. That is a reading of the source text. Every poster
-   says so, and no diagram claims that a statement is proved. The `import` lines are exact, and the posters that
-   draw them say what an import does and does not show.
+5. **No Lean is built to draw a poster.** A declaration is found by its keyword, its name by the `namespace`
+   lines around it, an arrow between declarations by one's text naming the other. That is a reading of the source
+   text. Every poster says so, and no diagram claims that a statement is proved. The `import` lines are exact, and
+   the posters that draw them say what an import does and does not show. Since Phase 5 one derived file,
+   `lean-refs.json`, is read from a build of the proof, by a person running `tools/lean-refs.py`, outside the
+   generator and outside CI; the posters that read it say that it comes from a build, and the generator checks
+   it against the source as it checks the other derived file (Decisions, 9).
 6. **Standard library only** for the posters, so that anyone with Python 3.12 can regenerate them.
 7. **The page matches the content.** In the light theme the page behind the cards is a grey matched to the mean
    luminance of the content (`diagrams/PAGE.md`); the dark theme is as the library had it.
@@ -58,7 +61,8 @@ Taken on 2026.11.27, where this repository departs from riemann-diagrams.
 3. **One pin.** Everything is read from one commit of one repository. riemann-diagrams has three pins, re-read
    hashes for web pages and four derived files; here there is `GRH_COMMIT` and one re-read hash, `README_SHA256`.
    Since F5 there is also one derived file, `lean-tactics.json`, pinned by `LEAN_TACTICS_SHA256` and counted at
-   the same commit.
+   the same commit; since Phase 5 a second, `lean-refs.json`, pinned by `LEAN_REFS_SHA256` and read from a build
+   at the same commit.
 4. **No map set.** riemann-diagrams draws every poster twice, the second time quoting nothing, because its
    sources were unlicensed. grh-lean is under the Apache License 2.0, so the posters quote it with attribution
    (`NOTICE`) and there is one set.
@@ -74,6 +78,14 @@ Taken on 2026.11.27, where this repository departs from riemann-diagrams.
 8. **The fonts were rebuilt** with 102 more characters, the symbols the proof's signatures, docstrings and
    documents use beyond riemann-diagrams' subset (`tools/build-fonts.py`, `WANT`). One of them, `ᗮ`, is in none
    of the Noto faces; no poster draws it yet, and one that does will fail on it.
+9. **The references come from a build made here, and from no export** (2026.12.03, the custodian's choice).
+   riemann-diagrams reads a published export and a public build cache, so that no Lean is built. grh-lean
+   publishes neither: its README gives the commands. So the proof was built once at `GRH_COMMIT`, with its own
+   toolchain and Mathlib commit, and `tools/lean-refs.lean` read the compiled modules. The build is not part of
+   the generator or of CI, and a poster is still drawn from files alone; what depends on the build is one
+   derived file, which anyone with the build can write again and compare. The plugin's verdicts on an arrow
+   (`direct`, `through`, `beside`) are not used: R1 asks one question, whether the arrows read from text are the
+   references recorded, and the answer is yes or a failing build.
 
 ## Phases
 
@@ -294,6 +306,46 @@ declarations the five theorems use and which of the "several hundred" they do no
 weight of each file can be counted in declarations used, not lines. The plugin's `extracting-lean-deps` is the
 method; it needs a published export or a build cache, so the first step is to ask upstream for one or build it.
 
+**Built 2026.12.03: the derived file, R1's check, T2 and F9.** The proof was built here at `GRH_COMMIT`
+72fead102f with Lean v4.35.0 and Mathlib at 56a005855e, Mathlib's compiled files from its cache: `lake build`
+ran 9,852 jobs in 70 minutes on 12 cores and ended without an error. `tools/lean-refs.lean`, run in that build,
+imports the 803 compiled modules and prints what each of their 64,456 constants refers to and the axioms each
+theorem of `Main.lean` reaches; `tools/lean-refs.py` checks the build against `tools/meta-lean-refs.json` (the
+commit, no `.lean` file changed, the toolchain, Mathlib's commit, the Lean script's hash, and that `lake build
+--no-build` finds nothing to do), joins the reader's declarations to the constants, and writes
+`diagrams/src/lean-refs.json`, 274 kB, pinned by `LEAN_REFS_SHA256`. Run twice on the same raw output, with
+`PYTHONHASHSEED` 0 and 1, it gives the same bytes. The export the README describes was also made in that build,
+with lean4export 3.1.0 (its commit `5a9a355dc6`, built with the same toolchain): 4.5 GB in 17 minutes. The tool
+reads the names it declares and records where they and its own walk differ. What the file says:
+
+- Each of the five theorems reaches `Classical.choice`, `Quot.sound` and `propext` and no other axiom, through
+  219,964 to 219,975 constants, the library's included. Lean's `#print axioms`, run by the proof's
+  `scripts/PrintAxioms.lean` in the same build, gives the same three, and so does the README.
+- 23,228 of the 23,243 declarations the reader finds are joined to a compiled constant of the same file, 72 of
+  them by the name as written alone. The 15 not joined are where the reader misreads a name (`class abbrev`,
+  `class inductive`, a name written with universe names, two instances without a name).
+- A walk from the five theorems reaches 49,823 of the 64,456 constants and 22,706 of the 23,228 declarations.
+  522 declarations are not used; the README says "several hundred". 567 of the 803 files have none, and one
+  file, `New/Spanning/RemainingTerms/Denominators`, has no constant the walk reaches.
+- The export declares 222,117 names, the same three axioms among them. 50,283 are constants of the proof: all
+  49,823 the walk reaches, and 460 recursors, which an export writes with every inductive type. No constant the
+  walk reaches is missing from it.
+- R1's 24 arrows, read from the source text, are exactly the references recorded among its 25 declarations.
+- The longest chain of declarations from `riemannHypothesis` has 109, from `New.FinPlace`.
+
+`read_refs` in `diagrams/src/grh.py` checks the file at every build of the posters: its hash, its commit, the
+toolchain and Mathlib commit against the proof's files, the hash of the `.lean` files it was built from against
+the checkout's, its files and counts against the reader's, and every declaration it names against the source. R1
+now fails unless its arrows are also the recorded references. **T2**, the longest chain of declarations, records
+`PATH`, 109 names. **F9**, what the five theorems use, records `COUNTS`, `AXIOMS` and `EXPORT` (two new names in
+`expected_names`), `BY_FOLDER` and `TOP`. `check-expectations.py` reports 21 modules and 81 expectations under
+48 names; `check-links.py` 5,061 links; `determinism.py` 22 files.
+
+Not done, and said on the posters: of the export only the declared names were read; it was not given to an
+independent checker, and Comparator was not run; which constant refers to which cannot be checked by the generator; the weight of a file is given as declarations used and not used (`by_file`), and no
+poster yet draws it file by file; the compact edition was not built. `tools/release-pins.py` records the file
+and its meta file in a release's `pins.json`.
+
 ### Phase 6: other frames
 
 - **The two editions.** `grh/` against `grh-compact/`: the same five theorems, the folders of each, where the
@@ -403,6 +455,8 @@ method; it needs a published export or a build cache, so the first step is to as
   expectations under 29 names; `check-links.py` 1,768 links.
 - **A trace of declarations.** T1 follows files. A chain from `riemannHypothesis` down through the declarations
   one's text names needs name resolution across files that R1 does only for unique names; it waits on Phase 5.
+  **Built 2026.12.03 as T2**, from the references of Phase 5 and not from text: 109 declarations in 21 files.
+  At 96 of its 108 steps the text of the later declaration also names the earlier one.
 - **Links to the papers.** F2 links no citation. `REFERENCES.md` gives citations as text, some as a name and a
   year. The plugin's `linking-papers` finds stable links; here it would first need a list of works, which the
   document does not hold.
@@ -411,7 +465,10 @@ method; it needs a published export or a build cache, so the first step is to as
 
 - **The reading of names is not Lean's.** A name written in one file may mean a declaration the reader takes for
   another when `open` or a local notation is in play. R1 guards against the case it can see (a last component
-  shared by two declarations fails the build) and says what it cannot. Phase 5 is the cure.
+  shared by two declarations fails the build) and, since Phase 5, fails unless its arrows are the references a
+  build recorded. The other posters that read names from text (F1, F4, F8) have no such check.
+- **The build cannot be repeated in CI.** `lean-refs.json` needs an hour or two of building and 8 GB, so CI reads
+  the file and checks it against the source. A pin move means building again before R1, T2 and F9 can be drawn.
 - **The upstream is not maintained.** Its README says so. The pin may never need to move, and then the checks
   that guard a move are never exercised. If it does move, the documents may be regenerated wholesale, and a
   poster's expectations with them. Nothing in the build notices a move; `sources.yml` asks daily (Phase 2),
@@ -435,4 +492,4 @@ method; it needs a published export or a build cache, so the first step is to as
    them in agreement everywhere they looked. That is worth a note to the authors, and so would be any
    disagreement a later poster finds.
 3. **The large folders** (Phase 4): decided 2026.12.03 for section cards, one poster a folder; built as R8 to R10.
-4. **A build or an export** (Phase 5): ask upstream, or build.
+4. **A build or an export** (Phase 5): decided 2026.12.03 for a build made here (Decisions, 9); done.

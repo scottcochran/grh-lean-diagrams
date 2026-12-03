@@ -32,7 +32,7 @@ skill is how each of those is done here, with this repository's library, and the
     draws files outside its folder as well and writes its own subtitle, over `topic.build`; a folder too large
     for a card per file is drawn by section, `d_r9_spanning.py` over `topic.section_poster`;
   - declarations with arrows, laid out by hand: `d_r1_main_theorems.py` (`PLACE`);
-  - a chain: `d_t1_deepest.py`;
+  - a chain: `d_t1_deepest.py`, of files; `d_t2_trace_declarations.py`, of declarations;
   - a grid of cards from a table of a document: `d_f1_glossary.py`;
   - tables and counts: `d_r2_topics.py`, `d_f2_literature.py`; a table of a document drawn whole:
     `d_f7_results.py`, `d_f8_mathlib.py`;
@@ -49,7 +49,9 @@ skill is how each of those is done here, with this repository's library, and the
   A document's table a poster needs and the reader does not parse yet is parsed there, strictly: a changed
   header or a row of the wrong length raises. The compact edition is `grh.load_compact()`: its `files`, read by
   the same rules, and what its `README.md` and `GUIDE.md` say; F4 reads it. `grh.read_tactics()` is `lean-tactics.json`,
-  the tactic steps of both editions counted by `tools/tactics.py` (F5, F6; `tactics.py` has their bars). A code
+  the tactic steps of both editions counted by `tools/tactics.py` (F5, F6; `tactics.py` has their bars).
+  `grh.read_refs()` is `lean-refs.json`, what the compiled declarations refer to, read from a build of the proof
+  by `tools/lean-refs.py` (R1's check, T2, F9): a poster that reads it says that it comes from a build. A code
   run that names a path
   links to the readable edition, so a path of the compact edition is linked by hand (`k.file_url`,
   `k.folder_url`).
@@ -70,7 +72,7 @@ skill is how each of those is done here, with this repository's library, and the
 | 2. Record what you expect | `EXPECTED` (edges as `(used, user)`), `PLACE`, `PATH`, `OUTSIDE`, count guards (`N_*`), tables of counts (`IMPORTS`, `BY_FOLDER`), top-k lists (`TOP`); the full list is `[build].expected_names` in `proof-posters.toml`, and a new name is added there. The build raises `ValueError` with both values and what to re-read. |
 | 3. Four kinds of sentence | `diagrams/TEXT.md` is the rule. Quotations are in italics, a Lean panel, quotation marks or a card with the pill "quoted", and name their file. An interpretation is computed or guarded, and gets a row in TEXT.md, section 4. |
 | 4. Deterministic bytes | The only date is `lib.DATE`. Sort every ranking by count, then by name. `vary_env` is `PYTHONHASHSEED` 0, then 1. |
-| 5. Say what is not checked | No Lean was built; a card says what is stated, not that it is proved; an arrow between declarations is a reading of text; an import says a file may use another, not what it uses. |
+| 5. Say what is not checked | No Lean is built to draw a poster; what `lean-refs.json` holds comes from one build and the generator cannot check its references; a card says what is stated, not that it is proved; an arrow between declarations is a reading of text; an import says a file may use another, not what it uses. |
 | 6. The docs that count | The list under "The docs a poster touches", below. |
 
 ## Build and look

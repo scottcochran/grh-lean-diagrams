@@ -311,7 +311,7 @@ TEXT_BOXES = []   # (x0, y0, x1, y1, text) of every line drawn, for the overlap 
 # that draws it in full, the first in HOME_ORDER that anchors it. An anchor is a Lean declaration's full name
 # (New.grh), a file of the proof by its path with dots (New.Reduction.MainInequality: its module name), or a
 # glossary word's slug (word-twist).
-HOME_ORDER = ["R1", "R3", "R4", "R5", "R6", "R7", "T1", "R8", "R9", "R10", "F1", "R2", "F2"]
+HOME_ORDER = ["R1", "R3", "R4", "R5", "R6", "R7", "T1", "R8", "R9", "R10", "T2", "F1", "R2", "F2"]
 POSTERS, ANCHORS_OF, REGISTRY = {}, {}, {}
 # The links out, set by grh.load: EXTERNAL, every file of the proof (by its module name) to its source in the proof's
 # repository at GRH_COMMIT; PINNED, the prefixes an absolute href may have, that repository at its pinned commit.
