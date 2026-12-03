@@ -34,7 +34,7 @@ expected_names = ["EXPECTED", "PLACE", "OUTSIDE", "PATH", "IMPORTS", "LIB_IMPORT
                   "UNCHECKED_BY_FOLDER", "TOP", "YEARS", "N_NO_YEAR", "DEPTHS", "UNREACHED", "FARTHEST", "SAID",
                   "FILES", "N_PATHS", "SIZES", "COMPACT", "LIB_ONLY", "SERVES", "SHARED", "SHARED_LIB",
                   "N_SHARED", "STEPS", "TOTALS", "FINDINGS", "HISTOGRAM", "LONGEST", "NAMED", "ABSENT",
-                  "AXIOMS", "EXPORT"]
+                  "AXIOMS", "EXPORT", "LINKS"]
 # The expected_names whose change makes a release MINOR (PLAN.md, "Releases"): the arrows and the chain. A change
 # to the others is reported, and is PATCH unless something else moved.
 minor_names = ["EXPECTED", "PATH"]
@@ -80,9 +80,11 @@ reread = "R1's subtitle and the cards of its band 5, in diagrams/src/d_r1_main_t
 require_targets = true
 frame_classes = ["rd-target"]
 unrendered = ["[[@"]          # this library's link marker (grh.linked): never left as text in an output
-# Every link out is to the proof's repository at GRH_COMMIT, which check-links accepts as pinned. Nothing else is
-# allowed: a link to any other address fails.
-allow = []
+# Every link out is to the proof's repository at GRH_COMMIT, which check-links accepts as pinned, or to a paper of
+# src/papers.toml (the works F2's citations link to), on one of these hosts (PAPER_HOSTS in src/grh.py). A link
+# to any other address fails.
+allow = ["https://doi.org/", "https://zbmath.org/", "https://www.numdam.org/", "https://eudml.org/",
+         "https://arxiv.org/abs/", "https://stacks.math.columbia.edu/tag/", "https://dlmf.nist.gov/"]
 
 [release]
 # The first release is v0.1.0, and the Pages site serves it (PLAN.md, Phase 3; github-settings has the calls that
@@ -99,6 +101,22 @@ checksums = "SHA256SUMS"                           # the release asset with the 
 metadata = "pins.json"                             # the workflow's record of the release; the site serves it too
 metadata_tag = "tag"                               # the key in metadata that names the release's tag
 done_note = "the phase's Done paragraph in PLAN.md: tag, commit, run id, asset count, checksums against the tree"
+
+# For linking-papers. The citations are rows of a table of one document, not files, and their ids are their text.
+[papers]
+file = "diagrams/src/papers.toml"
+references = "grh/REFERENCES.md in the proof's checkout: the column `citation` of its table, 228 rows, as text"
+checked_by = "diagrams/src/grh.py"     # _read_papers fails on a citation with no entry, or an entry with no citation
+regenerate = "uv run python diagrams/gen-diagrams.py F2"
+entry = """
+["<the citation, as REFERENCES.md writes it>"]
+url = "https://doi.org/<doi>"
+via = "crossref"          # crossref | zbmath | zbmath-one | citation | hand
+note = "where the choice needs one; always for zbmath-one and hand"
+
+["<a citation with no link>"]
+none = "why: it names no work, or the work was not found"
+"""
 
 # For extracting-lean-deps. Nothing of the proof is published as an export or a build cache, so the references
 # are read from a build made by hand (PLAN.md, Decisions, 9). The head of the tool is the runbook.

@@ -86,6 +86,7 @@ Interpretations, each computed or behind a check that fails the build when the d
 | T1 | where the chain runs; how it was chosen | computed from `PATH`; the ties are counted |
 | F1 | the folder with the most names is the one R3 draws | a check that it is `New/Reduction` |
 | F2 | "Reading the counts" and "what this diagram is not" | every number is computed |
+| F2 | "The links are a lookup, not a reading": how many rows link, by how the address was found | `LINKS`; computed from `src/papers.toml` |
 | R8 to R10 | "Reading the table": the sections are not layers | computed: the pairs that import each other both ways are listed, from `IMPORTS` |
 | F3 | "In numbers": every file is reached; the ring where the argument ends; the ring the longest chain stays within | `UNREACHED`, `DEPTHS`; every number is computed |
 | F3 | far from the theorems is not the same as high above the foundations | computed: the longest chain below the files beyond T1's rings, beside T1's length |
@@ -123,6 +124,10 @@ Interpretations, each computed or behind a check that fails the build when the d
   `New.Data.x`, `P.x` is `New.Parameters.x`, the prefix `New.` may be left out. The guide states the first two
   conventions; the matching is this repository's.
 - **A thin arrow on R3 to R7** is an import that other drawn imports imply. The file still has the `import` line.
+- **The work a citation links to** on F2 is this repository's finding, not the document's: `REFERENCES.md` gives
+  no identifier. `src/papers.toml` records each address with how it was found, and the column "Link found by"
+  shows it row by row. Where a citation gives authors and a year and no title, the link is to the one record
+  zbMATH Open holds for them, and where it holds several there is no link.
 - **The decade of a citation** on F2 is the last four-digit year in its text. `REFERENCES.md` has no year column.
 - **A ring on F3** is the fewest `import` lines from `Main` to a file. The proof's documents give no such
   measure; `CONTENTS.md` orders files so that each comes after what it imports, which is a different one. The

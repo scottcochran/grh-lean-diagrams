@@ -49,7 +49,7 @@ Three families.
 | T1 | [The longest chain of imports](T1-trace-deepest-2026.11.27.svg) | 54 files from `Lib/Speed` to `Main`, each importing the one before it, as short cards in reading order, coloured by folder, with a table of the chain by folder. |
 | T2 | [The longest chain of declarations](T2-trace-declarations-2026.11.27.svg) | 109 declarations from `New.FinPlace` in `Lib/Adelic/Adeles/Basic` to `riemannHypothesis`, the compiled form of each referring to the one before it, as `lean-refs.json` records: each a card with its signature, the opening of its docstring, its keyword and its line, in 21 files; and the chain by folder, with at how many of its 108 steps the text of the later declaration also names the earlier one (96). |
 | F1 | [The words of the proof](F1-glossary-2026.11.27.svg) | The 46 entries of `GUIDE.md`'s glossary as cards: the word, its meaning quoted in full, and each of the 79 Lean names the guide gives, with its kind, file and line in the source. The guide's tables of letters and of sizes, quoted whole, and a table of the folders that declare the names. |
-| F2 | [The proof as literature](F2-literature-2026.11.27.svg) | The 228 citations of `REFERENCES.md`: a table by citing folder and by the four states of the repository's comparison, the ten files that cite the most, the citations that carry a year by decade, the whole table grouped by state, and the 122 files whose citations were not part of the check, by folder. |
+| F2 | [The proof as literature](F2-literature-2026.11.27.svg) | The 228 citations of `REFERENCES.md`: a table by citing folder and by the four states of the repository's comparison, the ten files that cite the most, the citations that carry a year by decade, the whole table grouped by state, with each citation a link to the work where `src/papers.toml` has an address for it (185 of the 228) and a column that says how the address was found, and the 122 files whose citations were not part of the check, by folder. |
 | F3 | [Depth as geometry](F3-depth-2026.11.27.svg) | Every file on one wheel: rings by breadth-first distance from `Main` along the `import` lines, sectors by folder, each file a dot in its folder's colour with its name along the radius, linked to the file. The 54 files of T1's chain and a shortest chain of 22 files to the one file in ring 21 are traced through the rings. The one poster on which all 803 files fit one page; a table gives how far each folder lies from `Main`. It is 4200 pixels wide, where the others are 3400. |
 | F4 | [The two editions, side by side](F4-editions-2026.11.27.svg) | The readable edition (`grh/`) beside the compact one (`grh-compact/`), in four bands. The five theorems of `Main.lean`, the same text in both, and the 17 files that state or frame them, each compared with its counterpart byte for byte. Each edition in numbers, and the 16 subjects of `Lib` with files, lines of code as numbers and as bars, and declarations. The folders of the argument, 8 in one edition and 21 in the other, the compact ones grouped as the compact guide groups them, with a table of the compact declarations whose name a readable folder also declares. The declarations the two guides call Theorems A, B and C and the rest of the last step, paired by the documents' words, and the signatures of A, B and C as each edition writes them. |
 | F5 | [How the proof is written](F5-tactics-2026.11.27.svg) | The tactic steps of the readable edition's source, counted from its text: 152,624 steps in 16,882 declarations with a tactic block. The twelve families to scale, each family's words with the words added to the grouping here, the 30 words used most, the steps of the families trust and left-in (five `sorry`, all in `Challenge.lean`; no search left in), the compact edition's 52,600 steps beside the readable edition's by family and by word, the words no family holds, and the attributes written most. |
@@ -75,6 +75,12 @@ Everything is read at build time from a checkout of the proof's repository, by `
   the posters their order.
 - **`INDEX.md`**: the table "The last step" (R1) and the tables of steps and of known results (R2 counts them).
 - **`REFERENCES.md`**: the table of citations, the counts it states, and its list of files (F2).
+- **`src/papers.toml`**, for F2: not the proof's, this repository's own data. For each citation of that table, by
+  its text, the address its row links to and how it was found (`via`), or why it has none (`none`). The
+  addresses were looked up on 2026.12.03 on Crossref and zbMATH Open, sending a citation's title, an author's
+  surname and its year and nothing else; the file's head says what each `via` means. Every DOI was checked
+  against its own Crossref record; every address was asked for once and answered, except the 26 on zbmath.org,
+  which refuse an automated request and whose records were read by id through zbMATH Open's interface.
 - **`README.md`** of the edition, `comparator.json`, `Challenge.lean`, `lean-toolchain`, `lakefile.toml`, and the
   `README.md` at the top of the repository (R1).
 - **The compact edition** (`grh-compact/`), for F4 alone, read by `load_compact` in `src/grh.py`: its Lean files
@@ -121,6 +127,10 @@ The reader (`src/grh.py`) fails, for every poster, if:
 - the edition's `README.md` no longer hashes to `README_SHA256`, so that R1's subtitle and band 5 are re-read
   against the new text.
 
+And for F2 (`_read_papers`), if `src/papers.toml` has no entry for a citation of the table, or an entry that is no
+citation; an entry that is not `url` and `via`, or `none`; a `via` it does not know; an entry found by hand or as
+zbMATH's one record without a `note`; or an address on a host that is not one of `PAPER_HOSTS`.
+
 And for F5 and F6 (`read_tactics`), if `lean-tactics.json` no longer hashes to `LEAN_TACTICS_SHA256`; was counted
 at another commit than the pin; records, for either edition, another hash of the `.lean` files than the checkout's
 files give now; or gives a folder of `src` other files than the reader finds.
@@ -164,6 +174,7 @@ Each poster then compares what the files give with what it records, in both dire
 | F1 | the Lean names that are not exactly one declaration or field of the source | `UNRESOLVED`, none |
 | F1 | the names by the folder that declares them | `WHERE` |
 | F2 | the citations by state, and in all; the counts the document states are those of its table | `COUNTS`, `N_CITATIONS` |
+| F2 | the rows of the table by how `src/papers.toml` found their link, and those with none | `LINKS`: 185 rows linked, 43 not |
 | F2 | the files outside the check and those that give places; the document's own count of them | `N_UNCHECKED` |
 | F2 | citations by folder and state; files outside the check by folder; the ten files that cite most; years by decade | `BY_FOLDER`, `UNCHECKED_BY_FOLDER`, `TOP`, `YEARS`, `N_NO_YEAR` |
 | F3 | how many files are at each distance from `Main`; the files `Main` does not reach | `DEPTHS`, `UNREACHED`, none |
@@ -207,7 +218,9 @@ Three scripts of the `proof-posters` plugin check the set from outside (`CLAUDE.
 `determinism.py`, that two builds with different hash seeds give the same bytes; `check-links.py`, that every
 link lands and every target is framed.
 
-**What is not checked.** No Lean is built by the generator, so its checks do not say that a declaration is
+**What is not checked.** No work that F2 links was opened: an address was found by its title, author and year, and
+not compared with the passage a file cites. Whether an address still answers is not checked at a build.
+No Lean is built by the generator, so its checks do not say that a declaration is
 proved, that a docstring or a head says what its declaration says, or, outside R1's 25 declarations, that a name
 in one declaration's text is the declaration Lean would resolve it to. What `lean-refs.json` holds was read from
 one build on one machine; the generator checks the file against the source's bytes and declarations and cannot
@@ -263,6 +276,7 @@ hand on `main`, passed; it has not yet been seen to fail (`PLAN.md`, Phase 2).
 | `src/cards.py` | the card with its Lean panel, the arrow router of a grid, and the layering of a graph into rows |
 | `src/topic.py` | a folder poster, file by file (R3 to R7) or section by section (R8 to R10), from a folder's files and import lines; which poster draws which folder |
 | `src/lean-tactics.json` | the tactic steps of both editions, counted from their text by `../tools/tactics.py`; pinned by `LEAN_TACTICS_SHA256` |
+| `src/papers.toml` | an address for each citation of `REFERENCES.md`'s table, or why there is none; this repository's own data, read by F2 |
 | `src/lean-refs.json` | what the compiled declarations refer to, read from a build of the proof by `../tools/lean-refs.py`; pinned by `LEAN_REFS_SHA256` |
 | `src/tactics.py` | what F5 and F6 share: the families' colours and the bars |
 | `src/d_f3_depth.py` | F3: the wheel, its rings, its sectors and the placing of the names; `DEPTHS`, `UNREACHED`, `FARTHEST` |
