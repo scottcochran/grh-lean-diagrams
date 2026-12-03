@@ -278,7 +278,7 @@ method; it needs a published export or a build cache, so the first step is to as
 - **How the proof is written.** Not in the first plan: the plugin gained `reading-tactics` with its version
   0.5.0. The tactic steps of the source, by family and word, and where in the tree they are.
 
-  **Built 2026.12.03 as F5 and F6**, after riemann-diagrams' F11 and F12. `tools/tactics.py` writes
+  **Built 2026.12.03 as F5 and F6** (commit `4501e09`), after riemann-diagrams' F11 and F12. `tools/tactics.py` writes
   `diagrams/src/lean-tactics.json` (135 kB of summaries) from every `.lean` file of both editions with the
   plugin's `count-tactics.py`, rule 2, and `tools/tactic-families.toml`, the plugin's families with 58 words
   added; `tools/meta-tactics.json` records the commit, the rule and the two hashes. The count takes 5 seconds,
