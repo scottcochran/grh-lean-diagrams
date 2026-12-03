@@ -1,6 +1,6 @@
 # Diagrams of the Lean proof of the Generalized Riemann Hypothesis for Dirichlet L-functions
 
-Twenty-two generated SVG posters of the proof in [lsernau/grh-lean](https://github.com/lsernau/grh-lean). They have
+Twenty-three generated SVG posters of the proof in [lsernau/grh-lean](https://github.com/lsernau/grh-lean). They have
 clickable links, adapt to light and dark, and are meant to be opened on their own and zoomed.
 
 No Lean is built to draw a poster. The posters are read from the proof's repository at one pinned commit: the
@@ -22,7 +22,8 @@ Three families.
 - Read the proof at one level each: [R1](R1-main-theorems-2026.11.27.svg), [R2](R2-topics-2026.11.27.svg),
   [R3](R3-reduction-2026.11.27.svg); and four more folders as R3 draws its own: [R4](R4-derivatives-2026.11.27.svg),
   [R5](R5-determinant-2026.11.27.svg), [R6](R6-one-lift-2026.11.27.svg), [R7](R7-appendix-2026.11.27.svg); and the three largest
-  section by section: [R8](R8-upper-bound-2026.11.27.svg), [R9](R9-spanning-2026.11.27.svg), [R10](R10-congruences-2026.11.27.svg)
+  section by section: [R8](R8-upper-bound-2026.11.27.svg), [R9](R9-spanning-2026.11.27.svg), [R10](R10-congruences-2026.11.27.svg);
+  and the background, `Lib`, subject by subject: [R11](R11-lib-2026.11.27.svg)
 - Follow one chain: [T1](T1-trace-deepest-2026.11.27.svg), the longest chain of imports;
   [T2](T2-trace-declarations-2026.11.27.svg), the longest chain of declarations
 - View from another frame of reference: [F1](F1-glossary-2026.11.27.svg), the vocabulary;
@@ -47,6 +48,7 @@ Three families.
 | R8 | [Upper bound: a composite lift, section by section](R8-upper-bound-2026.11.27.svg) | The 55 files of `New/UpperBound` in the 6 sections the guide gives the folder: a card for each section with the title and lines of code of every file in it; a table of the `import` lines between the sections, 20 in all; and a table of the 54 files outside the folder that its files import. |
 | R9 | [Spanning: a second moment, section by section](R9-spanning-2026.11.27.svg) | The 91 files of `New/Spanning` in the 7 sections the guide gives the folder: a card for each section with the title and lines of code of every file in it; a table of the `import` lines between the sections, 48 in all; and a table of the 54 files outside the folder that its files import. |
 | R10 | [Lower bound: congruences, section by section](R10-congruences-2026.11.27.svg) | The 53 files of `New/Congruences` in the 6 sections the guide gives the folder: a card for each section with the title and lines of code of every file in it; a table of the `import` lines between the sections, 19 in all; and a table of the 44 files outside the folder that its files import. |
+| R11 | [`Lib`, subject by subject](R11-lib-2026.11.27.svg) | The 495 files of `Lib` in the 16 subjects `CONTENTS.md` gives them: a card for each subject with its sections and the title and lines of code of every file in it; a table of the `import` lines between the subjects and the two files at the top, 462 between subjects and 537 inside one; and a table of the 208 `import` lines by which the folders of the argument enter `Lib`. No file of `Lib` imports a file outside it. A file of `Lib` has no card of its own. |
 | T1 | [The longest chain of imports](T1-trace-deepest-2026.11.27.svg) | 54 files from `Lib/Speed` to `Main`, each importing the one before it, as short cards in reading order, coloured by folder, with a table of the chain by folder. |
 | T2 | [The longest chain of declarations](T2-trace-declarations-2026.11.27.svg) | 109 declarations from `New.FinPlace` in `Lib/Adelic/Adeles/Basic` to `riemannHypothesis`, the compiled form of each referring to the one before it, as `lean-refs.json` records: each a card with its signature, the opening of its docstring, its keyword and its line, in 21 files; and the chain by folder, with at how many of its 108 steps the text of the later declaration also names the earlier one (96). |
 | F1 | [The words of the proof](F1-glossary-2026.11.27.svg) | The 46 entries of `GUIDE.md`'s glossary as cards: the word, its meaning quoted in full, and each of the 79 Lean names the guide gives, with its kind, file and line in the source. The guide's tables of letters and of sizes, quoted whole, and a table of the folders that declare the names. |
@@ -103,12 +105,13 @@ Everything is read at build time from a checkout of the proof's repository, by `
   `tools/lean-refs.lean` there with the proof's toolchain, which imports the 803 compiled modules and prints, for
   each of their 64,456 constants, the constants its type and value refer to, and for each theorem of `Main.lean`
   the axioms it reaches; and the proof's own `scripts/PrintAxioms.lean`, which is `#print axioms` for each. It also reads the names declared by an export of the five theorems made
-  in the same build with `lean4export` (4.5 GB), to compare them with its own walk. The tool joins the reader's declarations to those constants by file and name, walks
+  in the same build with `lean4export` (4.5 GB), to compare them with its own walk; and the verdict of a run of the checker nanoda on that export, from the
+  run's log and configuration. The tool joins the reader's declarations to those constants by file and name, walks
   from the five theorems, and writes summaries only: the counts, the axioms, per file the constants and
   declarations and how many are used, the 522 declarations not used, the longest chain of declarations from
   `riemannHypothesis`, and the references among the declarations of `Main`, `New/Main`, `New/Reduction` and
   `New/Determinant/Twist/LongForms`. `tools/meta-lean-refs.json` records the commit, the toolchain, Mathlib's
-  commit, the Lean script's hash and those files. The tool's head defines "joined", "used" and "refers to"; it
+  commit, the Lean script's hash, nanoda's commit and those files. The tool's head defines "joined", "used" and "refers to"; it
   gives the same bytes when run again on the same build.
 
 `TEXT.md` says, for every kind of text on a poster, whether it is quoted, computed or written here.
@@ -171,6 +174,9 @@ Each poster then compares what the files give with what it records, in both dire
 | R10 | the sections of `New/Congruences` with their files; the `import` lines between sections; the files outside the folder that its files import | `FILES`, 6 sections; `IMPORTS`; `OUTSIDE`, 44 files |
 | R8 to R10 | each section is one subfolder or file the guide names, and every file `CONTENTS.md` puts in it is under that name | checked, not recorded |
 | T1 | the chain, computed from the import lines, and that none is longer | `PATH`, 54 files |
+| R11 | the subjects of `Lib` in `CONTENTS.md`'s order, with the two files at the top, and the files of each; the `import` lines between them | `FILES`, 18; `IMPORTS` |
+| R11 | the files outside `Lib` that a file of `Lib` imports; the README still says `Lib` imports nothing from `src/New` | `OUTSIDE`, none; checked against the document |
+| R11 | the `import` lines of each folder of the argument that name a file of `Lib`, by subject | `LIB_IMPORTS` |
 | T2 | the chain `lean-refs.json` records, from the declaration that refers to no other up to `riemannHypothesis`; each declaration on it is in the source at its file and line; where both ends of a step are in the file's graph, the graph has the reference | `PATH`, 109 declarations |
 | F1 | the counts of words, Lean names, letters and sizes in the guide's tables | `N_WORDS`, `N_NAMES`, `N_LETTERS`, `N_SIZES` |
 | F1 | the Lean names that are not exactly one declaration or field of the source | `UNRESOLVED`, none |
@@ -206,6 +212,7 @@ Each poster then compares what the files give with what it records, in both dire
 | F9 | the compiled constants and those used; the declarations read, joined, used and not used | `COUNTS` |
 | F9 | the axioms each of the five theorems reaches, by the tool's walk and by `#print axioms`, the same for each; `sorryAx` is not among them | `AXIOMS`, 3 |
 | F9 | the export of the five theorems: the names it declares, those that are constants of the proof, and those of them the walk does not reach, all recursors; it declares every constant the walk reaches, and the same three axioms | `EXPORT` |
+| F9 | the independent checkers the export was given to, each with its version and the declarations it checked without an error; each was told to permit the three axioms and no other | `CHECKED`, nanoda |
 | F9 | by folder: files, declarations joined, declarations not used; the 12 files with the most declarations not used | `BY_FOLDER`, `TOP` |
 | F9 | the two quoted sentences are still in the first paragraph of the README's section “Checks” | checked against the document |
 | F10 | the files, the lines of code, the compiled constants and those used, the declarations joined and those used; the files are those of `CONTENTS.md` with `Statements` and `Main` | `TOTALS` |
@@ -229,7 +236,9 @@ proved, that a docstring or a head says what its declaration says, or, outside R
 in one declaration's text is the declaration Lean would resolve it to. What `lean-refs.json` holds was read from
 one build on one machine; the generator checks the file against the source's bytes and declarations and cannot
 check which constant refers to which, that the chain on T2 is the longest, or the axioms. Of the export only the
-names it declares were read; it was not given to an independent checker, and Comparator was not run. 15 of the reader's 23,243 declarations are joined to
+names it declares were read here; it was given to one independent checker, nanoda, whose run was made by hand and
+whose verdict the tool reads from a log, so the generator cannot repeat it. The other two checkers the proof's
+README names, and Comparator, were not run. 15 of the reader's 23,243 declarations are joined to
 no compiled constant and are counted neither as used nor as not used. The meanings in the glossary and the states of the citations are the proof repository's,
 quoted. On F4 a name in both editions is a matter of text: nothing says the two declarations state the same, and
 the compact edition's lines of code are not checked against a document file by file, since it has none that

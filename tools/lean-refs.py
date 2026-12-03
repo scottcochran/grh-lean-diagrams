@@ -2,7 +2,7 @@
 """Write diagrams/src/lean-refs.json: what the proof's compiled declarations refer to, as Lean records it.
 
     uv run python tools/lean-refs.py --build <a built checkout's grh/> --raw <a file outside this repository> \\
-        --export <the export> > diagrams/src/lean-refs.json
+        --export <the export> --nanoda <a folder> > diagrams/src/lean-refs.json
 
 This is the one place a build of the proof is read. `--build` names the folder `grh/` of a checkout of the proof
 at GRH_COMMIT in which `lake exe cache get` and `lake build` have been run (one to two hours on 12 cores; the
@@ -23,8 +23,19 @@ lean4export, built for the toolchain):
     lake env leanexport Main -- riemannHypothesis riemannZeta_eq_zero_re LFunction_ne_zero_of_half_lt_re \\
         LFunction_eq_zero_re LFunction_eq_zero_re_of_isPrimitive > <the export>
 
-Only the names it declares are read here, to compare them with the walk below. Its terms are not read, and it
-is not given to a checker.
+Only the names it declares are read here, to compare them with the walk below. Its terms are not read here.
+
+`--nanoda` names a folder that holds a run of the independent checker nanoda on that export, made beforehand: a
+checkout of ammkrn/nanoda_lib at the commit the meta file records (`nanoda`), built with `cargo build --release`;
+`nanoda-config.json`, the configuration it was run with; and `nanoda.log`, what it printed:
+
+    /usr/bin/time -l nanoda_lib/target/release/nanoda_bin nanoda-config.json 2>&1 | tee nanoda.log
+
+(2.4 minutes on 8 threads, 10.7 GB at its peak). This tool does not run the checker. It reads the verdict from
+the log's first line and stops unless that line says every declaration was checked with no typechecker error,
+their number is the number the export declares, the configuration names the export given here, and the log is
+not older than the export. Nothing in the log names the export's hash: that the run was of these bytes rests on
+the configuration's path and on the count.
 
 It stops unless everything is what tools/meta-lean-refs.json records: the build folder at its `commit`, which
 must be GRH_COMMIT, with no `.lean` file changed or untracked, and with nothing left for `lake build` to do; the
@@ -57,6 +68,9 @@ The file holds summaries only:
   kinds, its axioms, how many of the proof's constants it declares, and where it and the walk differ: the
   constants it declares that the walk does not reach, by kind, and those the walk reaches that it does not
   declare, by name;
+- `checked`: for each independent checker the export was given to, its name, version and commit, how many
+  declarations it checked, the axioms it was told to permit, the kernel extensions it ran with, and any other
+  message it printed;
 - `declarations`: how many the reader finds, how many are joined by name and by the name as written, those not
   joined, and how many are used;
 - `by_file`: per file `[constants, constants used, declarations joined, declarations used]`;
@@ -182,14 +196,43 @@ def read_export(path):
     return about, declared, digest.hexdigest()
 
 
+def read_nanoda(folder, export, declared, meta):
+    """-> what nanoda's run in `folder` says of the export, or stop."""
+    config = json.loads((folder / "nanoda-config.json").read_text(encoding="utf-8"))
+    log = folder / "nanoda.log"
+    commit = run(folder / "nanoda_lib", "git", "rev-parse", "HEAD")
+    if commit != meta["nanoda"] or run(folder / "nanoda_lib", "git", "status", "--porcelain", "--", "src", "Cargo.toml",
+                                       "Cargo.lock"):
+        stop(f"{folder}/nanoda_lib is at {commit} or is changed; {META.name} has {meta['nanoda']}")
+    version = re.search(r'^version = "([^"]+)"', (folder / "nanoda_lib" / "Cargo.toml").read_text(encoding="utf-8"),
+                        re.M).group(1)
+    if pathlib.Path(config["export_file_path"]).resolve() != export or config.get("use_stdin"):
+        stop(f"{folder}/nanoda-config.json names {config['export_file_path']}, not {export}")
+    if log.stat().st_mtime < export.stat().st_mtime:
+        stop(f"{log} is older than {export}: run the checker again")
+    lines = log.read_text(encoding="utf-8").splitlines()
+    m = re.match(r"Checked (\d+) declarations with no typechecker errors(?:, (\d+) pretty printer errors: \[)?", lines[0])
+    if not m or int(m.group(1)) != len(declared):
+        stop(f"{log} begins {lines[0]!r}; the export declares {len(declared)}")
+    other = []
+    if m.group(2):
+        other = [ln.strip().strip(",").strip('"') for ln in lines[1:1 + int(m.group(2))]]
+    if not config.get("unpermitted_axiom_hard_error", True) or config.get("unsafe_permit_all_axioms"):
+        stop(f"{folder}/nanoda-config.json lets an axiom outside its list pass")
+    return {"checker": "nanoda_lib", "version": version, "commit": commit, "declarations": int(m.group(1)),
+            "typechecker_errors": 0, "permitted_axioms": sorted(config["permitted_axioms"]),
+            "nat_extension": bool(config.get("nat_extension")), "string_extension": bool(config.get("string_extension")),
+            "other_messages": other}
+
+
 def main():
     args = sys.argv[1:]
-    if len(args) != 6 or args[0] != "--build" or args[2] != "--raw" or args[4] != "--export":
-        stop("usage: lean-refs.py --build <a built checkout's grh/> --raw <file> --export <file> "
+    if len(args) != 8 or [args[i] for i in (0, 2, 4, 6)] != ["--build", "--raw", "--export", "--nanoda"]:
+        stop("usage: lean-refs.py --build <a built checkout's grh/> --raw <file> --export <file> --nanoda <folder> "
              "> diagrams/src/lean-refs.json")
-    build, raw, export = (pathlib.Path(args[i]).resolve() for i in (1, 3, 5))
-    if ROOT in raw.parents or ROOT in export.parents:
-        stop("--raw and --export must be outside this repository")
+    build, raw, export, nanoda = (pathlib.Path(args[i]).resolve() for i in (1, 3, 5, 7))
+    if ROOT in raw.parents or ROOT in export.parents or ROOT in nanoda.parents:
+        stop("--raw, --export and --nanoda must be outside this repository")
     if not export.is_file():
         stop(f"no export at {export}: the head of this file gives the command that writes it")
     meta = json.loads(META.read_text(encoding="utf-8"))
@@ -332,6 +375,8 @@ def main():
                      "axioms": sorted(n for n, k in declared.items() if k == "axiom"),
                      "of_the_proof": len(ours), "not_walked": dict(sorted(more.items())),
                      "walked_not_declared": sorted(used - ours)}
+    out["checked"] = [read_nanoda(nanoda, export, declared, meta)]
+    out.pop("nanoda")
     n_used = sum(n in used for n in decl_of)
     out["declarations"] = {"read": len(decls), "joined": len(decl_of), "joined_as_written": by_suffix,
                            "unjoined": unjoined, "used": n_used, "unused": len(decl_of) - n_used}

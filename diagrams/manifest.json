@@ -53,8 +53,8 @@
    "word-type"
   ],
   "links": 0,
-  "links_out": 16,
-  "links_ext": 10
+  "links_out": 23,
+  "links_ext": 3
  },
  "F2": {
   "file": "F2-literature-2026.11.27.svg",
@@ -63,8 +63,8 @@
   "arrows": 0,
   "anchors": [],
   "links": 0,
-  "links_out": 54,
-  "links_ext": 261
+  "links_out": 86,
+  "links_ext": 229
  },
  "F3": {
   "file": "F3-depth-2026.11.27.svg",
@@ -73,8 +73,8 @@
   "arrows": 0,
   "anchors": [],
   "links": 0,
-  "links_out": 172,
-  "links_ext": 681
+  "links_out": 191,
+  "links_ext": 662
  },
  "F4": {
   "file": "F4-editions-2026.11.27.svg",
@@ -83,8 +83,8 @@
   "arrows": 0,
   "anchors": [],
   "links": 0,
-  "links_out": 46,
-  "links_ext": 38
+  "links_out": 64,
+  "links_ext": 20
  },
  "F5": {
   "file": "F5-tactics-2026.11.27.svg",
@@ -103,8 +103,8 @@
   "arrows": 0,
   "anchors": [],
   "links": 0,
-  "links_out": 61,
-  "links_ext": 54
+  "links_out": 91,
+  "links_ext": 24
  },
  "F7": {
   "file": "F7-results-2026.11.27.svg",
@@ -113,8 +113,8 @@
   "arrows": 0,
   "anchors": [],
   "links": 0,
-  "links_out": 60,
-  "links_ext": 344
+  "links_out": 104,
+  "links_ext": 300
  },
  "F8": {
   "file": "F8-mathlib-2026.11.27.svg",
@@ -123,8 +123,8 @@
   "arrows": 0,
   "anchors": [],
   "links": 0,
-  "links_out": 13,
-  "links_ext": 162
+  "links_out": 46,
+  "links_ext": 129
  },
  "F9": {
   "file": "F9-used-2026.11.27.svg",
@@ -133,8 +133,8 @@
   "arrows": 0,
   "anchors": [],
   "links": 0,
-  "links_out": 29,
-  "links_ext": 44
+  "links_out": 60,
+  "links_ext": 13
  },
  "F10": {
   "file": "F10-weight-2026.11.27.svg",
@@ -143,8 +143,8 @@
   "arrows": 0,
   "anchors": [],
   "links": 0,
-  "links_out": 184,
-  "links_ext": 714
+  "links_out": 218,
+  "links_ext": 680
  },
  "R1": {
   "file": "R1-main-theorems-2026.11.27.svg",
@@ -202,8 +202,8 @@
    "New.UpperBound"
   ],
   "links": 74,
-  "links_out": 17,
-  "links_ext": 32
+  "links_out": 33,
+  "links_ext": 16
  },
  "R3": {
   "file": "R3-reduction-2026.11.27.svg",
@@ -233,8 +233,8 @@
    "Statements"
   ],
   "links": 65,
-  "links_out": 23,
-  "links_ext": 26
+  "links_out": 33,
+  "links_ext": 16
  },
  "R4": {
   "file": "R4-derivatives-2026.11.27.svg",
@@ -267,8 +267,8 @@
    "New.Derivatives.Vacuum.TightFrames"
   ],
   "links": 78,
-  "links_out": 16,
-  "links_ext": 31
+  "links_out": 31,
+  "links_ext": 16
  },
  "R5": {
   "file": "R5-determinant-2026.11.27.svg",
@@ -311,8 +311,8 @@
    "New.Determinant.Twist.LongForms"
   ],
   "links": 129,
-  "links_out": 54,
-  "links_ext": 34
+  "links_out": 68,
+  "links_ext": 20
  },
  "R6": {
   "file": "R6-one-lift-2026.11.27.svg",
@@ -346,8 +346,8 @@
    "New.OneLift.TestedForms"
   ],
   "links": 92,
-  "links_out": 36,
-  "links_ext": 31
+  "links_out": 48,
+  "links_ext": 19
  },
  "R7": {
   "file": "R7-appendix-2026.11.27.svg",
@@ -366,8 +366,8 @@
    "New.Appendix.DiscreteSeries.SteepParameters"
   ],
   "links": 27,
-  "links_out": 8,
-  "links_ext": 15
+  "links_out": 17,
+  "links_ext": 6
  },
  "R8": {
   "file": "R8-upper-bound-2026.11.27.svg",
@@ -383,8 +383,8 @@
    "New.UpperBound.Size"
   ],
   "links": 111,
-  "links_out": 37,
-  "links_ext": 114
+  "links_out": 57,
+  "links_ext": 94
  },
  "R9": {
   "file": "R9-spanning-2026.11.27.svg",
@@ -401,8 +401,8 @@
    "New.Spanning.Unfolding"
   ],
   "links": 133,
-  "links_out": 26,
-  "links_ext": 164
+  "links_out": 53,
+  "links_ext": 137
  },
  "R10": {
   "file": "R10-congruences-2026.11.27.svg",
@@ -418,8 +418,35 @@
    "New.Congruences.Selmer"
   ],
   "links": 106,
-  "links_out": 31,
-  "links_ext": 94
+  "links_out": 46,
+  "links_ext": 79
+ },
+ "R11": {
+  "file": "R11-lib-2026.11.27.svg",
+  "title": "`Lib`, subject by subject: the 495 files of background results",
+  "cards": 16,
+  "arrows": 0,
+  "anchors": [
+   "Lib.Adelic",
+   "Lib.Analytic",
+   "Lib.CM",
+   "Lib.ClassField",
+   "Lib.Cohomology",
+   "Lib.Cyclotomic",
+   "Lib.DiscreteSeries",
+   "Lib.GLn",
+   "Lib.GaloisRep",
+   "Lib.General",
+   "Lib.LocalGL",
+   "Lib.PadicComparison",
+   "Lib.PadicHodge",
+   "Lib.Shimura",
+   "Lib.SiegelWeil",
+   "Lib.Weil"
+  ],
+  "links": 0,
+  "links_out": 86,
+  "links_ext": 499
  },
  "T1": {
   "file": "T1-trace-deepest-2026.11.27.svg",
@@ -483,8 +510,8 @@
    "New.UpperBound.Objects.Rows"
   ],
   "links": 10,
-  "links_out": 19,
-  "links_ext": 11
+  "links_out": 24,
+  "links_ext": 6
  },
  "T2": {
   "file": "T2-trace-declarations-2026.11.27.svg",
@@ -603,7 +630,7 @@
    "riemannHypothesis"
   ],
   "links": 10,
-  "links_out": 9,
-  "links_ext": 5
+  "links_out": 11,
+  "links_ext": 3
  }
 }

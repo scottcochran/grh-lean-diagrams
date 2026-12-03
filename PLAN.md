@@ -4,7 +4,7 @@ Written 2026.11.27, with the first six posters. It is a plan, not a record: noth
 README says so. Phases 1, 4, 5 and 6 are built. Phase 2, the build in CI,
 has run and passed, and has been seen to fail when it should (2026.12.03); its daily check of the pin against the
 proof's repository has run once, by hand, and passed. Phase 3, releases and a site, is done but for one test: `v0.1.0`
-to `v0.6.0` are published, and the site serves the last. Of Phase 7, F10 is built; the rest is planned.
+to `v0.6.0` are published, and the site serves the last. Of Phase 7, R11 and F10 are built, and one independent checker of three has been run.
 
 This repository is patterned on [riemann-diagrams](https://github.com/scottcochran/riemann-diagrams), which draws
 Alpöge's Lean proof from a blueprint of it. The method is the same; the source is not. The differences are under
@@ -21,7 +21,7 @@ R1 shows the top of the tree (the five theorems and the last step of the proof),
 the first folder from the inside, file by file, T1 one chain of imports through the whole, F1 the vocabulary, F2
 the citations, F3 every file on one wheel by its distance from `Main`, F4 the readable edition beside the
 compact one, and F5 and F6 the tactics the source is written in and where they are. What is drawn in full is the top of the proof and its frame. The seven other folders of the
-argument and the sixteen subjects of the background are counted on R2 and not yet drawn from the inside.
+argument and the sixteen subjects of the background are counted on R2; R3 to R11 draw them from the inside.
 
 ## Rules the design keeps
 
@@ -346,7 +346,7 @@ both ways. So each poster draws a table of the imports between sections, as R2 d
 `topic.section_poster` reads the rest, and fails unless each section is one subfolder or file the guide names
 and holds the files `CONTENTS.md` puts in it. What is lost against R3 to R7: a file of these three folders has
 no card, so no head, no signature and no arrow of its own; its path links to the proof's repository. With these
-three every folder of the argument has a poster. The subjects of `Lib` are not drawn; Phase 7 plans them.
+three every folder of the argument has a poster. The subjects of `Lib` are drawn on R11 (Phase 7).
 
 ### Phase 5: the references Lean records
 
@@ -532,7 +532,7 @@ and its meta file in a release's `pins.json`.
 
 ### Phase 7: what is left to draw and to check
 
-Planned 2026.12.03, after `v0.6.0`. The second entry is built; the others are not.
+Planned 2026.12.03, after `v0.6.0`. The first two entries are built; the third is done for one checker of three.
 
 - **The subjects of `Lib`, from the inside.** Phase 4 drew the eight folders of the argument; the 495 files of
   `Lib` are on R2 as sixteen subjects with counts, and on no poster by file. `CONTENTS.md` gives each subject a
@@ -547,6 +547,18 @@ Planned 2026.12.03, after `v0.6.0`. The second entry is built; the others are no
   table of topics covers `New` alone, so a subject's title and sections come from `CONTENTS.md`, and the check
   that a section is one the guide names does not carry over. What it would not show: what a file of `Lib` proves
   beyond its head, or whether a result is known, which is `INDEX.md`'s classification (F7).
+  **Built 2026.12.03 as R11, one poster for `Lib`** (the custodian's choice between the two): a card for each
+  of the 16 subjects with its sections and the title and lines of code of each of its files, 493 in all, in
+  `CONTENTS.md`'s order, the cards filling three columns; a table of the `import` lines between the subjects
+  and the two files at the top, `Lib/Speed` and `Lib/Base`; and a table of the lines by which the folders of
+  the argument enter `Lib`. Of the 999 `import` lines between files of `Lib`, 537 stay inside a subject and 462
+  cross; 37 pairs of subjects import each other both ways, so a table is drawn and no arrows; 208 lines of
+  files outside `Lib` name a file of it, most of them `Lib/General` (49), `Lib/Weil` (34) and
+  `Lib/DiscreteSeries` (26); one subject, `Lib/PadicComparison`, is imported by no file outside `Lib`. The
+  module records `FILES`, `IMPORTS`, `OUTSIDE` (none) and `LIB_IMPORTS`, and fails unless the README still says
+  that `Lib` imports nothing from `src/New`. No file poster for a single subject is drawn; one can be added
+  with `topic.py` where a subject turns out to matter. A code run that names a subject's folder now opens its
+  card on R11.
 - **The weight of a file, in declarations used.** `lean-refs.json` already holds, for each of the 803 files, its
   compiled constants, its declarations joined to one, and how many of each the five theorems use (`by_file`); F9
   draws it by folder and for the twelve files with the most unused. A poster would draw every file: beside its
@@ -575,6 +587,19 @@ Planned 2026.12.03, after `v0.6.0`. The second entry is built; the others are no
   which this machine cannot give. If none can run here the entry stays open and the posters go on saying so. A
   checker's verdict would say that the kernel's rules accept the terms, not that the statements say what the
   mathematics means.
+  **Done in part 2026.12.03: nanoda.** `nanoda_lib` 0.4.33 (commit `7aa17cf6d5`, built with cargo 1.98.1) was
+  given the export with a configuration that permits `propext`, `Classical.choice` and `Quot.sound` and makes
+  any other axiom an error, with its Nat and String extensions on and 8 threads. It printed "Checked 222117
+  declarations with no typechecker errors, 1 pretty printer errors: Unable to print axioms": every declaration
+  of the export checked, and one message of its printer, which is not a check. The run took 142 seconds and
+  10.7 GB at its peak, so memory was no obstacle. The custodian made the run; `tools/lean-refs.py` now takes
+  `--nanoda`, the folder of the run, and records the verdict in `lean-refs.json` (`checked`), stopping unless
+  the log says no typechecker error, the count is the export's, the configuration names the export, and the
+  checkout is at the commit `tools/meta-lean-refs.json` records. F9 records `CHECKED`, a new name in
+  `expected_names`, and says "given to nanoda" where it said "not given to". What ties the log to the export's
+  bytes is the configuration's path and the count, not a hash: nanoda prints none. Still open: con-leche and
+  con-ron, which the Lean reference lists as kernels of the Lean FRO, in Lean and in Rust, and whose
+  repositories were not looked up; and Comparator, which this machine cannot run.
 
 ## Risks
 

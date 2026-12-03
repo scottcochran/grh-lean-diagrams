@@ -34,7 +34,7 @@ expected_names = ["EXPECTED", "PLACE", "OUTSIDE", "PATH", "IMPORTS", "LIB_IMPORT
                   "UNCHECKED_BY_FOLDER", "TOP", "YEARS", "N_NO_YEAR", "DEPTHS", "UNREACHED", "FARTHEST", "SAID",
                   "FILES", "N_PATHS", "SIZES", "COMPACT", "LIB_ONLY", "SERVES", "SHARED", "SHARED_LIB",
                   "N_SHARED", "STEPS", "TOTALS", "FINDINGS", "HISTOGRAM", "LONGEST", "NAMED", "ABSENT",
-                  "AXIOMS", "EXPORT", "LINKS"]
+                  "AXIOMS", "EXPORT", "LINKS", "CHECKED"]
 # The expected_names whose change makes a release MINOR (PLAN.md, "Releases"): the arrows and the chain. A change
 # to the others is reported, and is PATCH unless something else moved.
 minor_names = ["EXPECTED", "PATH"]

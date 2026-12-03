@@ -4,6 +4,7 @@
  "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
  "script_sha256": "919c188399685d1628a0488de51eb30648d26f906193f068fe7ffe8cf26a5620",
  "script": "tools/lean-refs.lean",
+ "nanoda": "7aa17cf6d5aca6a298db935f5a317076db2d1e25",
  "graph": [
   "Main",
   "New/Main",

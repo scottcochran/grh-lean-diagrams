@@ -5,8 +5,8 @@ The other posters read the source text. This one draws what a build of the proof
 lean-refs.json by tools/lean-refs.py: for every compiled declaration what its type and value refer to, and from that
 which declarations a walk from the five theorems reaches. No Lean is built to draw it, and nothing here is drawn
 from a build directly: the build checks the file against the source (grh.read_refs) and the poster records what it
-expects of the file: the counts (COUNTS), the axioms (AXIOMS), the export (EXPORT), the declarations by folder
-(BY_FOLDER) and the files with the most unused declarations (TOP)."""
+expects of the file: the counts (COUNTS), the axioms (AXIOMS), the export (EXPORT) and the checker it was given
+to (CHECKED), the declarations by folder (BY_FOLDER) and the files with the most unused declarations (TOP)."""
 import collections
 import re
 
@@ -29,6 +29,9 @@ AXIOMS = ["Classical.choice", "Quot.sound", "propext"]
 # The export of the five theorems: the names it declares, those of them that are constants of the proof, and
 # those of them the walk does not reach, which are all recursors.
 EXPORT = (222117, 50283, 460)
+# The independent checkers the export was given to: (checker, version, declarations checked without an error). Each
+# was told to permit AXIOMS and no other.
+CHECKED = [("nanoda_lib", "0.4.33", 222117)]
 # By folder: files, declarations joined, declarations the five theorems do not use.
 BY_FOLDER = {
     "Lib/Adelic": [54, 1666, 44],
@@ -110,6 +113,11 @@ def build():
         raise ValueError(f"F9: the export counts {export} with the axioms {ex['axioms']}, does not declare "
                          f"{ex['walked_not_declared'][:4]} that the walk reaches, and declares {ex['not_walked']} "
                          f"that it does not; the diagram says EXPORT {EXPORT}, {AXIOMS}, none, and recursors only")
+    checked = [(ch["checker"], ch["version"], ch["declarations"]) for ch in t["checked"]]
+    if checked != CHECKED or any(ch["permitted_axioms"] != AXIOMS or ch["typechecker_errors"] for ch in t["checked"]):
+        raise ValueError(f"F9: src/lean-refs.json names the checkers {checked}, permitting "
+                         f"{[ch['permitted_axioms'] for ch in t['checked']]}; the diagram says CHECKED {CHECKED} "
+                         f"and {AXIOMS}")
     permitted = sorted(p.main["axioms"])
     if "sorryAx" in AXIOMS:
         raise ValueError("F9: AXIOMS holds sorryAx: the card “Reading the counts” says no theorem rests on a `sorry`")
@@ -147,8 +155,9 @@ def build():
                f"each compiled declaration refers to reaches {d['used']:,} of the {d['joined']:,} declarations of "
                f"the source and leaves {d['unused']}, which band 3 lists. **No Lean is built to draw the "
                "diagram**: the build was read once into `lean-refs.json`, which is checked against the source "
-               "each time. **Not used is not unproved**: every declaration listed compiled with the rest. And the "
-               "diagram did not run the independent checkers the repository names, or Comparator.",
+               "each time. **Not used is not unproved**: every declaration listed compiled with the rest. Of the "
+               "independent checkers the repository names, one, nanoda, was given the export and accepted it; "
+               "the other two and Comparator were not run.",
                W, f"`lean-refs.json` of this repository, written by `tools/lean-refs.py` from a build of "
                f"`{grh.REPO}` at {p.commit}, the readable edition (`{grh.EDITION}/`), with Lean {p.main['lean']} and "
                f"Mathlib at `{p.main['mathlib'][:10]}`; the source of that edition for the file, line and keyword "
@@ -201,10 +210,18 @@ def build():
         f"the proof: every one of the {k['used']:,} the walk reaches, and {export[2]} more, each the recursor of an "
         "inductive type, which an export writes with its type whether or not a term names it. So the two readings "
         "of the build agree on what is used.",
-        "**What was not checked.** The build was made once, on one machine, and what it showed is in "
-        "`lean-refs.json`; the diagram's own build checks that file against the source's bytes, its declarations "
-        "and this commit, and cannot check which constant refers to which. Only the names the export declares "
-        "were read: it was not given to nanoda, con-leche or con-ron, and Comparator was not run.",
+        "**An independent checker.** " + " ".join(
+            f"The export was given to nanoda (`{ch['checker']}` {ch['version']}), a checker of Lean's terms written "
+            f"apart from Lean, told to permit the three axioms and no other: it checked all "
+            f"{ch['declarations']:,} declarations and reported no typechecker error"
+            + (f"; it also printed “{'; '.join(ch['other_messages'])}”, a message of its printer and not of its "
+               "checking." if ch["other_messages"] else ".") for ch in t["checked"])
+        + " That says the kernel's rules accept the terms, not that the statements say what the mathematics means.",
+        "**What was not checked.** The build and the checker's run were made once, on one machine, and what they "
+        "showed is in `lean-refs.json`; the diagram's own build checks that file against the source's bytes, its "
+        "declarations and this commit, and cannot check which constant refers to which or repeat the run. The "
+        "export was not given to con-leche or con-ron, the other checkers the README names, and Comparator was "
+        "not run.",
     ], "grey", size=13.5, tint=False)
     y += max(left, 30 + hc) + 60
 
