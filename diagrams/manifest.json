@@ -53,8 +53,8 @@
    "word-type"
   ],
   "links": 0,
-  "links_out": 15,
-  "links_ext": 11
+  "links_out": 16,
+  "links_ext": 10
  },
  "F2": {
   "file": "F2-literature-2026.11.27.svg",
@@ -103,8 +103,28 @@
   "arrows": 0,
   "anchors": [],
   "links": 0,
-  "links_out": 48,
-  "links_ext": 67
+  "links_out": 61,
+  "links_ext": 54
+ },
+ "F7": {
+  "file": "F7-results-2026.11.27.svg",
+  "title": "The results: the 81 steps of the argument and the 235 known results, as the proof's index sorts them",
+  "cards": 0,
+  "arrows": 0,
+  "anchors": [],
+  "links": 0,
+  "links_out": 60,
+  "links_ext": 344
+ },
+ "F8": {
+  "file": "F8-mathlib-2026.11.27.svg",
+  "title": "What is adapted from Mathlib: the 126 declarations the proof's attribution lists",
+  "cards": 0,
+  "arrows": 0,
+  "anchors": [],
+  "links": 0,
+  "links_out": 13,
+  "links_ext": 162
  },
  "R1": {
   "file": "R1-main-theorems-2026.11.27.svg",
@@ -328,6 +348,58 @@
   "links": 27,
   "links_out": 8,
   "links_ext": 15
+ },
+ "R8": {
+  "file": "R8-upper-bound-2026.11.27.svg",
+  "title": "Upper bound: a composite lift, section by section: the files of `New/UpperBound`",
+  "cards": 6,
+  "arrows": 0,
+  "anchors": [
+   "New.UpperBound.Divisibility",
+   "New.UpperBound.ElementaryDivisors",
+   "New.UpperBound.Kernels",
+   "New.UpperBound.Objects",
+   "New.UpperBound.Seesaw",
+   "New.UpperBound.Size"
+  ],
+  "links": 111,
+  "links_out": 37,
+  "links_ext": 114
+ },
+ "R9": {
+  "file": "R9-spanning-2026.11.27.svg",
+  "title": "Spanning: a second moment, section by section: the files of `New/Spanning`",
+  "cards": 7,
+  "arrows": 0,
+  "anchors": [
+   "New.Spanning.Bessel",
+   "New.Spanning.Frames",
+   "New.Spanning.MainTerm",
+   "New.Spanning.Multiplicities",
+   "New.Spanning.RemainingTerms",
+   "New.Spanning.SecondMoment",
+   "New.Spanning.Unfolding"
+  ],
+  "links": 133,
+  "links_out": 26,
+  "links_ext": 164
+ },
+ "R10": {
+  "file": "R10-congruences-2026.11.27.svg",
+  "title": "Lower bound: congruences, section by section: the files of `New/Congruences`",
+  "cards": 6,
+  "arrows": 0,
+  "anchors": [
+   "New.Congruences.FirstOrder",
+   "New.Congruences.FitTwistsExist",
+   "New.Congruences.GaloisRepresentations",
+   "New.Congruences.Lifting",
+   "New.Congruences.LocalLoss",
+   "New.Congruences.Selmer"
+  ],
+  "links": 106,
+  "links_out": 31,
+  "links_ext": 94
  },
  "T1": {
   "file": "T1-trace-deepest-2026.11.27.svg",

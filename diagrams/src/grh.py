@@ -448,6 +448,7 @@ class Proof:
         self._read_index()
         self._read_references()
         self._read_main()
+        self._read_attribution()
         self._depth = {}
         lib.PINNED[:] = [f"{REPO_URL}/blob/{self.full}/", f"{REPO_URL}/tree/{self.full}/"]
         lib.EXTERNAL.clear()
@@ -554,6 +555,16 @@ class Proof:
                                   "INDEX.md")]
         self.known = [{"result": r, "file": codes(f)[0], "further": codes(more), "sources": src} for r, f, more, src in
                       table_after(text, "## Known results", ("result", "file", "further files", "sources"), "INDEX.md")]
+        # "General lemmas": a folder and the files of it the document lists, by their last component
+        self.general = []
+        for folder, names in table_after(text, "## General lemmas", ("folder", "files"), "INDEX.md"):
+            fo = codes(folder)
+            if len(fo) != 1 or not codes(names):
+                raise ValueError(f"INDEX.md, General lemmas: cannot read the row {folder!r}")
+            for n in codes(names):
+                if f"{fo[0]}/{n}" not in self.files:
+                    raise ValueError(f"INDEX.md names the file {fo[0]}/{n}, which the tree does not have")
+                self.general.append(f"{fo[0]}/{n}")
         for row in self.last_step + self.steps + self.known:
             for p in [row["file"]] + row.get("further", []):
                 if p not in self.files:
@@ -592,6 +603,38 @@ class Proof:
         if not m:
             raise ValueError("REFERENCES.md: cannot find its count of the files that were not part of the check")
         self.unchecked_said = (int(m.group(1)), int(m.group(2)))
+
+    # -- ATTRIBUTION.md
+    def _read_attribution(self):
+        """The declarations ATTRIBUTION.md says adapt Mathlib's, and the copyright and author lines of the Mathlib
+        files it names. Every file of the proof it names must be in the tree; a declaration is looked for in its
+        file by name (`decl` is None when the file declares no such name, or two)."""
+        text = self.doc("ATTRIBUTION.md")
+        self.attribution_said = text.split("\n\n")[1].strip()
+        m = re.search(r"those of commit (\w{40}) \(the names also occur, in the same files, at (\w{40})\)",
+                      self.attribution_said)
+        if not m:
+            raise ValueError("ATTRIBUTION.md: cannot find the Mathlib commits in its opening paragraph")
+        self.attribution_commits = m.groups()
+        self.adapted = []
+        for file, decl, mdecl, mfile in table_after(text, "| file | declaration |", (
+                "file", "declaration", "Mathlib declaration", "Mathlib file"), "ATTRIBUTION.md"):
+            fs, ds, mds, mfs = codes(file), codes(decl), codes(mdecl), codes(mfile)
+            if len(fs) != 1 or len(ds) != 1 or not mds or not mfs or not re.fullmatch(r"src/.+\.lean", fs[0]):
+                raise ValueError(f"ATTRIBUTION.md: cannot read the row {file!r}, {decl!r}")
+            q = fs[0][len("src/"):-len(".lean")]
+            if q not in self.files:
+                raise ValueError(f"ATTRIBUTION.md names the file {q}, which the tree does not have")
+            found = [d for d in self.files[q].decls if d.name == ds[0] or d.name.endswith("." + ds[0])]
+            self.adapted.append({"file": q, "name": ds[0], "decl": found[0] if len(found) == 1 else None,
+                                 "mathlib": mds, "mathlib_files": mfs})
+        self.mathlib_lines = {}
+        for mfile, copy, authors in table_after(text, "## Copyright and author lines of these Mathlib files", (
+                "Mathlib file", "copyright", "authors"), "ATTRIBUTION.md"):
+            fs = codes(mfile)
+            if len(fs) != 1 or fs[0] in self.mathlib_lines:
+                raise ValueError(f"ATTRIBUTION.md: cannot read the row {mfile!r} of its second table")
+            self.mathlib_lines[fs[0]] = (copy, authors)
 
     # -- Main.lean, Statements.lean, comparator.json
     def _read_main(self):

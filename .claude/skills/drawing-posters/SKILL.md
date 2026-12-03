@@ -29,11 +29,13 @@ skill is how each of those is done here, with this repository's library, and the
 - Find the closest existing poster and start from its module:
   - a folder, file by file: `d_r4_derivatives.py`, the two recorded lists over `topic.folder_poster`, which
     fills the title and subtitle from the guide; add the folder to `topic.FOLDER_POSTER`. `d_r3_reduction.py`
-    draws files outside its folder as well and writes its own subtitle, over `topic.build`;
+    draws files outside its folder as well and writes its own subtitle, over `topic.build`; a folder too large
+    for a card per file is drawn by section, `d_r9_spanning.py` over `topic.section_poster`;
   - declarations with arrows, laid out by hand: `d_r1_main_theorems.py` (`PLACE`);
   - a chain: `d_t1_deepest.py`;
   - a grid of cards from a table of a document: `d_f1_glossary.py`;
-  - tables and counts: `d_r2_topics.py`, `d_f2_literature.py`;
+  - tables and counts: `d_r2_topics.py`, `d_f2_literature.py`; a table of a document drawn whole:
+    `d_f7_results.py`, `d_f8_mathlib.py`;
   - a figure drawn directly in SVG: `d_f3_depth.py`, the wheel. Text set that way is not seen by the library's
     overlap check, so the module needs a placing rule of its own that fails when the text does not fit.
 
@@ -94,7 +96,7 @@ at zoom: a card's text, the arrows' ends, the legend against what is drawn. Then
 
 A new poster or a changed one updates every place that lists or counts posters, in the same commit:
 
-- `README.md`: the poster list, and any count ("fourteen posters").
+- `README.md`: the poster list, and any count ("nineteen posters").
 - `diagrams/README.md`: "Start here" if it belongs there, the family list, the poster table, the checks table,
   and the files table.
 - `diagrams/TEXT.md`: what it quotes, its interpretations and inferred relations.

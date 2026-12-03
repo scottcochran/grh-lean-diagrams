@@ -253,7 +253,7 @@ Spanning are not: 91 full cards with their imports would be taller than any post
 a decision first: one poster for each section of `CONTENTS.md` (Spanning has seven), or one card for each section
 with the files listed inside. Then the subjects of `Lib`, the same way, where a reader wants one.
 
-**The four small folders built 2026.12.03 as R4 to R7**, not yet committed when this was written: R4
+**The four small folders built 2026.12.03 as R4 to R7** (commit `0a2db5d`): R4
 `New/Derivatives` (23 files, 28 `import` lines between them, 20 files imported from outside), R5
 `New/Determinant` (33, 43, 38), R6 `New/OneLift` (24, 29, 28) and R7 `New/Appendix` (9, 9, 7). The ids follow
 the guide's order of the four; the three large folders take the next ones. Each module records `EXPECTED` and
@@ -269,8 +269,20 @@ proof's repository; R2's four cards for these folders link to the posters' heade
 name links was reworded. `check-expectations.py` reports 14 modules and 58 expectations under 46 names, all
 literals; `determinism.py` 15 files byte-identical over two rounds; `check-links.py` 2,786 links, 1,710 to the
 source at its pin, 563 within a poster and 513 to another poster's card. The four were looked at in both
-themes, rendered with Chrome, in whole and in parts at zoom; no arrow was seen to cross a card. Not checked: a link opened in a browser. Still to decide and draw: `New/UpperBound`, `New/Congruences` and
-`New/Spanning` ("Open", 3).
+themes, rendered with Chrome, in whole and in parts at zoom; no arrow was seen to cross a card. Not checked: a
+link opened in a browser.
+
+**The three large folders built 2026.12.03 as R8 to R10**, section by section ("Open", 3, decided for section
+cards): R8 `New/UpperBound` (55 files in 6 sections, 20 `import` lines between sections, 54 files imported
+from outside), R9 `New/Spanning` (91 in 7, 48, 54) and R10 `New/Congruences` (53 in 6, 19, 44). A card is a
+section of the guide, with the title and lines of code of every file in it and counts of `import` lines in its
+footer. The sections are not layers: 3 pairs of R8's sections, 6 of R9's and 3 of R10's import each other
+both ways. So each poster draws a table of the imports between sections, as R2 does for the folders. Each module records `FILES` (the sections with their files), `IMPORTS` and `OUTSIDE`;
+`topic.section_poster` reads the rest, and fails unless each section is one subfolder or file the guide names
+and holds the files `CONTENTS.md` puts in it. What is lost against R3 to R7: a file of these three folders has
+no card, so no head, no signature and no arrow of its own; its path links to the proof's repository. With these
+three every folder of the argument has a poster. The subjects of `Lib` are not drawn; nothing is planned for
+them.
 
 ### Phase 5: the references Lean records
 
@@ -351,8 +363,33 @@ method; it needs a published export or a build cache, so the first step is to as
     not run with the new file when this was written; it has since (Phase 3, `v0.3.0`).
 - **What is adapted from Mathlib.** `ATTRIBUTION.md` lists each declaration that adapts one of Mathlib's, with the
   Mathlib file: by folder here and by area there.
+
+  **Built 2026.12.03 as F8.** The reader gained `_read_attribution` (`grh.py`): both tables of the document,
+  strictly, and the two Mathlib commits its opening names. The build checks `COUNTS` (126 rows, 95 files of the
+  proof, 116 Mathlib files, 116 rows of the second table, whose files must be the first table's), `BY_FOLDER`,
+  `TOP` (the rows by directory of `Mathlib/`) and `UNRESOLVED`. What the reading found: 113 of the 126
+  declarations are in `Lib`; 123 are found in their files by name, and the three that are not are two instances
+  without a name and one `class abbrev`, a keyword the reader does not take a declaration from;
+  `lakefile.toml` pins Mathlib at the first of the document's two commits. Not checked: any file of Mathlib, so
+  neither that a Mathlib name exists nor that a declaration adapts it; no Mathlib file is linked, since the
+  posters link only to the proof's repository at its pin.
 - **The results.** `INDEX.md`'s 81 steps of the argument and 235 known results, each with its file and its
   related work: the proof organised by what the documents class as known and as its own.
+
+  **Built 2026.12.03 as F7.** The reader now also parses the document's table "General lemmas" (45 files). The
+  build checks `COUNTS` (81, 235, 45), `BY_FOLDER`, `FILES` and `TOP`, and that the document's opening still
+  calls its sorting a working classification. What the reading found: 24 of the 81 steps have their file in
+  `Lib` and 8 of the 235 known results have theirs outside it; 67 steps give related work and 178 known results
+  give sources; the three tables name 659 of the 803 files between them, and 144 files are in none, 137 of
+  those in the folders of the argument. Not checked: any result against a source. The poster draws the
+  document's sorting and does not say what is new.
+
+  With R8 to R10, F7 and F8: `check-expectations.py` reports 19 modules and 75 expectations under 46 names, all
+  literals; `determinism.py` 20 files byte-identical over two rounds; `check-links.py` 4,317 links, 2,707 to
+  the source at its pin, 913 within a poster and 697 to another poster's card. The five were looked at in both
+  themes, rendered with Chrome. F1, F3, F6 and R2 change in their links, and R4 to R7 in one sentence of their
+  subtitles, which now names R8 to R10; every recorded value of the earlier posters is as it was. Not checked:
+  a link opened in a browser.
 - **Depth as geometry.** Every file on one figure, by the length of the chain of imports below it and by folder,
   with T1 drawn through.
 
@@ -397,5 +434,5 @@ method; it needs a published export or a build cache, so the first step is to as
 2. **Whether upstream wants to hear of it.** The posters check the proof's documents against its files and found
    them in agreement everywhere they looked. That is worth a note to the authors, and so would be any
    disagreement a later poster finds.
-3. **The large folders** (Phase 4): one poster for each section, or section cards.
+3. **The large folders** (Phase 4): decided 2026.12.03 for section cards, one poster a folder; built as R8 to R10.
 4. **A build or an export** (Phase 5): ask upstream, or build.

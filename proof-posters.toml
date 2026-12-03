@@ -65,7 +65,7 @@ reread = "R1's subtitle and the cards of its band 5, in diagrams/src/d_r1_main_t
 
 [links]
 # For linking-posters' check-links.py. A code run that names a card links to it, on the same poster or, through the
-# manifest's registry, on another; R2's card for a folder that a poster draws (topic.FOLDER_POSTER: R3 to R7)
+# manifest's registry, on another; R2's card for a folder that a poster draws (topic.FOLDER_POSTER: R3 to R10)
 # links to that poster's header (#top); every anchored group, the header included, carries a halo (class
 # rd-target) that the poster's style shows while the group is a link's target.
 require_targets = true

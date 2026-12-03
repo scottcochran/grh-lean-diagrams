@@ -8,7 +8,9 @@ that the drawn files import, which must be the module's OUTSIDE.
 
 `build` draws a folder with a title, subtitle and legend its module writes (R3). `folder_poster` draws a folder
 alone, with the title the guide gives its topic and a subtitle filled from the guide's sections and the import
-lines (R4 to R7). FOLDER_POSTER says which poster draws which folder: R2 links a folder's card by it."""
+lines (R4 to R7). `section_poster` draws a folder too large for a card per file: a card for each section of
+the guide with its files listed, and a table of the import lines between the sections (R8 to R10). FOLDER_POSTER
+says which poster draws which folder: R2 links a folder's card by it."""
 import collections
 
 import grh
@@ -25,7 +27,7 @@ S = 13.5
 NCOLS = 5
 # The folder each folder poster draws. A module whose id is not its folder's here fails the build.
 FOLDER_POSTER = {"New/Reduction": "R3", "New/Derivatives": "R4", "New/Determinant": "R5", "New/OneLift": "R6",
-                 "New/Appendix": "R7"}
+                 "New/Appendix": "R7", "New/UpperBound": "R8", "New/Spanning": "R9", "New/Congruences": "R10"}
 
 
 def file_card(p, q, w, inside, outside_of, users_in, users_out):
@@ -180,7 +182,7 @@ def folder_poster(ident, folder, expected, outside):
     by = sorted(by.items(), key=lambda kv: (-kv[1], kv[0]))
     secs = "; ".join(f"{s['title']} ({', '.join(f'`{n}`' for n in s['names'])})" for s in t["subs"])
     n = len(t["subs"])
-    others = sorted(i for i in FOLDER_POSTER.values() if i != ident)
+    others = sorted((i for i in FOLDER_POSTER.values() if i != ident), key=lambda i: int(i[1:]))
     subtitle = (
         f"`{folder}` is the topic \"{t['title']}\" of the proof's guide, `GUIDE.md`, which gives it "
         f"{n} section{'s' if n != 1 else ''}: {secs}. This diagram draws its {len(files)} files, "
@@ -189,9 +191,174 @@ def folder_poster(ident, folder, expected, outside):
         + (f"{len(users)} files outside the folder import one of its files: "
            + ", ".join(f"{k} of `{f}`" for f, k in by) + ". " if users else
            "No file outside the folder imports one of its files. ")
-        + f"Diagram R2 draws the folders, and {', '.join(others[:-1])} and {others[-1]} draw other folders the "
-        "same way. **No Lean was built** for this diagram: an arrow is an `import` line, which says that a file "
+        + f"Diagram R2 draws the folders, and {', '.join(others[:-1])} and {others[-1]} draw the other folders, "
+        "file by file or section by section. **No Lean was built** for this diagram: an arrow is an `import` line, which says that a file "
         "may use another, not what it uses, and a card says what a file's head and its last theorem state, not "
         "that anything is proved.")
     return build(ident, folder, [], expected, outside, f"{t['title']}, file by file: the files of `{folder}`",
                  subtitle, [("box", grh.FOLDER_ACCENT[folder], f"`{folder}`")])
+
+
+def _topic(p, ident, folder):
+    if FOLDER_POSTER.get(folder) != ident:
+        raise ValueError(f"{ident} draws {folder}, which topic.FOLDER_POSTER gives to {FOLDER_POSTER.get(folder)}")
+    topics = [t for t in p.topics if t["folder"] == folder]
+    if len(topics) != 1:
+        raise ValueError(f"{ident}: GUIDE.md has {len(topics)} topics for {folder}; re-read its list of topics")
+    return topics[0]
+
+
+def section_poster(ident, folder, files_expected, imports_expected, outside):
+    """The poster of a folder by the sections the guide gives its topic: a card for each section with its files,
+    a table of the `import` lines between the sections, and the files imported from outside. A section is named
+    by the one subfolder or file the guide names for it."""
+    p = grh.load()
+    t = _topic(p, ident, folder)
+    files = p.under(folder)
+    drawn = set(files)
+    short, sec_of, members = {}, {}, collections.defaultdict(list)
+    for s in t["subs"]:
+        if len(s["names"]) != 1:
+            raise ValueError(f"{ident}: GUIDE.md names {s['names']} for the section {s['title']!r}, not one name")
+        short[s["title"]] = s["names"][0]
+    for q in files:
+        title = p.contents[q]["section"][0]
+        if title not in short:
+            raise ValueError(f"{ident}: CONTENTS.md puts {q} in the section {title!r}, which GUIDE.md does not have")
+        if not (q + "/").startswith(f"{folder}/{short[title]}/"):
+            raise ValueError(f"{ident}: {q} is in the section {title!r} and not under {folder}/{short[title]}")
+        sec_of[q] = short[title]
+        members[short[title]].append(q)
+    order = [short[s["title"]] for s in t["subs"]]
+    got_files = {k: len(members[k]) for k in order}
+    if got_files != files_expected or list(got_files) != list(files_expected):
+        raise ValueError(f"{ident}: the sections and their files are {got_files}, the diagram says FILES "
+                         f"{files_expected}")
+    cross = {k: collections.Counter() for k in order}
+    within = collections.Counter()
+    out_files = collections.defaultdict(collections.Counter)
+    out_by = {k: collections.Counter() for k in order}
+    for q in files:
+        for i in p.files[q].imports:
+            if i not in drawn:
+                out_files[i][sec_of[q]] += 1
+                out_by[sec_of[q]][p.folder(i)] += 1
+            elif sec_of[i] == sec_of[q]:
+                within[sec_of[q]] += 1
+            else:
+                cross[sec_of[q]][sec_of[i]] += 1
+    got = {k: dict(sorted(cross[k].items())) for k in order}
+    if got != imports_expected:
+        raise ValueError(f"{ident}: the import lines between sections and IMPORTS differ for "
+                         f"{[k for k in order if got[k] != imports_expected.get(k)]}")
+    if sorted(out_files) != sorted(outside):
+        raise ValueError(f"{ident}: the files imported from outside {folder} and OUTSIDE differ: "
+                         f"{sorted(set(out_files) ^ set(outside))}")
+    users_out = {k: sorted({u for q in members[k] for u in p.importers[q] if u not in drawn}) for k in order}
+    users = sorted({u for k in order for u in users_out[k]})
+    by = collections.Counter(p.folder(u) for u in users)
+    by = sorted(by.items(), key=lambda kv: (-kv[1], kv[0]))
+    others = sorted((i for i in FOLDER_POSTER.values() if i != ident), key=lambda i: int(i[1:]))
+    n_cross = sum(sum(v.values()) for v in got.values())
+    both = [(a, b) for i, a in enumerate(order) for b in order[i + 1:] if b in got[a] and a in got[b]]
+    acc = grh.FOLDER_ACCENT[folder]
+
+    c = Canvas(ident, f"{t['title']}, section by section: the files of `{folder}`",
+               f"`{folder}` is the topic \"{t['title']}\" of the proof's guide, `GUIDE.md`, which gives it "
+               f"{len(order)} sections. The folder has {len(files)} files and {p.code_lines(files):,} lines of code, "
+               "too many for a card each, so this diagram draws a card for each section, with the title of every "
+               "file in it, and counts the `import` lines: inside a section, between sections, and from outside "
+               f"the folder. The {len(outside)} files outside the folder that its files import are listed at the "
+               "foot. "
+               + (f"{len(users)} files outside the folder import one of its files: "
+                  + ", ".join(f"{k} of `{f}`" for f, k in by) + ". " if users else
+                  "No file outside the folder imports one of its files. ")
+               + f"Diagram R2 draws the folders, and {', '.join(others[:-1])} and {others[-1]} draw the other "
+               "folders, file by file or section by section. **No Lean was built** for this diagram: an `import` "
+               "line says that a file may use another, not what it uses, and a title says what a file's head says "
+               "the file holds, not that anything is proved.",
+               W, f"`{grh.REPO}` at {p.commit}, the readable edition (`{grh.EDITION}/`): `GUIDE.md` for the topic "
+               "and its sections, `CONTENTS.md` for the files of each section, their order, titles and lines of "
+               "code, and the `import` lines of every file. The counts are the diagram's own.",
+               state=f"State drawn: {grh.REPO} at {p.commit}, edition {grh.EDITION}/")
+    X0, X1 = c.x0, c.x1
+    ncols = 3
+    CW = (X1 - X0 - (ncols - 1) * G) / ncols
+    anchor = {k: f"{folder}/{k}".replace("/", ".") for k in order}
+    c.aliases.update(anchor)
+
+    def counted(cnt):
+        return ", ".join(f"`{k}` {n}" for k, n in sorted(cnt.items(), key=lambda kv: (-kv[1], kv[0])))
+
+    y = band(c, X0, c.y, f"1 · The {len(order)} sections of `{folder}`, in the guide's order",
+             "**A card is a section**: its title as `GUIDE.md` and `CONTENTS.md` give it, the subfolder or file "
+             "that holds it, and its files in the order of `CONTENTS.md`, each with the title in its head and its "
+             "lines of code. A file's path links to the file in the proof's repository. **The footer counts "
+             "`import` lines**: those between two files of the section, those that name a file of another section "
+             "or of another folder, and the files elsewhere that import one of the section's.")
+    y += c.legend(X0, y, [("box", acc, f"a section of `{folder}`")], title="Legend") + 26
+    cards = []
+    for s in t["subs"]:
+        k = short[s["title"]]
+        qs = members[k]
+        imported_by = collections.Counter(a for a in order for b in got[a] if b == k for _ in range(got[a][k]))
+        foot = [f"**Imports inside the section** {within[k]} `import` line{'s' if within[k] != 1 else ''}",
+                "**Imports from other sections** " + (counted(cross[k]) or "none"),
+                "**Imports from outside the folder** " + (counted(out_by[k]) or "none"),
+                "**Imported by** " + (counted(imported_by) or "no other section")
+                + (f" · and {len(users_out[k])} file{'s' if len(users_out[k]) != 1 else ''} outside the folder"
+                   if users_out[k] else "")]
+        cards.append(dict(anchor=anchor[k], name=s["title"], accent=acc, formula=[], say=None,
+                          pill=f"{k} · {len(qs)} file{'s' if len(qs) != 1 else ''} · {p.code_lines(qs):,} lines",
+                          bullets=[f"`{q}` · {rich(p.files[q].title)} · {p.files[q].code_lines:,}" for q in qs],
+                          foot=foot))
+    for r in range(0, len(cards), ncols):
+        row = cards[r:r + ncols]
+        hh = max(node(c, 0, 0, CW, draw=False, **kw) for kw in row)
+        for i, kw in enumerate(row):
+            node(c, X0 + i * (CW + G), y, CW, h=hh, **kw)
+        y += hh + 40
+
+    y += 30
+    y = band(c, X0, y, "2 · Which section imports which",
+             "A row is a section, a column a section it imports; a cell counts the `import` lines of the row's "
+             "files that name a file of the column's section. The diagonal counts the lines inside a section. The "
+             "last column adds up the row's imports from outside the folder.")
+    cw0, cwn = 230, 170
+    mrows = [{"cells": [k] + [str(within[k]) if a == k else (str(got[k][a]) if a in got[k] else "") for a in order]
+              + [str(sum(out_by[k].values()) or "")], "accent": acc} for k in order]
+    mh = c.table(X0, y, [("imports →", cw0, {"mono": True})] + [(a, cwn) for a in order] + [("outside the folder", cwn)],
+                 mrows, size=S)
+    kx = X0 + cw0 + cwn * (len(order) + 1) + 60
+    c.card(kx, y, X1 - kx, "Reading the table", [
+        f"**Inside and between.** Of the {sum(within.values()) + n_cross} `import` lines between files of the "
+        f"folder, {sum(within.values())} stay inside a section and {n_cross} cross from one section to another.",
+        (f"**The sections are not layers.** {len(both)} of the {len(order) * (len(order) - 1) // 2} pairs of "
+         "sections import each other both ways: " + ", ".join(f"`{a}` and `{b}`" for a, b in both)
+         + ". So the sections cannot be drawn with every arrow pointing down, and this diagram draws a table.")
+        if both else
+        "**No two sections import each other both ways.** The table is drawn in place of arrows all the same, "
+        "as on the other diagrams of this kind.",
+        "**Imports of a later section.** A section that imports one the guide places after it: "
+        + (", ".join(f"`{a}` imports `{b}`" for i, a in enumerate(order) for b in order[i + 1:] if b in got[a])
+           or "none does here") + ".",
+        "**An import is between files.** A count says how many files of one section name a file of another on "
+        "an `import` line, not how much of it they use.",
+    ], "grey", size=S, tint=False, h=mh)
+    y += mh + 70
+
+    y = band(c, X0, y, f"3 · What the files import from outside `{folder}`",
+             f"{len(out_files)} files, each with its title as its own head gives it and the sections whose files "
+             "import it, with the count of `import` lines. These are where the rest of the proof enters the folder.")
+    tw = [620, 1300, 130]
+    tw.append(X1 - X0 - sum(tw))
+    trows = []
+    for i in sorted(out_files, key=lambda i: (list(grh.FOLDER_ACCENT).index(p.folder(i))
+                                              if p.folder(i) in grh.FOLDER_ACCENT else 99, i)):
+        f = p.files[i]
+        trows.append({"cells": [f"`{i}`", rich(f.title or "no head"), f"{f.code_lines:,}",
+                                ", ".join(f"`{k}` {out_files[i][k]}" for k in order if out_files[i][k])],
+                      "accent": grh.accent(i)})
+    c.table(X0, y, [("File", tw[0]), ("Title, from its head", tw[1]), ("Lines of code", tw[2]),
+                    ("Imported by, section and lines", tw[3])], trows, size=S)
+    return c
