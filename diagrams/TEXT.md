@@ -14,6 +14,8 @@ so that a reader can tell the proof's words from this repository's. The proof's 
 | A docstring | R1: the first paragraph in italics, the next four as bullets | italics, and the card's key; abridged at a sentence end with " …" |
 | The opening of a file's head | R3 and T1, in italics | italics; abridged with " …" |
 | A file's title | the title of a card on R3 and T1; the tables of R3 | the card's title; cut with " …" on T1 past 96 characters |
+| The signatures of Theorems A, B and C in each edition, and the first paragraph of each docstring | F4, band 4: the Lean panel of a card, and the line in italics | the same panel, cut at 14 lines; italics, abridged with " …"; the pill names the edition |
+| The theorems of the two `Main.lean`: name, proposition, proof term | F4, band 1, a table in the code face | the code face; the build fails unless both editions give the same text |
 | Sections of the head of `New/Reduction/MainInequality` | R1, the card "The main inequality and its inputs" | a card with the pill "quoted"; its footer says which sections |
 
 Markdown emphasis is dropped, line breaks become spaces, and the items of a list are joined by "·" where a
@@ -34,6 +36,9 @@ footer says so. Nothing else is changed.
 | The tables of letters and of sizes | `GUIDE.md`, sections 2 and 3 | F1, band 2, whole |
 | A citation and its state | `REFERENCES.md` | F2, band 2, whole; the legend's state names |
 | What a "place" and "at second hand" mean | `REFERENCES.md` | F2, band 1, in quotation marks |
+| The two lines of "Two editions" | the `README.md` at the top of the repository | F4, the subtitle, in quotation marks |
+| What the compact edition says of the readable one, and of its own proofs | the compact edition's `README.md` | F4, the subtitle and band 2, in quotation marks |
+| The reading order of `src/New` and the theorem each folder mainly serves | the compact edition's `GUIDE.md`, section 2 | F4, band 3, in quotation marks; the group rows of its table are read from the same two sentences |
 
 ## 3. Computed
 
@@ -46,6 +51,9 @@ files'.
 - The length of the longest chain of imports below a file, and the chain T1 draws.
 - On F3: a file's ring and its place in its sector, the two chains, and the table of folders by ring.
 - The colour of a card: the folder of its file (`FOLDER_ACCENT` in `src/grh.py`). The hues carry no meaning.
+  On F4 alone a colour is an edition, and its legend says so.
+- On F4: every number of its tables, the percentages, the bars (8 px for 1,000 lines of code, one scale for the
+  poster), and how each file compares with its counterpart.
 - The file and line at the foot of a card, and the link to it.
 
 ## 4. Written for this repository
@@ -69,6 +77,10 @@ Interpretations, each computed or behind a check that fails the build when the d
 | F2 | "Reading the counts" and "what this diagram is not" | every number is computed |
 | F3 | "In numbers": every file is reached; the ring where the argument ends; the ring the longest chain stays within | `UNREACHED`, `DEPTHS`; every number is computed |
 | F3 | far from the theorems is not the same as high above the foundations | computed: the longest chain below the files beyond T1's rings, beside T1's length |
+| F4 | "Read: what the same five theorems is": one file of statements, the same lines of theorems, the same frame | `FILES`, `N_PATHS`; the build fails unless the theorems of the two `Main.lean` are the same text |
+| F4 | "Reading the sizes": the READMEs' round numbers hold; the compact edition is not bare; every subject shrinks | `SIZES`, `COMPACT`; every number is computed, and the rounding is checked |
+| F4 | "Reading the names": a name in both is not a statement in both; no folder is said to become another | `SHARED`, `SHARED_LIB`, `N_SHARED`; every number is computed |
+| F4 | "Read: names and places, not statements": the pairing is the documents'; Theorem A is two declarations and one | `STEPS`; computed from it |
 
 ## 5. Relations the source does not state
 
@@ -83,7 +95,17 @@ Interpretations, each computed or behind a check that fails the build when the d
   measure; `CONTENTS.md` orders files so that each comes after what it imports, which is a different one. The
   width of a sector is set by how its names fit, and is not a size.
 
+- **A name in both editions** on F4 is a match of text: a declaration's full name with a leading `New.` left
+  out, since the readable edition declares in the namespace `New` and the compact edition does not. Neither
+  edition's documents say that a declaration of one is a declaration of the other. The counts are recorded in
+  `SHARED`, `SHARED_LIB` and `N_SHARED`.
+- **A row of F4's table of the last step** pairs declarations of the two editions that their documents call by
+  the same words ("A, short forms", "the one-sided bound"). The documents do not pair them; the rows are
+  recorded in `STEPS`. Whether paired declarations state the same is not compared.
+
 ## 6. What is not used
 
-The compact edition (`grh-compact/`), `ATTRIBUTION.md`, the bodies of proofs beyond the names in them, and the
-comments inside proofs are not read for any poster. `PLAN.md`, Phase 6, plans posters from the first two.
+`ATTRIBUTION.md`, the bodies of proofs beyond the names in them, and the comments inside proofs are not read for
+any poster. The compact edition (`grh-compact/`) is read for F4 alone, and of it `ATTRIBUTION.md` and
+`REFERENCES.md` are compared with the readable edition's as bytes and not read further. `PLAN.md`, Phase 6,
+plans a poster from `ATTRIBUTION.md`.

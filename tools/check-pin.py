@@ -3,12 +3,12 @@
 
     python3 tools/check-pin.py
 
-Reads GRH_COMMIT, REPO, EDITION and README_SHA256 from diagrams/src/grh.py, as text, and asks GitHub through the
+Reads GRH_COMMIT, REPO, EDITION, COMPACT and README_SHA256 from diagrams/src/grh.py, as text, and asks GitHub through the
 gh CLI (signed in, or with GH_TOKEN set). Needs no checkout of the proof and changes nothing. It reports:
 
   - the commit GRH_COMMIT names in REPO, and the head of REPO's default branch;
   - the commits of that branch the pin does not have, and how many of the files they change are where the
-    posters read (the edition's folder and the top of the repository);
+    posters read (the two editions' folders and the top of the repository);
   - whether the edition's README.md at the pin hashes to README_SHA256, and, when the branch has moved, whether
     the file is the same at its head, so that it is known whether R1's subtitle and band 5 are to be re-read.
 
@@ -72,6 +72,7 @@ def line(commit):
 def main():
     commit, repo = pin("GRH_COMMIT", "[0-9a-f]+"), pin("REPO", r"[\w.-]+/[\w.-]+")
     edition, recorded = pin("EDITION", r"[\w.-]+"), pin("README_SHA256", "[0-9a-f]{64}")
+    compact = pin("COMPACT", r"[\w.-]+")        # the other edition, which F4 reads
     readme = f"{edition}/README.md"
 
     info = gh(f"repos/{repo}")
@@ -116,13 +117,13 @@ def main():
         for c in commits[-SHOWN:]:
             print(line(c))
         files = [f["filename"] for f in cmp.get("files") or []]
-        read = [f for f in files if f.startswith(edition + "/") or "/" not in f]
+        read = [f for f in files if f.startswith((edition + "/", compact + "/")) or "/" not in f]
         if len(files) >= LISTED:
             print(f"{LISTED} or more files changed, of which GitHub lists {len(files)}: {len(read)} of those are "
-                  f"under {edition}/ or at the top of the repository, where the posters read.")
+                  f"under {edition}/ or {compact}/ or at the top of the repository, where the posters read.")
         else:
-            print(f"{len(files)} file{'s' * (len(files) != 1)} changed, {len(read)} of them under {edition}/ or at "
-                  "the top of the repository, where the posters read.")
+            print(f"{len(files)} file{'s' * (len(files) != 1)} changed, {len(read)} of them under {edition}/ or "
+                  f"{compact}/ or at the top of the repository, where the posters read.")
 
     held = readme_hash(repo, edition, full)
     if held != recorded:

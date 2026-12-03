@@ -1,4 +1,5 @@
-"""Reading the proof at its pinned commit: the Lean files of the readable edition and the documents beside them.
+"""Reading the proof at its pinned commit: the Lean files of the readable edition and the documents beside them,
+and, for F4 alone, the compact edition at the same commit.
 
 Everything a diagram says about the proof is derived here from the files, strictly: a checkout at another commit
 than the one the diagrams were written against, a document whose tables no longer parse, a file CONTENTS.md lists
@@ -20,6 +21,8 @@ The imports are exact, because `import` lines are.
   Proof.main             Main.lean, Statements.lean and comparator.json
   Proof.resolve(name)    a name as the documents write it (`D.enough_forms`) to the declarations it may mean
   Proof.names(a, b)      whether the source text of declaration b names declaration a
+  load_compact()         the compact edition (Compact): its Lean files, read the same way, and what its README.md
+                         and GUIDE.md say of its size, its folders and its three theorems
   rich(md)               Markdown of the documents and docstrings to the drawing library's rich text
 """
 import collections
@@ -43,6 +46,7 @@ GRH_COMMIT = "72fead102f"
 REPO = "lsernau/grh-lean"
 REPO_URL = "https://github.com/" + REPO
 EDITION = "grh"            # the readable edition, the folder of the repository every poster is drawn from
+COMPACT = "grh-compact"    # the compact edition, at the same commit; F4 alone reads it, to set it beside the other
 # README.md of the edition, whose section "Checks" R1's band 5 quotes and its subtitle frames. The build fails if the file no
 # longer hashes to this, so that the band's own cards are re-read against the new text rather than left standing.
 README_SHA256 = "2b4950f6495cd801359292328c932a0cb8aaf3e6deafd67460e85825e5de6a7a"
@@ -187,6 +191,7 @@ class File:
         self.code_lines = sum(1 for ln in self.code if ln.strip())
         raw = text.split("\n")
         self.raw = raw
+        self.module_docs = sum(1 for a, b in blocks if text.startswith("/-!", a))    # its `/-! … -/` comments
         imports = [m.group(1) for ln in self.code for m in [re.match(r"import\s+(\S+)", ln)] if m]
         self.imports = [m.replace(".", "/") for m in imports if m in modules]
         self.outside = [m for m in imports if m not in modules]
@@ -714,6 +719,123 @@ class Proof:
         return "/".join(path.split("/")[:levels])
 
 
+# ------------------------------------------------------------------------------------------------ the compact edition
+_LAYOUT = re.compile(r"About ([\d,]+) lines of code; ([\d,]+) non-blank lines with comments; ([\d,]+) lines in all\.")
+_THREE = re.compile(r"The three main theorems are A, short forms \((.+?)\), B, enough forms \((.+?)\), and C, "
+                    r"integral forms are long \((.+?)\)\. The main inequality `([^`]+)`")
+
+
+def layout_said(readme, what):
+    """What an edition's README.md says of its size, in its section "Layout": the lines of code, the non-blank
+    lines and the lines in all, each as the document rounds it, and the files of `src/Lib` and of `src/New`."""
+    m = _LAYOUT.search(readme)
+    files = dict(re.findall(r"`src/(Lib|New)` \((\d+) files\)", readme))
+    if not m or set(files) != {"Lib", "New"}:
+        raise ValueError(f"{what}: cannot find its counts of lines and of files, in the section “Layout”")
+    code, nonblank, lines = (int(x.replace(",", "")) for x in m.groups())
+    return {"code": code, "nonblank": nonblank, "lines": lines, "Lib": int(files["Lib"]), "New": int(files["New"])}
+
+
+def three_said(guide, what):
+    """The Lean names a guide gives for Theorems A, B and C and for the main inequality, from its sentence "The
+    three main theorems are …": -> {"A": [...], "B": [...], "C": [...], "main": [...]}."""
+    m = _THREE.search(" ".join(guide.split()))
+    if not m:
+        raise ValueError(f"{what}: cannot find its sentence “The three main theorems are …”")
+    return {"A": codes(m.group(1)), "B": codes(m.group(2)), "C": codes(m.group(3)), "main": [m.group(4)]}
+
+
+def main_theorems(file, what):
+    """The theorems of an edition's Main.lean: (name, proposition, proof term), the term with its line breaks as
+    spaces."""
+    out = []
+    for d in file.decls:
+        src = "\n".join(file.code[d.line - 1:d.end]).rstrip()
+        m = re.match(r"theorem (\w+) : ([\w.]+) :=\s*(.*)$", src, re.S)
+        if d.kind != "theorem" or not m:
+            raise ValueError(f"{what}:{d.line}: cannot parse {src[:60]!r} as a theorem")
+        out.append((m.group(1), m.group(2), " ".join(m.group(3).split())))
+    return out
+
+
+class Compact:
+    """The compact edition (`grh-compact/`) at the commit the readable one is read at: its Lean files, read as
+    text by the same rules, and what its README.md and GUIDE.md say. It has no CONTENTS.md and no INDEX.md, so
+    nothing here checks a count of its code lines against a document file by file; the totals are compared with
+    the README's rounded ones by the poster that draws them."""
+
+    def __init__(self, proof):
+        self.dir = CHECKOUT / COMPACT
+        if not (self.dir / "src").is_dir():
+            raise ValueError(f"no {COMPACT}/ at {CHECKOUT}: the checkout must hold the compact edition as well "
+                             "(a sparse checkout needs both folders)")
+        self.blob = f"{REPO_URL}/blob/{proof.full}/{COMPACT}"
+        self.tree = f"{REPO_URL}/tree/{proof.full}/{COMPACT}"
+        src = self.dir / "src"
+        paths = sorted(p.relative_to(src).with_suffix("").as_posix() for p in src.rglob("*.lean"))
+        modules = {p.replace("/", ".") for p in paths}
+        self.files = {p: File(p, (src / (p + ".lean")).read_text(encoding="utf-8"), modules) for p in paths}
+        self.by_name = collections.defaultdict(list)
+        for f in self.files.values():
+            for d in f.decls:
+                self.by_name[d.name].append(d)
+        self.readme = self.doc("README.md")
+        self.guide = self.doc("GUIDE.md")
+        self.layout = layout_said(self.readme, f"{COMPACT}/README.md")
+        self.three = three_said(self.guide, f"{COMPACT}/GUIDE.md")
+        # GUIDE.md, section 2: the order to read `src/New` in, and the theorem each other folder mainly serves
+        g = " ".join(self.guide.split())
+        m = re.search(r"Read `src/New` in this order: (\w+); (\w+); then the definitions in (\w+), ", g)
+        s = re.search(r"The other folders serve mainly A \(([\w, ]+)\), B \(([\w, ]+)\) and C \(([\w, ]+); for the "
+                      r"twists, ([\w, ]+?) and (\w+)\)\.", g)
+        if not m or not s:
+            raise ValueError(f"{COMPACT}/GUIDE.md: cannot find its reading order or its sentence “The other folders "
+                             "serve mainly …”")
+        split = lambda x: [w.strip() for w in x.split(",")]
+        self.first = list(m.groups())
+        self.serves = {"A": split(s.group(1)), "B": split(s.group(2)), "C": split(s.group(3)),
+                       "C, for the twists": split(s.group(4)) + [s.group(5)]}
+        # README.md: the names of the main inequality, the one-sided bound and the theorem in half-plane form
+        m = re.search(r"It proves the main inequality `([^`]+)`, the one-sided bound `([^`]+)` and `([^`]+)`\.",
+                      " ".join(self.readme.split()))
+        if not m:
+            raise ValueError(f"{COMPACT}/README.md: cannot find its sentence “It proves the main inequality …”")
+        self.proves = {"main": m.group(1), "one-sided": m.group(2), "grh": m.group(3)}
+        self.theorems = main_theorems(self.files["Main"], f"{COMPACT}/src/Main.lean")
+        # the files beside `src` in each edition, as the commit lists them: a build's own files are not among them
+        out = subprocess.run(["git", "-C", str(CHECKOUT), "ls-tree", "-r", "--name-only", proof.full, "--",
+                              EDITION, COMPACT], capture_output=True, text=True)
+        if out.returncode:
+            raise ValueError(f"git cannot list the files of {EDITION}/ and {COMPACT}/ at {proof.full[:10]}")
+        self.beside = {e: sorted(ln[len(e) + 1:] for ln in out.stdout.split("\n")
+                                 if ln.startswith(e + "/") and not ln.startswith(e + "/src/"))
+                       for e in (EDITION, COMPACT)}
+
+    def doc(self, name):
+        return (self.dir / name).read_text(encoding="utf-8")
+
+    def file_url(self, path, line=None):
+        return f"{self.blob}/src/{path}.lean" + (f"#L{line}" if line else "")
+
+    def folder_url(self, folder):
+        return f"{self.tree}/src/{folder}"
+
+    def doc_url(self, name):
+        return f"{self.blob}/{name}"
+
+    def decl(self, name):
+        """The one declaration of that full name; raises when there is none or more than one."""
+        ds = self.by_name.get(name, [])
+        if len(ds) != 1:
+            raise ValueError(f"{COMPACT}: {name}: {len(ds)} declarations, not one")
+        return ds[0]
+
+
 @functools.lru_cache(maxsize=None)
 def load():
     return Proof()
+
+
+@functools.lru_cache(maxsize=None)
+def load_compact():
+    return Compact(load())

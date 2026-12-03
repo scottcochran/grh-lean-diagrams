@@ -43,7 +43,10 @@ skill is how each of those is done here, with this repository's library, and the
   with `title`, `head`, `imports`, `decls`, `fields`, `code_lines`), `contents`, `topics`, `glossary`,
   `last_step`, `steps`, `known`, `references`, `main`; `resolve`, `decl`, `names`, `depth`, `under`, `folder`.
   A document's table a poster needs and the reader does not parse yet is parsed there, strictly: a changed
-  header or a row of the wrong length raises.
+  header or a row of the wrong length raises. The compact edition is `grh.load_compact()`: its `files`, read by
+  the same rules, and what its `README.md` and `GUIDE.md` say; F4 alone reads it. A code run that names a path
+  links to the readable edition, so a path of the compact edition is linked by hand (`k.file_url`,
+  `k.folder_url`).
 - **Anchors and links.** A card's anchor is a name of the source: a declaration's full name, a file's module
   name, a folder's, or `word-<slug>`. A code run whose text is an anchor, a path of a file or folder, or a key of
   the canvas's `aliases` links on its own, to the card on this poster or, through the manifest, on another; a
@@ -87,7 +90,7 @@ at zoom: a card's text, the arrows' ends, the legend against what is drawn. Then
 
 A new poster or a changed one updates every place that lists or counts posters, in the same commit:
 
-- `README.md`: the poster list, and any count ("seven posters").
+- `README.md`: the poster list, and any count ("eight posters").
 - `diagrams/README.md`: "Start here" if it belongs there, the family list, the poster table, the checks table,
   and the files table.
 - `diagrams/TEXT.md`: what it quotes, its interpretations and inferred relations.

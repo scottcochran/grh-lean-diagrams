@@ -31,7 +31,9 @@ ci = ".github/workflows/posters.yml"  # regenerates at the pin and fails on any 
 expected_names = ["EXPECTED", "PLACE", "OUTSIDE", "PATH", "IMPORTS", "LIB_IMPORTS", "UNIMPORTED", "N_CHAIN",
                   "SAID_LIB", "SAID_LAYERS", "N_SORRY", "N_AXIOM", "N_WORDS", "N_NAMES", "N_LETTERS", "N_SIZES",
                   "UNRESOLVED", "WHERE", "COUNTS", "N_CITATIONS", "N_UNCHECKED", "BY_FOLDER",
-                  "UNCHECKED_BY_FOLDER", "TOP", "YEARS", "N_NO_YEAR", "DEPTHS", "UNREACHED", "FARTHEST"]
+                  "UNCHECKED_BY_FOLDER", "TOP", "YEARS", "N_NO_YEAR", "DEPTHS", "UNREACHED", "FARTHEST", "SAID",
+                  "FILES", "N_PATHS", "SIZES", "COMPACT", "LIB_ONLY", "SERVES", "SHARED", "SHARED_LIB",
+                  "N_SHARED", "STEPS"]
 # The expected_names whose change makes a release MINOR (PLAN.md, "Releases"): the arrows and the chain. A change
 # to the others is reported, and is PATCH unless something else moved.
 minor_names = ["EXPECTED", "PATH"]
@@ -41,7 +43,7 @@ file = "diagrams/src/grh.py"
 
 [[pins.commit]]
 name = "GRH_COMMIT"
-what = "the commit of the proof's repository every poster is read from: the Lean files of the readable edition (grh/) and the documents beside them"
+what = "the commit of the proof's repository every poster is read from: the Lean files of the readable edition (grh/) and the documents beside them, and for F4 the compact edition (grh-compact/) as well"
 repo = "lsernau/grh-lean"
 checkout_env = "GRH_LEAN"             # the top of the checkout, the directory that holds grh/ and grh-compact/
 checkout_default = "../grh-lean"

@@ -42,8 +42,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
-      # The readable edition, and the files at the top of the repository (its README.md, which R1 quotes). The
-      # compact edition is not read.
+      # Both editions (F4 reads the compact one, every poster the readable one), and the files at the top of the
+      # repository (its README.md, which R1 and F4 quote).
       - name: Check out the proof at its pin, only what the generator reads
         uses: actions/checkout@v5
         with:
@@ -53,6 +53,7 @@ jobs:
           filter: blob:none
           sparse-checkout: |
             grh
+            grh-compact
 
       - name: Python 3.12
         uses: actions/setup-python@v6

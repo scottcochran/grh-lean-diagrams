@@ -1,10 +1,11 @@
 # Diagrams of the Lean proof of the Generalized Riemann Hypothesis for Dirichlet L-functions
 
-Seven generated SVG posters of the proof in [lsernau/grh-lean](https://github.com/lsernau/grh-lean). They have
+Eight generated SVG posters of the proof in [lsernau/grh-lean](https://github.com/lsernau/grh-lean). They have
 clickable links, adapt to light and dark, and are meant to be opened on their own and zoomed.
 
 Nothing here builds the Lean source. The posters are read from the proof's repository at one pinned commit: the
-803 Lean files of its readable edition, as text, and the five documents beside them.
+803 Lean files of its readable edition, as text, and the five documents beside them; for F4 alone, also the 794
+Lean files of its compact edition and that edition's `README.md` and `GUIDE.md`.
 
 ## The posters
 
@@ -20,7 +21,8 @@ Three families.
   [R3](R3-reduction-2026.11.27.svg)
 - Follow one chain: [T1](T1-trace-deepest-2026.11.27.svg), the longest chain of imports
 - View from another frame of reference: [F1](F1-glossary-2026.11.27.svg), the vocabulary;
-  [F2](F2-literature-2026.11.27.svg), the citations; [F3](F3-depth-2026.11.27.svg), depth as geometry
+  [F2](F2-literature-2026.11.27.svg), the citations; [F3](F3-depth-2026.11.27.svg), depth as geometry;
+  [F4](F4-editions-2026.11.27.svg), the two editions
 
 [![The proof, topic by topic](R2-topics-2026.11.27.svg)](R2-topics-2026.11.27.svg)
 
@@ -33,6 +35,7 @@ Three families.
 | F1 | [The words of the proof](F1-glossary-2026.11.27.svg) | The 46 entries of `GUIDE.md`'s glossary as cards: the word, its meaning quoted in full, and each of the 79 Lean names the guide gives, with its kind, file and line in the source. The guide's tables of letters and of sizes, quoted whole, and a table of the folders that declare the names. |
 | F2 | [The proof as literature](F2-literature-2026.11.27.svg) | The 228 citations of `REFERENCES.md`: a table by citing folder and by the four states of the repository's comparison, the ten files that cite the most, the citations that carry a year by decade, the whole table grouped by state, and the 122 files whose citations were not part of the check, by folder. |
 | F3 | [Depth as geometry](F3-depth-2026.11.27.svg) | Every file on one wheel: rings by breadth-first distance from `Main` along the `import` lines, sectors by folder, each file a dot in its folder's colour with its name along the radius, linked to the file. The 54 files of T1's chain and a shortest chain of 22 files to the one file in ring 21 are traced through the rings. The one poster on which all 803 files fit one page; a table gives how far each folder lies from `Main`. It is 4200 pixels wide, where the others are 3400. |
+| F4 | [The two editions, side by side](F4-editions-2026.11.27.svg) | The readable edition (`grh/`) beside the compact one (`grh-compact/`), in four bands. The five theorems of `Main.lean`, the same text in both, and the 17 files that state or frame them, each compared with its counterpart byte for byte. Each edition in numbers, and the 16 subjects of `Lib` with files, lines of code as numbers and as bars, and declarations. The folders of the argument, 8 in one edition and 21 in the other, the compact ones grouped as the compact guide groups them, with a table of the compact declarations whose name a readable folder also declares. The declarations the two guides call Theorems A, B and C and the rest of the last step, paired by the documents' words, and the signatures of A, B and C as each edition writes them. |
 
 ## Where the content comes from
 
@@ -53,6 +56,11 @@ Everything is read at build time from a checkout of the proof's repository, by `
 - **`REFERENCES.md`**: the table of citations, the counts it states, and its list of files (F2).
 - **`README.md`** of the edition, `comparator.json`, `Challenge.lean`, `lean-toolchain`, `lakefile.toml`, and the
   `README.md` at the top of the repository (R1).
+- **The compact edition** (`grh-compact/`), for F4 alone, read by `load_compact` in `src/grh.py`: its Lean files
+  by the same rules; its `README.md` (the counts of its section "Layout", two sentences, and the names of the
+  main inequality, the one-sided bound and `New.grh`); its `GUIDE.md` (the names of Theorems A, B and C, the
+  reading order, and the theorem each folder mainly serves); and the list of files beside `src` in each edition,
+  as git lists them at the pin.
 
 `TEXT.md` says, for every kind of text on a poster, whether it is quoted, computed or written here.
 
@@ -96,6 +104,14 @@ Each poster then compares what the files give with what it records, in both dire
 | F2 | citations by folder and state; files outside the check by folder; the ten files that cite most; years by decade | `BY_FOLDER`, `UNCHECKED_BY_FOLDER`, `TOP`, `YEARS`, `N_NO_YEAR` |
 | F3 | how many files are at each distance from `Main`; the files `Main` does not reach | `DEPTHS`, `UNREACHED`, none |
 | F3 | the shortest chain from `Main` to the farthest file; every step of T1's chain is an import | `FARTHEST`, 22 files; T1's `PATH` |
+| F4 | the six quoted sentences are still in the `README.md` at the top, and in the compact edition's `README.md` and `GUIDE.md` | `SAID` |
+| F4 | how each file beside `src`, `Main.lean` and `Statements.lean` compares with its counterpart; the paths under `src` both editions have | `FILES`, 17 files; `N_PATHS` |
+| F4 | each edition's files, lines, lines of code, comments, docstrings and declarations by keyword; the compact edition folder by folder | `SIZES`, `COMPACT`, 40 folders |
+| F4 | each edition's counts of lines round to its README's, and its counts of files are its README's | checked against the documents |
+| F4 | the folders of `Lib` only one edition has; the compact guide's groups are the folders of the compact `New` | `LIB_ONLY`, `SERVES` |
+| F4 | the compact declarations with a name the readable edition declares, by folder, and those with the same signature text | `SHARED`, `SHARED_LIB`, `N_SHARED` |
+| F4 | the declarations of the last step in each edition, as the documents name them; each is exactly one declaration; the theorems of the two `Main.lean` are the same text | `STEPS`, 7 rows |
+| F4 | no row of a table with bars wraps, and no bar is wider than its column | checked, not recorded: the build fails and says which |
 | F3 | every sector's fullest rings fit the circle, and every sector's label fits inside the rim | checked, not recorded: the build fails and names the constant to change |
 
 The generator then fails on any of these, for every poster: a character outside the embedded fonts; two texts
@@ -111,7 +127,9 @@ link lands and every target is framed.
 **What is not checked.** No Lean is built, so nothing here says that a declaration is proved, that a docstring
 or a head says what its declaration says, or that a name in one declaration's text is the declaration Lean
 would resolve it to. The meanings in the glossary and the states of the citations are the proof repository's,
-quoted.
+quoted. On F4 a name in both editions is a matter of text: nothing says the two declarations state the same, and
+the compact edition's lines of code are not checked against a document file by file, since it has none that
+lists them, only against its README's rounded totals.
 
 ## Regenerating
 
@@ -129,7 +147,7 @@ does not see rotated text.
 
 ## In CI
 
-`.github/workflows/posters.yml` checks the proof out at the pin (sparse: `grh/` and the files at the top),
+`.github/workflows/posters.yml` checks the proof out at the pin (sparse: `grh/`, `grh-compact/` and the files at the top),
 regenerates with Python 3.12, and fails on a `WARNING`, an `ERROR`, or a byte that differs from the committed
 files. Its first run, on pull request 1, passed; it has not yet been seen to fail on a moved pin (`PLAN.md`,
 Phase 2).
@@ -149,7 +167,7 @@ hand on `main`, passed; it has not yet been seen to fail (`PLAN.md`, Phase 2).
 |---|---|
 | `gen-diagrams.py` | finds `src/d_*.py`, builds each, writes the SVGs and `manifest.json` |
 | `manifest.json` | every poster's file, title, cards, arrows, anchors and link counts |
-| `src/grh.py` | the reader: the pin, the Lean files as text, the documents' tables, names and imports |
+| `src/grh.py` | the reader: the pin, the Lean files as text, the documents' tables, names and imports; the compact edition, for F4 |
 | `src/lib.py` | the drawing library: the canvas, text measured with the fonts' own widths, tables, the themes, the links |
 | `src/cards.py` | the card with its Lean panel, the arrow router of a grid, and the layering of a graph into rows |
 | `src/topic.py` | a folder poster, from a folder's files and import lines (R3) |
