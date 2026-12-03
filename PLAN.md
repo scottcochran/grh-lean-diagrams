@@ -1,10 +1,10 @@
 # Development plan
 
 Written 2026.11.27, with the first six posters. It is a plan, not a record: nothing below is built unless the
-README says so. Phases 1, 4 and 5 are built, and of Phase 6 the posters F3 to F9 and T2. Phase 2, the build in CI,
+README says so. Phases 1, 4, 5 and 6 are built. Phase 2, the build in CI,
 has run and passed, and has been seen to fail when it should (2026.12.03); its daily check of the pin against the
 proof's repository has run once, by hand, and passed. Phase 3, releases and a site, is done but for one test: `v0.1.0`
-to `v0.5.0` are published, and the site serves the last. What is left is under "Open".
+to `v0.6.0` are published, and the site serves the last. What is left is under "Open".
 
 This repository is patterned on [riemann-diagrams](https://github.com/scottcochran/riemann-diagrams), which draws
 Alpöge's Lean proof from a blueprint of it. The method is the same; the source is not. The differences are under
@@ -283,6 +283,20 @@ reports that the 21 assets match the tree at the tag, that `pins.json` names `v0
 script it was read with. The build of the proof that `lean-refs.json` was read from is not an asset of the
 release and is kept nowhere public; the release run did not repeat it. Not tested, as for `v0.1.0`: that a tag
 that is unannotated, off `main` or not the custodian's is refused.
+
+**`v0.6.0`, 2026.12.03.** MINOR: no poster added or removed, `GRH_COMMIT` and the three hashes unchanged; F2 reads
+`diagrams/src/papers.toml`, is checked against it, and links 185 of its 228 citations to the works they cite. By
+the pin, the posters and every `EXPECTED` and `PATH` alone it would have been a PATCH, and `release-facts.py`
+suggested one; a check added to a poster took a MINOR, as R1's did in `v0.5.0`, and the tag message says so.
+Cut from `31eb54e`, the merge of pull request 18: an annotated tag, signed and pushed by the custodian, its
+signature good. `release.yml` ran once (run 47154910502) and every job passed on its first run. The release has
+23 assets, the twenty-one SVGs, `pins.json` and `SHA256SUMS`. `verify-release.py v0.6.0` reports that the 21
+assets match the tree at the tag, that `pins.json` names `v0.6.0`, and that the site serves `v0.6.0`;
+`pins.json` is the workflow's own and is not compared with the tree. `papers.toml` has no pin of its own and
+`pins.json` does not name it: it is a file of this repository at the tagged commit, which `pins.json` gives.
+Twenty of the posters are byte for byte the files of `v0.5.0`. Not settled: `NOTICE` does not say which licence
+`papers.toml` is under. Not tested, as for `v0.1.0`: that a tag that is unannotated, off `main` or not the
+custodian's is refused.
 
 ### Phase 4: the other folders from the inside
 
