@@ -1,7 +1,7 @@
 # GRH proof diagrams
 
 Diagrams of the Lean 4 proof of the Riemann Hypothesis and of the Generalized Riemann Hypothesis for Dirichlet
-L-functions in [lsernau/grh-lean](https://github.com/lsernau/grh-lean): twenty-one generated posters of what the proof
+L-functions in [lsernau/grh-lean](https://github.com/lsernau/grh-lean): twenty-two generated posters of what the proof
 claims, how its last step goes, which folders carry the argument and what they rest on, the repository's two
 editions of the proof side by side, the tactics the proof is written in, and which of its declarations the
 five theorems use.
@@ -10,7 +10,7 @@ No Lean is built to draw a poster. The posters are read from the proof's reposit
 803 Lean files of its readable edition (`grh/`), and the documents it keeps beside them, `README.md`, `GUIDE.md`,
 `CONTENTS.md`, `INDEX.md`, `REFERENCES.md` and `ATTRIBUTION.md`. One poster, F4, also reads the 794 Lean files of the compact
 edition (`grh-compact/`) and its `README.md` and `GUIDE.md`. Two, F5 and F6, read a file counted from the Lean
-files of both editions, `diagrams/src/lean-tactics.json`, which the build checks against them. Three, R1, T2 and F9, read
+files of both editions, `diagrams/src/lean-tactics.json`, which the build checks against them. Four, R1, T2, F9 and F10, read
 `diagrams/src/lean-refs.json`: what the compiled declarations refer to, read once from a build of the proof at the
 pin by `tools/lean-refs.py`, and checked against the source at every build of the posters. One, F2, also reads
 `diagrams/src/papers.toml`, this repository's own list of an address for each work the proof's `REFERENCES.md`
@@ -80,6 +80,9 @@ Open them on their own and zoom in.
   five theorems rests on `propext`, `Classical.choice` and `Quot.sound` and no other axiom; a walk from them
   reaches 22,706 of the 23,228 declarations of the source that are joined to a compiled one; and the 522 it does
   not reach, listed by folder.
+- [The weight of a file](diagrams/F10-weight-2026.11.27.svg): all 803 files, each with its lines of code, the
+  declarations it declares and those the five theorems do not use; the two measures by folder; and the files
+  with the most declarations used beside those with the most lines.
 
 [![Main.lean, theorem by theorem](diagrams/R1-main-theorems-2026.11.27.svg)](diagrams/R1-main-theorems-2026.11.27.svg)
 
@@ -100,7 +103,7 @@ Needs Python 3.12 or later, [uv](https://docs.astral.sh/uv/), and a checkout of
 `diagrams/src/grh.py`), either beside this repository as `../grh-lean` or wherever `GRH_LEAN` points.
 
 ```sh
-uv run python diagrams/gen-diagrams.py          # all twenty-one
+uv run python diagrams/gen-diagrams.py          # all twenty-two
 uv run python diagrams/gen-diagrams.py R1 F2    # some
 ```
 
@@ -157,7 +160,7 @@ pinned commit they do: every count of code lines in `CONTENTS.md`, every title, 
 | `diagrams/src/d_*.py` | one module for each poster, with what it expects the source to say |
 | `diagrams/src/lean-tactics.json` | the tactic steps of both editions, counted from their text; written by `tools/tactics.py`, read by F5 and F6 |
 | `diagrams/src/papers.toml` | an address for each citation of the proof's `REFERENCES.md`, or why there is none; this repository's own data, looked up on Crossref and zbMATH Open; read by F2 |
-| `diagrams/src/lean-refs.json` | what the compiled declarations refer to, the axioms under the five theorems and the declarations they use; written by `tools/lean-refs.py` from a build of the proof, read by R1, T2 and F9 |
+| `diagrams/src/lean-refs.json` | what the compiled declarations refer to, the axioms under the five theorems and the declarations they use; written by `tools/lean-refs.py` from a build of the proof, read by R1, T2, F9 and F10 |
 | `tools/` | `build-fonts.py`, which builds the embedded fonts and their metrics; `measure-page.py`; what the release and Pages workflows run: `release-pins.py`, `release-notes.py`, `pages-index.py`; `tactics.py`, which writes `lean-tactics.json` with the plugin's counting script, its families file `tactic-families.toml` and what it was counted with, `meta-tactics.json`; `lean-refs.py`, which writes `lean-refs.json` from a build of the proof with the Lean script `lean-refs.lean`, and what it was read with, `meta-lean-refs.json`; and `check-pin.py`, which says whether the proof's repository has moved past the pin |
 | `proof-posters.toml` | where the `proof-posters` skills find this repository's pin, checks and build |
 | `PLAN.md` | what is planned, decided and done |

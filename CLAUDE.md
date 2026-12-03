@@ -3,8 +3,8 @@
 Generated SVG posters of the Lean proof of the Generalized Riemann Hypothesis for Dirichlet L-functions in
 lsernau/grh-lean, read from that repository at a pinned commit: the Lean files of its readable edition and the
 documents beside them, and for F4 its compact edition as well. F5 and F6 read one derived file,
-`diagrams/src/lean-tactics.json`, counted from the Lean files of both editions and pinned by its hash. R1, T2 and
-F9 read another, `diagrams/src/lean-refs.json`, read once from a build of the proof at the pin. The build
+`diagrams/src/lean-tactics.json`, counted from the Lean files of both editions and pinned by its hash. R1, T2, F9
+and F10 read another, `diagrams/src/lean-refs.json`, read once from a build of the proof at the pin. The build
 fails when the files no longer say what a poster draws. `README.md` says what each poster shows,
 `diagrams/README.md` what is checked, `PLAN.md` what is planned, decided and done, `FINDINGS.md` what the posters
 found, each line traced to a recorded value: read it again when a pin moves or a record changes. The repository is patterned on

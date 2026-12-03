@@ -61,7 +61,7 @@ README_SHA256 = "2b4950f6495cd801359292328c932a0cb8aaf3e6deafd67460e85825e5de6a7
 # file no longer hashes to this, so that a recount is read before the posters are redrawn from it.
 LEAN_TACTICS_SHA256 = "044000270b1a79627041df62b8333cf3f92e8fa7747bf1fa16d5a2468cf92aa3"
 
-# diagrams/src/lean-refs.json, which R1, T2 and F9 read: what the proof's compiled declarations refer to, read by
+# diagrams/src/lean-refs.json, which R1, T2, F9 and F10 read: what the proof's compiled declarations refer to, read by
 # tools/lean-refs.py from a build of the proof at the pin. It is the one thing here that comes from a build; no
 # poster is drawn from one. The build of the posters fails if the file no longer hashes to this.
 LEAN_REFS_SHA256 = "a1c77d84b1cc22ef9bc2166ad8224320cad8591787cee4bbf45137a040841176"
@@ -992,7 +992,7 @@ def read_refs():
     digest = hashlib.sha256(raw).hexdigest()
     if digest != LEAN_REFS_SHA256:
         raise ValueError(f"src/lean-refs.json hashes to {digest[:12]}…, not {LEAN_REFS_SHA256[:12]}…: read what "
-                         "changed, bring R1, T2 and F9 up to date, and update LEAN_REFS_SHA256")
+                         "changed, bring R1, T2, F9 and F10 up to date, and update LEAN_REFS_SHA256")
     t = json.loads(raw)
     if t["commit"] != p.full:
         raise ValueError(f"src/lean-refs.json was read from a build at {t['commit'][:10]}, the posters are drawn "
