@@ -4,7 +4,7 @@ Written 2026.11.27, with the first six posters. It is a plan, not a record: noth
 README says so. Phases 1, 4, 5 and 6 are built. Phase 2, the build in CI,
 has run and passed, and has been seen to fail when it should (2026.12.03); its daily check of the pin against the
 proof's repository has run once, by hand, and passed. Phase 3, releases and a site, is done but for one test: `v0.1.0`
-to `v0.6.0` are published, and the site serves the last. Of Phase 7, R11 and F10 are built, and one independent checker of three has been run.
+to `v0.7.0` are published, and the site serves the last. Of Phase 7, R11 and F10 are built, and one independent checker of three has been run.
 
 This repository is patterned on [riemann-diagrams](https://github.com/scottcochran/riemann-diagrams), which draws
 Alpöge's Lean proof from a blueprint of it. The method is the same; the source is not. The differences are under
@@ -297,6 +297,20 @@ assets match the tree at the tag, that `pins.json` names `v0.6.0`, and that the 
 Twenty of the posters are byte for byte the files of `v0.5.0`. Not settled: `NOTICE` does not say which licence
 `papers.toml` is under. Not tested, as for `v0.1.0`: that a tag that is unannotated, off `main` or not the
 custodian's is refused.
+
+**`v0.7.0`, 2026.12.03.** MINOR: R11 and F10 added, `GRH_COMMIT` unchanged, `LEAN_REFS_SHA256` moved to
+`ac183d9c369c` with nanoda's verdict on the export. F9 has one check more, `CHECKED`, which took a MINOR before
+1.0 as R1's and F2's did; the tag message says so. Cut from `b9f6e5a`, the merge of pull request 22: an
+annotated tag, signed and pushed by the custodian, its signature good. `release.yml` ran once (run 47163726391)
+and every job passed on its first run. The release has 25 assets, the twenty-three SVGs, `pins.json` and
+`SHA256SUMS`. `verify-release.py v0.7.0` reports that the 23 assets match the tree at the tag, that `pins.json`
+names `v0.7.0`, and that the site serves `v0.7.0`; `pins.json` is the workflow's own and is not compared with
+the tree. It records `LEAN_REFS_SHA256` with what the file was read with, nanoda's commit `7aa17cf6d5` among it.
+Of the twenty-one posters of `v0.6.0`, R1 and F5 are byte for byte the same, F9 differs in its text, and the
+other eighteen in links to R11 only. The checker's run and the build it rests on are not assets of the release
+and are kept nowhere public; the release run repeated neither. `NOTICE` at this tag says that `papers.toml` is
+under CC BY 4.0, which was not settled at `v0.6.0`. Not tested, by decision ("Open", 6): that a tag that is
+unannotated, off `main` or not the custodian's is refused.
 
 ### Phase 4: the other folders from the inside
 
