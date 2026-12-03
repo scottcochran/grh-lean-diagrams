@@ -1,0 +1,8 @@
+{
+ "commit": "72fead102f663d5c7a407964a13dc0cf9d977207",
+ "rule": 2,
+ "script_sha256": "d7fa6786fa3542e798fc43b4890388a1653c04dafdfc3dc3a5bb12aa2295b82a",
+ "families_sha256": "480fe5ab2e433a8c0dc97dc93914ef9f26badabe06debd04fd05ef6ecfd6e051",
+ "plugin": "proof-posters 0.5.0, skills/reading-tactics/scripts/count-tactics.py",
+ "families": "tools/tactic-families.toml"
+}

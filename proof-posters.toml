@@ -33,7 +33,7 @@ expected_names = ["EXPECTED", "PLACE", "OUTSIDE", "PATH", "IMPORTS", "LIB_IMPORT
                   "UNRESOLVED", "WHERE", "COUNTS", "N_CITATIONS", "N_UNCHECKED", "BY_FOLDER",
                   "UNCHECKED_BY_FOLDER", "TOP", "YEARS", "N_NO_YEAR", "DEPTHS", "UNREACHED", "FARTHEST", "SAID",
                   "FILES", "N_PATHS", "SIZES", "COMPACT", "LIB_ONLY", "SERVES", "SHARED", "SHARED_LIB",
-                  "N_SHARED", "STEPS"]
+                  "N_SHARED", "STEPS", "TOTALS", "FINDINGS", "HISTOGRAM", "LONGEST", "NAMED", "ABSENT"]
 # The expected_names whose change makes a release MINOR (PLAN.md, "Releases"): the arrows and the chain. A change
 # to the others is reported, and is PATCH unless something else moved.
 minor_names = ["EXPECTED", "PATH"]
@@ -48,6 +48,14 @@ repo = "lsernau/grh-lean"
 checkout_env = "GRH_LEAN"             # the top of the checkout, the directory that holds grh/ and grh-compact/
 checkout_default = "../grh-lean"
 watch = ".github/workflows/sources.yml, daily: tools/check-pin.py fails when the repository's default branch has a commit the pin does not have"
+
+# A file derived from the source at the pin, which F5 and F6 read where the other posters read the source: the
+# tactic steps of both editions, counted by tools/tactics.py with the plugin's count-tactics.py. The meta file
+# records the commit, the rule's number, the script's hash and the families file's hash it was counted with.
+[[pins.derived]]
+name = "LEAN_TACTICS_SHA256"
+file = "diagrams/src/lean-tactics.json"
+meta = "tools/meta-tactics.json"
 
 # Hashes that stop the build until a person has re-read the poster's own prose against a changed source.
 [[pins.reread]]

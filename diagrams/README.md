@@ -1,11 +1,12 @@
 # Diagrams of the Lean proof of the Generalized Riemann Hypothesis for Dirichlet L-functions
 
-Eight generated SVG posters of the proof in [lsernau/grh-lean](https://github.com/lsernau/grh-lean). They have
+Ten generated SVG posters of the proof in [lsernau/grh-lean](https://github.com/lsernau/grh-lean). They have
 clickable links, adapt to light and dark, and are meant to be opened on their own and zoomed.
 
 Nothing here builds the Lean source. The posters are read from the proof's repository at one pinned commit: the
-803 Lean files of its readable edition, as text, and the five documents beside them; for F4 alone, also the 794
-Lean files of its compact edition and that edition's `README.md` and `GUIDE.md`.
+803 Lean files of its readable edition, as text, and the five documents beside them; for F4, also the 794
+Lean files of its compact edition and that edition's `README.md` and `GUIDE.md`; for F5 and F6, a file counted
+from the Lean files of both editions, `src/lean-tactics.json`.
 
 ## The posters
 
@@ -22,7 +23,8 @@ Three families.
 - Follow one chain: [T1](T1-trace-deepest-2026.11.27.svg), the longest chain of imports
 - View from another frame of reference: [F1](F1-glossary-2026.11.27.svg), the vocabulary;
   [F2](F2-literature-2026.11.27.svg), the citations; [F3](F3-depth-2026.11.27.svg), depth as geometry;
-  [F4](F4-editions-2026.11.27.svg), the two editions
+  [F4](F4-editions-2026.11.27.svg), the two editions; [F5](F5-tactics-2026.11.27.svg) and
+  [F6](F6-tactic-areas-2026.11.27.svg), the tactics the proof is written in and where they are
 
 [![The proof, topic by topic](R2-topics-2026.11.27.svg)](R2-topics-2026.11.27.svg)
 
@@ -36,6 +38,8 @@ Three families.
 | F2 | [The proof as literature](F2-literature-2026.11.27.svg) | The 228 citations of `REFERENCES.md`: a table by citing folder and by the four states of the repository's comparison, the ten files that cite the most, the citations that carry a year by decade, the whole table grouped by state, and the 122 files whose citations were not part of the check, by folder. |
 | F3 | [Depth as geometry](F3-depth-2026.11.27.svg) | Every file on one wheel: rings by breadth-first distance from `Main` along the `import` lines, sectors by folder, each file a dot in its folder's colour with its name along the radius, linked to the file. The 54 files of T1's chain and a shortest chain of 22 files to the one file in ring 21 are traced through the rings. The one poster on which all 803 files fit one page; a table gives how far each folder lies from `Main`. It is 4200 pixels wide, where the others are 3400. |
 | F4 | [The two editions, side by side](F4-editions-2026.11.27.svg) | The readable edition (`grh/`) beside the compact one (`grh-compact/`), in four bands. The five theorems of `Main.lean`, the same text in both, and the 17 files that state or frame them, each compared with its counterpart byte for byte. Each edition in numbers, and the 16 subjects of `Lib` with files, lines of code as numbers and as bars, and declarations. The folders of the argument, 8 in one edition and 21 in the other, the compact ones grouped as the compact guide groups them, with a table of the compact declarations whose name a readable folder also declares. The declarations the two guides call Theorems A, B and C and the rest of the last step, paired by the documents' words, and the signatures of A, B and C as each edition writes them. |
+| F5 | [How the proof is written](F5-tactics-2026.11.27.svg) | The tactic steps of the readable edition's source, counted from its text: 152,624 steps in 16,882 declarations with a tactic block. The twelve families to scale, each family's words with the words added to the grouping here, the 30 words used most, the steps of the families trust and left-in (five `sorry`, all in `Challenge.lean`; no search left in), the compact edition's 52,600 steps beside the readable edition's by family and by word, the words no family holds, and the attributes written most. |
+| F6 | [Where the tactics are](F6-tactic-areas-2026.11.27.svg) | The same steps by folder: a table of the 8 folders of the argument and the 16 subjects of `Lib` with files, declarations, steps and the share of each of nine families, each folder's mix as a bar, the 28 directories with the most steps, the declarations by how many steps their tactic block has, the 24 with the most, and the 15 declarations of the last step with the steps of each. |
 
 ## Where the content comes from
 
@@ -61,6 +65,13 @@ Everything is read at build time from a checkout of the proof's repository, by `
   main inequality, the one-sided bound and `New.grh`); its `GUIDE.md` (the names of Theorems A, B and C, the
   reading order, and the theorem each folder mainly serves); and the list of files beside `src` in each edition,
   as git lists them at the pin.
+- **`src/lean-tactics.json`**, for F5 and F6, read by `read_tactics` in `src/grh.py`. `tools/tactics.py` writes it
+  from every `.lean` file of both editions with `count-tactics.py` of the plugin's `reading-tactics` skill, rule
+  2, which states where it starts a declaration and a step and where it is wrong, and sorts the words by
+  `tools/tactic-families.toml`: the plugin's families with 58 words added that this proof writes.
+  `tools/meta-tactics.json` records the commit, the rule, the script's hash and the families file's hash. The
+  posters read this file and not the source because the counting script is the plugin's and not in this
+  repository; the tool gives the same bytes when run again.
 
 `TEXT.md` says, for every kind of text on a poster, whether it is quoted, computed or written here.
 
@@ -79,6 +90,10 @@ The reader (`src/grh.py`) fails, for every poster, if:
   order; `Challenge.lean` does not state the same names with the same propositions;
 - the edition's `README.md` no longer hashes to `README_SHA256`, so that R1's subtitle and band 5 are re-read
   against the new text.
+
+And for F5 and F6 (`read_tactics`), if `lean-tactics.json` no longer hashes to `LEAN_TACTICS_SHA256`; was counted
+at another commit than the pin; records, for either edition, another hash of the `.lean` files than the checkout's
+files give now; or gives a folder of `src` other files than the reader finds.
 
 Each poster then compares what the files give with what it records, in both directions:
 
@@ -112,6 +127,14 @@ Each poster then compares what the files give with what it records, in both dire
 | F4 | the compact declarations with a name the readable edition declares, by folder, and those with the same signature text | `SHARED`, `SHARED_LIB`, `N_SHARED` |
 | F4 | the declarations of the last step in each edition, as the documents name them; each is exactly one declaration; the theorems of the two `Main.lean` are the same text | `STEPS`, 7 rows |
 | F4 | no row of a table with bars wraps, and no bar is wider than its column | checked, not recorded: the build fails and says which |
+| F5 | each edition's totals: files, declarations, those with a tactic block, steps, steps in a family, unclassified steps and words, `sorry` tokens | `TOTALS` |
+| F5 | each edition's steps by family, in order of size; its twelve words with the most steps | `COUNTS`, `TOP` |
+| F5 | every step of the families trust and left-in, in each edition | `FINDINGS`, 5 and 5 |
+| F5 | every such step is a `sorry` in `Challenge.lean`, the token occurs nowhere else, and no line of code under `src` holds the word (the reader's own count, as on R1) | checked, not recorded |
+| F5 | the three declarations counted by eye have the steps the card says; the compact README still has the sentence band 6 quotes; the editions' largest families differ | checked, not recorded |
+| F6 | the steps in each folder; the folders add up to the edition's totals | `COUNTS`, 31 folders |
+| F6 | the declarations with a tactic block by their steps; the three with the most | `HISTOGRAM`, `LONGEST` |
+| F6 | the declarations of the last step are `INDEX.md`'s and `Main.lean`'s, each at the line the reader finds it, with its steps; those with no declaration of that name | `NAMED`, 15; `ABSENT`, none |
 | F3 | every sector's fullest rings fit the circle, and every sector's label fits inside the rim | checked, not recorded: the build fails and names the constant to change |
 
 The generator then fails on any of these, for every poster: a character outside the embedded fonts; two texts
@@ -129,7 +152,11 @@ or a head says what its declaration says, or that a name in one declaration's te
 would resolve it to. The meanings in the glossary and the states of the citations are the proof repository's,
 quoted. On F4 a name in both editions is a matter of text: nothing says the two declarations state the same, and
 the compact edition's lines of code are not checked against a document file by file, since it has none that
-lists them, only against its README's rounded totals.
+lists them, only against its README's rounded totals. On F5 and F6 a count is of words in the text: no tactic
+was run, a tactic called by another is not seen, and the words the rule misreads are counted with the tactics no
+family holds. The counting script itself is not checked here; three declarations were counted by eye against it.
+The families are a grouping, and the 58 words added to it were sorted by name and use, not checked against Lean
+or Mathlib.
 
 ## Regenerating
 
@@ -171,6 +198,8 @@ hand on `main`, passed; it has not yet been seen to fail (`PLAN.md`, Phase 2).
 | `src/lib.py` | the drawing library: the canvas, text measured with the fonts' own widths, tables, the themes, the links |
 | `src/cards.py` | the card with its Lean panel, the arrow router of a grid, and the layering of a graph into rows |
 | `src/topic.py` | a folder poster, from a folder's files and import lines (R3) |
+| `src/lean-tactics.json` | the tactic steps of both editions, counted from their text by `../tools/tactics.py`; pinned by `LEAN_TACTICS_SHA256` |
+| `src/tactics.py` | what F5 and F6 share: the families' colours and the bars |
 | `src/d_f3_depth.py` | F3: the wheel, its rings, its sectors and the placing of the names; `DEPTHS`, `UNREACHED`, `FARTHEST` |
 | `src/d_<id>_<slug>.py` | one module for each poster: `ID`, `SLUG`, its recorded expectations, `build()` |
 | `src/metrics.py`, `src/fonts/` | the advance widths and the six embedded faces, written by `tools/build-fonts.py` |

@@ -1,0 +1,95 @@
+# The families this repository sorts tactic words into, for diagrams/src/lean-tactics.json (tools/tactics.py).
+#
+# It is the families.toml of the proof-posters plugin's reading-tactics skill, version 0.5.0, with words added.
+# That file's sha256 is 5aaf191244dbd91ccfa7f51f97f30075cf68d322239681e4b66da1aa700b0d3b. Each family's `added`
+# lists the words added here, which are also in its `tactics`; every other word, every sentence and the [ignore]
+# list are the plugin's. The added words are tactics that grh-lean's source writes and the plugin's file does not hold;
+# they were sorted by what the tactic is for, from its name and use in the source. Whether each is Lean's,
+# Mathlib's or the proof's own was not read from a toolchain or a Mathlib checkout, and is not stated anywhere.
+#
+# This is a classification, not a fact about Lean: a poster shows a family as its own grouping. A word belongs to
+# one family (count-tactics.py stops otherwise). A word the source uses that is not here is reported as
+# unclassified. A word in `combinators` changes the count: the word after it is read as a step.
+
+[families.algebra]
+say = "normalises or decides an identity in a commutative ring, a field, a group or a module"
+tactics = ["ring", "ring_nf", "ring1", "field_simp", "norm_num", "linear_combination", "polyrith", "abel",
+           "abel_nf", "group", "noncomm_ring", "module", "field", "ring!", "ring_nf!", "abel!", "match_scalars",
+           "ac_rfl", "ac_nf", "grobner"]
+added = ["field", "ring!", "ring_nf!", "abel!", "match_scalars", "ac_rfl", "ac_nf", "grobner"]
+
+[families.order]
+say = "proves an inequality or a sign: linear and nonlinear arithmetic, positivity, monotone congruence"
+tactics = ["linarith", "nlinarith", "positivity", "gcongr", "bound", "omega", "mono", "grw", "nth_grw", "lia",
+           "linarith!", "nlinarith!", "order", "finiteness"]
+added = ["grw", "nth_grw", "lia", "linarith!", "nlinarith!", "order", "finiteness"]
+
+[families.casts]
+say = "moves coercions, or lifts a goal from one number type to a larger one"
+tactics = ["norm_cast", "push_cast", "exact_mod_cast", "assumption_mod_cast", "zify", "qify", "rify", "lift",
+           "rw_mod_cast"]
+added = ["rw_mod_cast"]
+
+[families.logic]
+say = "reshapes the goal as logic: negation, contrapositive, contradiction, cases on a proposition, choice"
+tactics = ["push_neg", "contrapose", "by_contra", "by_cases", "wlog", "choose", "exfalso", "absurd",
+           "contradiction", "tauto", "classical", "by_contra!", "by_cases!", "choose!", "contrapose!", "wlog!"]
+added = ["by_contra!", "by_cases!", "choose!", "contrapose!", "wlog!"]
+
+[families.analysis]
+say = "discharges a side condition of analysis (continuity, measurability, differentiability) or works with filters"
+tactics = ["fun_prop", "continuity", "measurability", "filter_upwards", "borelize"]
+added = []
+
+[families.simp]
+say = "rewrites to a normal form with the simp set, or closes the goal that way"
+tactics = ["simp", "simp_all", "simpa", "dsimp", "simp_rw", "norm_num1", "simp_arith", "simp!", "simpa!",
+           "simp_all!", "simp_intro"]
+added = ["simp!", "simpa!", "simp_all!", "simp_intro"]
+
+[families.search]
+say = "closes the goal by a search or a decision procedure the author does not spell out"
+tactics = ["aesop", "grind", "decide", "trivial", "rfl", "assumption", "infer_instance", "aesop_cat",
+           "cat_disch", "apply_rules", "apply_assumption", "solve_by_elim", "subsingleton"]
+added = ["aesop_cat", "cat_disch", "apply_rules", "apply_assumption", "solve_by_elim", "subsingleton"]
+
+[families.rewriting]
+say = "rewrites with named equations, unfolds a definition, or restates the goal"
+tactics = ["rw", "rwa", "rewrite", "erw", "nth_rw", "nth_rewrite", "subst", "subst_vars", "unfold", "delta",
+           "change", "conv", "conv_lhs", "conv_rhs", "symm", "trans", "rw!", "beta_reduce", "unfold_projs"]
+added = ["rw!", "beta_reduce", "unfold_projs"]
+
+[families.structure]
+say = "the skeleton of a proof: introduces, applies, splits, names an intermediate fact"
+tactics = ["intro", "intros", "rintro", "exact", "exacts", "apply", "refine", "refine'", "have", "obtain",
+           "rcases", "cases", "cases'", "induction", "induction'", "constructor", "use", "exists", "left",
+           "right", "ext", "funext", "congr", "congrm", "specialize", "set", "let", "show", "suffices", "calc",
+           "match", "next", "case", "rename_i", "clear", "revert", "generalize", "apply_fun", "convert",
+           "convert_to", "nomatch", "nofun", "fin_cases", "interval_cases", "rcongr", "and_intros", "split",
+           "split_ifs", "injection", "congr!", "convert!", "use!", "ext1", "replace", "introv", "peel",
+           "fun_cases", "fun_induction", "extract_lets", "clear_value", "clear!", "generalize_proofs", "case'",
+           "have'", "let'", "injections", "casesm", "split_ands", "nontriviality", "algebraize", "expose_names"]
+added = ["congr!", "convert!", "use!", "ext1", "replace", "introv", "peel", "fun_cases", "fun_induction",
+         "extract_lets", "clear_value", "clear!", "generalize_proofs", "case'", "have'", "let'", "injections",
+         "casesm", "split_ands", "nontriviality", "algebraize", "expose_names"]
+
+[families.combinators]
+say = "runs other tactics: on every goal, repeatedly, or as alternatives"
+tactics = ["try", "repeat", "repeat'", "all_goals", "any_goals", "first", "focus", "iterate", "on_goal",
+           "pick_goal", "swap", "rotate_left", "rotate_right", "<;>", "with_unfolding_all", "with_reducible"]
+added = ["with_unfolding_all", "with_reducible"]
+
+[families.left-in]
+say = "a search or a suggestion request left in the source: it asks the editor for a proof and is normally replaced by the answer"
+tactics = ["exact?", "apply?", "rw?", "simp?", "simp_all?", "aesop?", "hint", "show_term"]
+added = []
+
+[families.trust]
+say = "closes a goal without a kernel-checked proof term, or by trusting the compiler"
+tactics = ["sorry", "admit", "native_decide"]
+added = []
+
+# Words that open a line inside a tactic block and are never a tactic step: the continuation of the step above.
+[ignore]
+words = ["at", "with", "using", "only", "generalizing", "then", "else", "in", "from", "fun", "do", "where",
+         "deriving", "termination_by", "decreasing_by", "if", "by"]

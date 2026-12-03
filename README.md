@@ -1,14 +1,15 @@
 # GRH proof diagrams
 
 Diagrams of the Lean 4 proof of the Riemann Hypothesis and of the Generalized Riemann Hypothesis for Dirichlet
-L-functions in [lsernau/grh-lean](https://github.com/lsernau/grh-lean): eight generated posters of what the proof
-claims, how its last step goes, which folders carry the argument and what they rest on, and of the repository's
-two editions of the proof side by side.
+L-functions in [lsernau/grh-lean](https://github.com/lsernau/grh-lean): ten generated posters of what the proof
+claims, how its last step goes, which folders carry the argument and what they rest on, the repository's two
+editions of the proof side by side, and the tactics the proof is written in.
 
 Nothing here builds the Lean source. The posters are read from the proof's repository at one pinned commit: the
 803 Lean files of its readable edition (`grh/`), and the documents it keeps beside them, `README.md`, `GUIDE.md`,
 `CONTENTS.md`, `INDEX.md` and `REFERENCES.md`. One poster, F4, also reads the 794 Lean files of the compact
-edition (`grh-compact/`) and its `README.md` and `GUIDE.md`. A declaration is found by its keyword and an import by its
+edition (`grh-compact/`) and its `README.md` and `GUIDE.md`. Two, F5 and F6, read a file counted from the Lean
+files of both editions, `diagrams/src/lean-tactics.json`, which the build checks against them. A declaration is found by its keyword and an import by its
 `import` line; the build fails when the files no longer say what a poster draws
 ([diagrams/README.md](diagrams/README.md)).
 
@@ -41,10 +42,17 @@ Open them on their own and zoom in.
   `Main.lean` along the import lines and sectors by folder, with the longest chain of imports and a shortest chain
   to the farthest file drawn through the rings.
 - [The two editions, side by side](diagrams/F4-editions-2026.11.27.svg): the readable edition and the compact
-  one, which the other seven posters do not draw: the files that state the five theorems, which are the same;
+  one: the files that state the five theorems, which are the same;
   the sizes, 299,902 lines of code against 76,149, by measure and by subject of `Lib`; the folders of the
   argument, 8 against 21, with the declarations whose names both editions have; and Theorems A, B and C as each
   edition names and states them.
+- [How the proof is written](diagrams/F5-tactics-2026.11.27.svg): the 152,624 tactic steps of the readable
+  edition's source, counted from its text, in twelve families and by word; the five `sorry`, all in
+  `Challenge.lean`; and the compact edition's 52,600 steps beside them, where the largest family is `simp` and
+  not the skeleton of `have`, `obtain` and `exact`.
+- [Where the tactics are](diagrams/F6-tactic-areas-2026.11.27.svg): the same steps by folder, each folder's mix
+  of families, the 28 directories with the most steps, how many steps a tactic block runs to, the 24 longest
+  declarations, and the steps of the declarations of the last step.
 
 [![Main.lean, theorem by theorem](diagrams/R1-main-theorems-2026.11.27.svg)](diagrams/R1-main-theorems-2026.11.27.svg)
 
@@ -65,7 +73,7 @@ Needs Python 3.12 or later, [uv](https://docs.astral.sh/uv/), and a checkout of
 `diagrams/src/grh.py`), either beside this repository as `../grh-lean` or wherever `GRH_LEAN` points.
 
 ```sh
-uv run python diagrams/gen-diagrams.py          # all eight
+uv run python diagrams/gen-diagrams.py          # all ten
 uv run python diagrams/gen-diagrams.py R1 F2    # some
 ```
 
@@ -88,6 +96,12 @@ with the name of a declaration of the other is counted as that and no more: the 
 that some of the readable edition's steps use other arguments. That the five theorems are stated in the same text
 in both editions is read from the files; that either edition proves them is not checked here.
 
+F5 and F6 count the words that open tactic steps in the source text, by a lexical rule of the `proof-posters`
+plugin, and sort them into families that are the posters' own grouping. Nothing was elaborated: a count says how
+the proof is written, not what a tactic did or how hard a step is, and a proof written as a term has no steps.
+The rule misreads some words as steps; each poster says how many steps no family holds (478 of 152,624 in the
+readable edition, 1,972 of 52,600 in the compact).
+
 What the build does check is that the proof's documents and its files agree where a poster draws both. At the
 pinned commit they do: every count of code lines in `CONTENTS.md`, every title, the totals in `INDEX.md` and
 `README.md`, every Lean name of the guide's glossary, and the counts `REFERENCES.md` states of its own table.
@@ -100,7 +114,8 @@ pinned commit they do: every count of code lines in `CONTENTS.md`, every title, 
 | `diagrams/src/grh.py` | reads the proof at the pin: the Lean files as text, and the documents' tables |
 | `diagrams/src/lib.py`, `cards.py`, `topic.py` | the drawing library, the card and the arrow router, and the folder poster |
 | `diagrams/src/d_*.py` | one module for each poster, with what it expects the source to say |
-| `tools/` | `build-fonts.py`, which builds the embedded fonts and their metrics; `measure-page.py`; what the release and Pages workflows run: `release-pins.py`, `release-notes.py`, `pages-index.py`; and `check-pin.py`, which says whether the proof's repository has moved past the pin |
+| `diagrams/src/lean-tactics.json` | the tactic steps of both editions, counted from their text; written by `tools/tactics.py`, read by F5 and F6 |
+| `tools/` | `build-fonts.py`, which builds the embedded fonts and their metrics; `measure-page.py`; what the release and Pages workflows run: `release-pins.py`, `release-notes.py`, `pages-index.py`; `tactics.py`, which writes `lean-tactics.json` with the plugin's counting script, its families file `tactic-families.toml` and what it was counted with, `meta-tactics.json`; and `check-pin.py`, which says whether the proof's repository has moved past the pin |
 | `proof-posters.toml` | where the `proof-posters` skills find this repository's pin, checks and build |
 | `PLAN.md` | what is planned, decided and done |
 | `CLAUDE.md`, `.claude/` | the rules every change keeps, and the poster recipe, for Claude Code sessions here |
