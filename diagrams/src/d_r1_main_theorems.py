@@ -83,7 +83,6 @@ EXPECTED = [
     ("New.natFloor_rpow_le_two_mul_rpow", "New.eventually_primeRemainder_le_rpow"),
     ("New.primeRemainder_sub_primeRemainder_floor_le", "New.eventually_primeRemainder_le_rpow"),
     ("New.star_inequality", "New.Data.primeRemainder_le"),
-    ("New.zeros_on_line", "LFunction_eq_zero_re"),
     ("New.zeta_zeros_on_line", "riemannHypothesis"),
     ("riemannHypothesis", "riemannZeta_eq_zero_re"),
 ]
