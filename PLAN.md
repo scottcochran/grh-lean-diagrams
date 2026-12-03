@@ -244,7 +244,7 @@ method; it needs a published export or a build cache, so the first step is to as
   compact edition names Theorems A, B and C differently (`Data.short_forms`, `Data.enough_forms`,
   `Data.integral_forms_long`), and what each folder's size becomes.
 
-  **Built 2026.11.29 as F4**, not yet committed when this note was written. The reader gained `load_compact`
+  **Built 2026.11.29 as F4** (commit `609f033`). The reader gained `load_compact`
   (`grh.py`): the compact edition's Lean files by the same rules, and what its `README.md` and `GUIDE.md` say. The
   build checks 11 recorded values (`SAID`, `FILES`, `N_PATHS`, `SIZES`, `COMPACT`, `LIB_ONLY`, `SERVES`,
   `SHARED`, `SHARED_LIB`, `N_SHARED`, `STEPS`), that each edition's counts of lines round to its README's, and
