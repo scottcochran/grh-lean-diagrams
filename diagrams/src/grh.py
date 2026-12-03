@@ -64,7 +64,7 @@ LEAN_TACTICS_SHA256 = "044000270b1a79627041df62b8333cf3f92e8fa7747bf1fa16d5a2468
 # diagrams/src/lean-refs.json, which R1, T2, F9 and F10 read: what the proof's compiled declarations refer to, read by
 # tools/lean-refs.py from a build of the proof at the pin. It is the one thing here that comes from a build; no
 # poster is drawn from one. The build of the posters fails if the file no longer hashes to this.
-LEAN_REFS_SHA256 = "a1c77d84b1cc22ef9bc2166ad8224320cad8591787cee4bbf45137a040841176"
+LEAN_REFS_SHA256 = "ac183d9c369cae135b7ed16c51d9679b4c2bbbdb1ec4bad7435c2aef5a3ed643"
 
 # How an entry of src/papers.toml was found (its head says what each means), and the hosts a paper's address may
 # be on. A link to any other address fails the build.
@@ -985,8 +985,8 @@ def read_refs():
     other posters read. Its files are the reader's files, with no more declarations joined than the reader finds
     in each; the declarations it counts are the reader's count; every declaration it names (not joined, not used,
     on the chain, in the graph) is one the reader finds at that file, and for the first three at that line and
-    with that kind; and its theorems are those of Main.lean. tools/lean-refs.py writes the file and says what it
-    holds. What the build cannot check is what only the compiled modules say: which declaration refers to which."""
+    with that kind; a checker it names checked as many declarations as the export declares, with no error; and
+    its theorems are those of Main.lean. tools/lean-refs.py writes the file and says what it holds. What the build cannot check is what only the compiled modules say: which declaration refers to which."""
     p = load()
     raw = (pathlib.Path(__file__).parent / "lean-refs.json").read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
@@ -1031,6 +1031,10 @@ def read_refs():
             a not in drawn for v in t["graph"].values() for a in v):
         raise ValueError("src/lean-refs.json's graph is not of the declarations the reader finds under "
                          f"{t['graph_files']}")
+    for ch in t["checked"]:
+        if ch["declarations"] != t["export"]["declarations"] or ch["typechecker_errors"] != 0:
+            raise ValueError(f"src/lean-refs.json: {ch['checker']} checked {ch['declarations']} declarations with "
+                             f"{ch['typechecker_errors']} errors; the export declares {t['export']['declarations']}")
     if [x["theorem"] for x in t["theorems"]] != [x["name"] for x in p.main["theorems"]]:
         raise ValueError("src/lean-refs.json's theorems are not those of Main.lean")
     return t

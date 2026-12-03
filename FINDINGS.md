@@ -1,7 +1,7 @@
 # What the posters found
 
-A record of what reading lsernau/grh-lean for these posters turned up, at `GRH_COMMIT` 72fead102f, as of `v0.6.0`
-(2026.12.03). It is derived: every line below is something a poster draws and the build checks, and names the
+A record of what reading lsernau/grh-lean for these posters turned up, at `GRH_COMMIT` 72fead102f, as of
+2026.12.03. It is derived: every line below is something a poster draws and the build checks, and names the
 poster and the value it records, so that it can be traced and, when the pin moves, read again. Nothing here was
 sent to the proof's authors; `PLAN.md`, "Open", 2, records that choice.
 
@@ -51,6 +51,9 @@ The proof was built once here, with the Lean and Mathlib it pins (`PLAN.md`, Pha
   `New/Spanning/RemainingTerms/Denominators`, a file of 10 declarations that one other file imports (F9, `TOP`).
 - **The export agrees.** The README's export of the five theorems declares every constant the walk reaches, and
   460 recursors besides (F9, `EXPORT`).
+- **An independent checker accepts it.** nanoda 0.4.33, given the export and told to permit the three axioms
+  and no other, checked all 222,117 declarations and reported no typechecker error (F9, `CHECKED`). The run
+  took 2.4 minutes on 8 threads and 10.7 GB at its peak.
 - **The text reading of R1 was right.** The 24 arrows among the 25 declarations of the last step, read from the
   source text, are exactly the references Lean records (R1, `EXPECTED`).
 
@@ -85,5 +88,5 @@ The proof was built once here, with the Lean and Mathlib it pins (`PLAN.md`, Pha
 
 The bodies of proofs beyond the names in them; any cited work; the citations of the 122 files outside
 `REFERENCES.md`'s table; the compact edition beyond its files, sizes and names; whether a docstring or a head
-says what its declaration says. The export was given to no independent checker, and Comparator was not run
+says what its declaration says. The export was given to one independent checker of the three the README names, and Comparator was not run
 (`PLAN.md`, Phase 7).

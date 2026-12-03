@@ -1,7 +1,7 @@
 # GRH proof diagrams
 
 Diagrams of the Lean 4 proof of the Riemann Hypothesis and of the Generalized Riemann Hypothesis for Dirichlet
-L-functions in [lsernau/grh-lean](https://github.com/lsernau/grh-lean): twenty-two generated posters of what the proof
+L-functions in [lsernau/grh-lean](https://github.com/lsernau/grh-lean): twenty-three generated posters of what the proof
 claims, how its last step goes, which folders carry the argument and what they rest on, the repository's two
 editions of the proof side by side, the tactics the proof is written in, and which of its declarations the
 five theorems use.
@@ -44,6 +44,9 @@ Open them on their own and zoom in.
   outside: [`New/UpperBound`](diagrams/R8-upper-bound-2026.11.27.svg), 55 files in 6 sections;
   [`New/Spanning`](diagrams/R9-spanning-2026.11.27.svg), 91 in 7; and
   [`New/Congruences`](diagrams/R10-congruences-2026.11.27.svg), 53 in 6.
+- [`Lib`, subject by subject](diagrams/R11-lib-2026.11.27.svg): the 495 files of background results in the 16
+  subjects `CONTENTS.md` gives them, each a card with its sections and the title of every file, a table of the
+  import lines between the subjects, and which folders of the argument import each.
 - [The longest chain of imports](diagrams/T1-trace-deepest-2026.11.27.svg): 54 files, each importing the one
   before it, from the settings every file rests on to `Main.lean`, read as text.
 - [The longest chain of declarations](diagrams/T2-trace-declarations-2026.11.27.svg): 109 declarations, the
@@ -103,7 +106,7 @@ Needs Python 3.12 or later, [uv](https://docs.astral.sh/uv/), and a checkout of
 `diagrams/src/grh.py`), either beside this repository as `../grh-lean` or wherever `GRH_LEAN` points.
 
 ```sh
-uv run python diagrams/gen-diagrams.py          # all twenty-two
+uv run python diagrams/gen-diagrams.py          # all twenty-three
 uv run python diagrams/gen-diagrams.py R1 F2    # some
 ```
 
@@ -116,8 +119,9 @@ No Lean is built to draw them, and a card says what a declaration or a file stat
 proof was built once, at the pin, with the Lean and the Mathlib it pins, on one machine: all 803 files compiled,
 and `tools/lean-refs.py` read from the compiled files what `diagrams/src/lean-refs.json` holds. That is what F9
 draws, and it is the only check of the proof's own README (R1 quotes that section) that was repeated here. The
-export of the five theorems was made and the names it declares compared with that reading; it was not given to
-the independent checkers, and Comparator was not run. The README also says that "no
+export of the five theorems was made and the names it declares compared with that reading; it was also given
+to one independent checker, nanoda, which checked its 222,117 declarations and reported no typechecker error.
+The other two checkers the README names, and Comparator, were not run. The README also says that "no
 mathematician has read it through".
 
 On F2, 185 of the 228 citations are links to the work they cite, at an address looked up on Crossref and zbMATH

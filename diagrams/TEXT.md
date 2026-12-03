@@ -13,7 +13,7 @@ so that a reader can tell the proof's words from this repository's. The proof's 
 | The theorems of `Main.lean` and the definitions of `Statements.lean`, whole | R1, bands 1 and 4 | the same panel |
 | A docstring | R1: the first paragraph in italics, the next four as bullets; T2: the first paragraph in italics | italics, and the card's key; abridged at a sentence end with " …" |
 | The opening of a file's head | R3 to R7 and T1, in italics | italics; abridged with " …" |
-| A file's title | the title of a card on R3 to R7 and T1; the tables of R3 to R10; a line of a section card on R8 to R10 | the card's title; cut with " …" on T1 past 96 characters |
+| A file's title | the title of a card on R3 to R7 and T1; the tables of R3 to R10; a line of a section card on R8 to R10 and of a subject card on R11 | the card's title; cut with " …" on T1 past 96 characters |
 | The signatures of Theorems A, B and C in each edition, and the first paragraph of each docstring | F4, band 4: the Lean panel of a card, and the line in italics | the same panel, cut at 14 lines; italics, abridged with " …"; the pill names the edition |
 | The theorems of the two `Main.lean`: name, proposition, proof term | F4, band 1, a table in the code face | the code face; the build fails unless both editions give the same text |
 | Sections of the head of `New/Reduction/MainInequality` | R1, the card "The main inequality and its inputs" | a card with the pill "quoted"; its footer says which sections |
@@ -53,6 +53,8 @@ files'.
 - The title and the subtitle of R4 to R10: the guide's title of the topic, its sections, and the folders that
   import the folder, counted. On R8 to R10, every count in a card's footer and both tables.
 - On F7 and F8, the tables of band 1 and every number in "Reading the counts".
+- On R11, every count in a card's footer and pill and both tables; the order of the cards is `CONTENTS.md`'s,
+  and their placing in three columns is the poster's.
 - On F10, every number: the lines of code are counted from the source, the declarations and those used are read
   from `src/lean-refs.json`, and the shares are computed from the two.
 - On F9, every table and every number, and the list of band 3; on T2, the chain, its arrows, the table of its
@@ -108,7 +110,9 @@ Interpretations, each computed or behind a check that fails the build when the d
 | T2 | "Referring and naming": at how many steps the text also names the earlier declaration | computed |
 | F9 | the subtitle and "Reading the counts": three axioms and no other; no theorem rests on a `sorry` | `AXIOMS`, and a check that `sorryAx` is not in it |
 | F9 | "The export": the two readings of the build agree on what is used | `EXPORT`, and checks that the export declares every constant the walk reaches and that the rest are recursors |
+| F9 | "An independent checker": nanoda accepted the export, permitting the three axioms | `CHECKED`, and a check that it permitted `AXIOMS` and reported no error |
 | F9 | "Reading the table": most files are used whole; the files with no declaration used | computed from `lean-refs.json`; `BY_FOLDER`, `TOP` |
+| R11 | "Reading the table", both: the subjects are not layers; the most imported; the subjects no file outside `Lib` imports | computed from the import lines; `IMPORTS`, `LIB_IMPORTS` |
 | F10 | "Reading the weights": long is not the same as heavy; the extremes; the files that declare nothing used | computed from the two measures; `TOTALS`, `TOP` |
 | F10 | band 1's paragraph: what a larger share of declarations used than of lines means | computed shares; the sentence is a reading of the ratio and no more |
 | F9 | "Not used is not unproved"; "What the count does not say" | framing: the list is of declarations that compiled |

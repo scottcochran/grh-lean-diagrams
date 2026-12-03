@@ -138,6 +138,25 @@
   },
   "walked_not_declared": []
  },
+ "checked": [
+  {
+   "checker": "nanoda_lib",
+   "version": "0.4.33",
+   "commit": "7aa17cf6d5aca6a298db935f5a317076db2d1e25",
+   "declarations": 222117,
+   "typechecker_errors": 0,
+   "permitted_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "nat_extension": true,
+   "string_extension": true,
+   "other_messages": [
+    "Unable to print axioms"
+   ]
+  }
+ ],
  "declarations": {
   "read": 23243,
   "joined": 23228,
