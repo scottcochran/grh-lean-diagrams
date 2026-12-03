@@ -13,7 +13,12 @@ licensed under the Apache License, Version 2.0. See LICENSE.
 Documentation -- the Markdown (.md) prose, and the rendered diagrams
 (diagrams/*.svg), to the extent that they are this repository's own
 work -- is licensed under the Creative Commons Attribution 4.0
-International License (CC BY 4.0). See LICENSE-DOCS.
+International License (CC BY 4.0). See LICENSE-DOCS. So is one file
+under diagrams/src/ that is data and not code: papers.toml, the
+address found for each work the proof's REFERENCES.md cites, with how
+it was found. The citations that are its keys are quoted from that
+document, as below; the works linked are not this repository's, and
+nothing of them is copied here.
 
   SPDX-License-Identifier: Apache-2.0      (code)
   SPDX-License-Identifier: CC-BY-4.0       (documentation)

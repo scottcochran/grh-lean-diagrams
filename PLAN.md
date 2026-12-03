@@ -4,7 +4,7 @@ Written 2026.11.27, with the first six posters. It is a plan, not a record: noth
 README says so. Phases 1, 4, 5 and 6 are built. Phase 2, the build in CI,
 has run and passed, and has been seen to fail when it should (2026.12.03); its daily check of the pin against the
 proof's repository has run once, by hand, and passed. Phase 3, releases and a site, is done but for one test: `v0.1.0`
-to `v0.6.0` are published, and the site serves the last. What is left is under "Open".
+to `v0.6.0` are published, and the site serves the last. Phase 7 is planned, and nothing of it is built.
 
 This repository is patterned on [riemann-diagrams](https://github.com/scottcochran/riemann-diagrams), which draws
 Alpöge's Lean proof from a blueprint of it. The method is the same; the source is not. The differences are under
@@ -346,8 +346,7 @@ both ways. So each poster draws a table of the imports between sections, as R2 d
 `topic.section_poster` reads the rest, and fails unless each section is one subfolder or file the guide names
 and holds the files `CONTENTS.md` puts in it. What is lost against R3 to R7: a file of these three folders has
 no card, so no head, no signature and no arrow of its own; its path links to the proof's repository. With these
-three every folder of the argument has a poster. The subjects of `Lib` are not drawn; nothing is planned for
-them.
+three every folder of the argument has a poster. The subjects of `Lib` are not drawn; Phase 7 plans them.
 
 ### Phase 5: the references Lean records
 
@@ -531,6 +530,43 @@ and its meta file in a release's `pins.json`.
   citations of the 122 files outside the document's table are not linked; and a build does not ask whether an
   address still answers.
 
+### Phase 7: what is left to draw and to check
+
+Planned 2026.12.03, after `v0.6.0`. Nothing of it is built.
+
+- **The subjects of `Lib`, from the inside.** Phase 4 drew the eight folders of the argument; the 495 files of
+  `Lib` are on R2 as sixteen subjects with counts, and on no poster by file. `CONTENTS.md` gives each subject a
+  title and sections, as it does the folders of `New`, so `topic.py` can draw them: file by file where a subject
+  is small (`Lib/Cyclotomic`, 5 files; `Lib/Analytic`, 10; `Lib/GLn` and `Lib/LocalGL`, 13 each; `Lib/CM`, 16;
+  `Lib/PadicComparison`, 18), section by section where it is large (`Lib/General`, 68 files in 8 sections;
+  `Lib/Weil`, 59 in 8; `Lib/Adelic`, 54 in 9; `Lib/Shimura`, 43 in 12; `Lib/ClassField`, 42 in 10;
+  `Lib/DiscreteSeries`, 40 in 9). `Lib/Base` and `Lib/Speed` are one file each and need none. Each poster would
+  record what R3 to R10 record: `EXPECTED` and `OUTSIDE`, or `FILES`, `IMPORTS` and `OUTSIDE`. To decide first:
+  sixteen posters, which nearly doubles the set, or one poster for `Lib` that draws its sixteen subjects as R8
+  draws sections, with a table of the imports between them, and file posters only for the largest. `GUIDE.md`'s
+  table of topics covers `New` alone, so a subject's title and sections come from `CONTENTS.md`, and the check
+  that a section is one the guide names does not carry over. What it would not show: what a file of `Lib` proves
+  beyond its head, or whether a result is known, which is `INDEX.md`'s classification (F7).
+- **The weight of a file, in declarations used.** `lean-refs.json` already holds, for each of the 803 files, its
+  compiled constants, its declarations joined to one, and how many of each the five theorems use (`by_file`); F9
+  draws it by folder and for the twelve files with the most unused. A poster would draw every file: beside its
+  lines of code, the declarations it declares and those used, so that a file's size and its share in the proof
+  can be told apart. The frame could be F3's wheel with a sector's mark scaled by declarations used, or a table
+  by folder in `CONTENTS.md`'s order. No new build is needed; it would record the totals and a top list, and
+  fail with F9 when `LEAN_REFS_SHA256` moves. What it would not show: how much a declaration is used, only
+  whether; a count of references to each declaration would need `tools/lean-refs.py` to write one more summary.
+- **Independent checking.** The proof's README says an export of the five theorems is accepted by the checkers
+  nanoda, con-leche and con-ron, and that Comparator, run on `Challenge.lean` and `Main.lean`, accepted the
+  proofs. Neither was repeated here: of the export (4.5 GB, sha256 `a28b40e7e90a`, which `lean-refs.json`
+  records) only the declared names were read. The step would be to give that export to at least one checker and
+  record its verdict as `lean-refs.json` records the export: the checker, its version, the export's hash, and
+  what it said, read by F9, which would then say "checked by" where it now says "not given to". To find out
+  first: what each checker needs in memory and time for 222,117 declarations, and whether this machine (24 GB)
+  can run one; the README says Comparator needs 64 GB and a few hours on Linux with a stand-in for its sandbox,
+  which this machine cannot give. If none can run here the entry stays open and the posters go on saying so. A
+  checker's verdict would say that the kernel's rules accept the terms, not that the statements say what the
+  mathematics means.
+
 ## Risks
 
 - **The reading of names is not Lean's.** A name written in one file may mean a declaration the reader takes for
@@ -564,6 +600,14 @@ and its meta file in a release's `pins.json`.
    reads back disabled, there as here. Nothing is left open under this item.
 2. **Whether upstream wants to hear of it.** The posters check the proof's documents against its files and found
    them in agreement everywhere they looked. That is worth a note to the authors, and so would be any
-   disagreement a later poster finds.
+   disagreement a later poster finds. **Decided 2026.12.03, the custodian's choice: nothing is sent upstream.**
+   What was found is written down here instead, in `FINDINGS.md`, a derived document: each line names the poster
+   and the recorded value it rests on, and it is read again when the pin moves or a poster's record changes.
 3. **The large folders** (Phase 4): decided 2026.12.03 for section cards, one poster a folder; built as R8 to R10.
 4. **A build or an export** (Phase 5): decided 2026.12.03 for a build made here (Decisions, 9); done.
+6. **The refusal of a bad tag is a stated gap.** No tag that is unannotated, off `main` or not the custodian's
+   has been pushed to see `release.yml` refuse it. Decided 2026.12.03 to leave it untested: a bad tag that got
+   through could not be removed under the tag ruleset, and a published tag is never touched. The done notes of
+   Phase 3 say "not tested" for this reason.
+7. **The licence of `papers.toml`.** Decided 2026.12.03: CC BY 4.0, as the documentation, though the file is
+   under `diagrams/src/`; `NOTICE` says so. `v0.6.0` was tagged before `NOTICE` said it.

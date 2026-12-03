@@ -161,6 +161,7 @@ pinned commit they do: every count of code lines in `CONTENTS.md`, every title, 
 | `tools/` | `build-fonts.py`, which builds the embedded fonts and their metrics; `measure-page.py`; what the release and Pages workflows run: `release-pins.py`, `release-notes.py`, `pages-index.py`; `tactics.py`, which writes `lean-tactics.json` with the plugin's counting script, its families file `tactic-families.toml` and what it was counted with, `meta-tactics.json`; `lean-refs.py`, which writes `lean-refs.json` from a build of the proof with the Lean script `lean-refs.lean`, and what it was read with, `meta-lean-refs.json`; and `check-pin.py`, which says whether the proof's repository has moved past the pin |
 | `proof-posters.toml` | where the `proof-posters` skills find this repository's pin, checks and build |
 | `PLAN.md` | what is planned, decided and done |
+| `FINDINGS.md` | what reading the proof for the posters turned up, each line traced to a poster and the value it records |
 | `CLAUDE.md`, `.claude/` | the rules every change keeps, and the poster recipe, for Claude Code sessions here |
 | `.github/workflows/posters.yml` | regenerates at the pin and fails on any byte that differs |
 | `.github/workflows/sources.yml` | runs `tools/check-pin.py` daily and fails when the proof's repository has a commit the pin does not have |
