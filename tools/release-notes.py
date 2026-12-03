@@ -4,7 +4,8 @@
     python3 tools/release-notes.py TAG pins.json diagrams/manifest.json > notes.md
 
 The notes carry what a reader needs to check a citation of a poster (PLAN.md, Phase 3): the tag message, which
-opens with the kind of move; the pin, with a link to the commit it resolves to; one row per poster with its card
+opens with the kind of move; the pin, with a link to the commit it resolves to, the editions read, and the
+derived file with what it was counted with; one row per poster with its card
 and arrow counts, so that what moved between releases can be read without opening the SVGs; and the workflow run
 that regenerated and checked the posters at the tag. Standard library only.
 """
@@ -23,8 +24,13 @@ def main(tag, pins_path, manifest_path):
     out.append("| Pin | Value | Commit |")
     out.append("|---|---|---|")
     pr = pins["proof"]
-    out.append(f"| The proof, lsernau/grh-lean, edition `{pr['edition']}/` (`GRH_COMMIT`) | `{pr['pin']}` | "
+    editions = " and ".join(f"`{e}/`" for e in pr["editions"])
+    out.append(f"| The proof, lsernau/grh-lean, editions {editions} (`GRH_COMMIT`) | `{pr['pin']}` | "
                f"[{pr['commit'][:10]}]({pr['url']}) |")
+    for name, d in pins["derived"].items():
+        c = d["counted"]
+        out.append(f"| `{d['file']}` (`{name}`) | `{d['sha256'][:12]}` | counted at {c['commit'][:10]} by rule "
+                   f"{c['rule']} of {c['plugin']}, sorted by `{c['families']}` |")
     out.append(f"| grh-lean-diagrams | `{tag}` | [{pins['generator']['commit'][:10]}]({pins['generator']['url']}) |")
     out.append("")
     out.append(f"Regenerated with Python {pins['python']}; the generator uses the standard library only.")
