@@ -136,6 +136,16 @@
   "links_out": 29,
   "links_ext": 44
  },
+ "F10": {
+  "file": "F10-weight-2026.11.27.svg",
+  "title": "The weight of a file: all 803 files, by lines of code and by the declarations the five theorems use",
+  "cards": 0,
+  "arrows": 0,
+  "anchors": [],
+  "links": 0,
+  "links_out": 184,
+  "links_ext": 714
+ },
  "R1": {
   "file": "R1-main-theorems-2026.11.27.svg",
   "title": "`Main.lean`, theorem by theorem: the five theorems, the definitions they are stated with, and the last step of the proof",

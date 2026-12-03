@@ -4,7 +4,7 @@ Written 2026.11.27, with the first six posters. It is a plan, not a record: noth
 README says so. Phases 1, 4, 5 and 6 are built. Phase 2, the build in CI,
 has run and passed, and has been seen to fail when it should (2026.12.03); its daily check of the pin against the
 proof's repository has run once, by hand, and passed. Phase 3, releases and a site, is done but for one test: `v0.1.0`
-to `v0.6.0` are published, and the site serves the last. Phase 7 is planned, and nothing of it is built.
+to `v0.6.0` are published, and the site serves the last. Of Phase 7, F10 is built; the rest is planned.
 
 This repository is patterned on [riemann-diagrams](https://github.com/scottcochran/riemann-diagrams), which draws
 Alpöge's Lean proof from a blueprint of it. The method is the same; the source is not. The differences are under
@@ -532,7 +532,7 @@ and its meta file in a release's `pins.json`.
 
 ### Phase 7: what is left to draw and to check
 
-Planned 2026.12.03, after `v0.6.0`. Nothing of it is built.
+Planned 2026.12.03, after `v0.6.0`. The second entry is built; the others are not.
 
 - **The subjects of `Lib`, from the inside.** Phase 4 drew the eight folders of the argument; the 495 files of
   `Lib` are on R2 as sixteen subjects with counts, and on no poster by file. `CONTENTS.md` gives each subject a
@@ -555,6 +555,15 @@ Planned 2026.12.03, after `v0.6.0`. Nothing of it is built.
   by folder in `CONTENTS.md`'s order. No new build is needed; it would record the totals and a top list, and
   fail with F9 when `LEAN_REFS_SHA256` moves. What it would not show: how much a declaration is used, only
   whether; a count of references to each declaration would need `tools/lean-refs.py` to write one more summary.
+  **Built 2026.12.03 as F10**, as tables and not on F3's wheel: a wheel shows where a file is, and the two
+  measures are to be read as numbers. Band 1 gives each folder's share of the 299,902 lines of code and of the
+  22,706 declarations used, with the 14 files that have the most declarations used and the 14 with the most
+  lines; one file, `New/OneLift/FalseLifts/BottomOfTower`, is in both lists. Band 2 lists all 803 files by
+  folder in `CONTENTS.md`'s order with lines, declarations joined and declarations not used. `Lib` holds 59.2%
+  of the lines and 61.0% of the declarations used. The module records `TOTALS`, `BY_FOLDER` and `TOP`, and
+  fails unless the files of `lean-refs.json` are those of `CONTENTS.md` with `Statements` and `Main`. No new
+  build and no change to `lean-refs.json`. What it does not show is as planned: whether a declaration is used,
+  not how much.
 - **Independent checking.** The proof's README says an export of the five theorems is accepted by the checkers
   nanoda, con-leche and con-ron, and that Comparator, run on `Challenge.lean` and `Main.lean`, accepted the
   proofs. Neither was repeated here: of the export (4.5 GB, sha256 `a28b40e7e90a`, which `lean-refs.json`
@@ -574,7 +583,7 @@ Planned 2026.12.03, after `v0.6.0`. Nothing of it is built.
   shared by two declarations fails the build) and, since Phase 5, fails unless its arrows are the references a
   build recorded. The other posters that read names from text (F1, F4, F8) have no such check.
 - **The build cannot be repeated in CI.** `lean-refs.json` needs an hour or two of building and 8 GB, so CI reads
-  the file and checks it against the source. A pin move means building again before R1, T2 and F9 can be drawn.
+  the file and checks it against the source. A pin move means building again before R1, T2, F9 and F10 can be drawn.
 - **The upstream is not maintained.** Its README says so. The pin may never need to move, and then the checks
   that guard a move are never exercised. If it does move, the documents may be regenerated wholesale, and a
   poster's expectations with them. Nothing in the build notices a move; `sources.yml` asks daily (Phase 2),

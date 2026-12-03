@@ -1,12 +1,12 @@
 # Diagrams of the Lean proof of the Generalized Riemann Hypothesis for Dirichlet L-functions
 
-Twenty-one generated SVG posters of the proof in [lsernau/grh-lean](https://github.com/lsernau/grh-lean). They have
+Twenty-two generated SVG posters of the proof in [lsernau/grh-lean](https://github.com/lsernau/grh-lean). They have
 clickable links, adapt to light and dark, and are meant to be opened on their own and zoomed.
 
 No Lean is built to draw a poster. The posters are read from the proof's repository at one pinned commit: the
 803 Lean files of its readable edition, as text, and the six documents beside them; for F4, also the 794
 Lean files of its compact edition and that edition's `README.md` and `GUIDE.md`; for F5 and F6, a file counted
-from the Lean files of both editions, `src/lean-tactics.json`; and for R1, T2 and F9, a file read once from a
+from the Lean files of both editions, `src/lean-tactics.json`; and for R1, T2, F9 and F10, a file read once from a
 build of the proof at the pin, `src/lean-refs.json`.
 
 ## The posters
@@ -30,7 +30,8 @@ Three families.
   [F4](F4-editions-2026.11.27.svg), the two editions; [F5](F5-tactics-2026.11.27.svg) and
   [F6](F6-tactic-areas-2026.11.27.svg), the tactics the proof is written in and where they are;
   [F7](F7-results-2026.11.27.svg), the results; [F8](F8-mathlib-2026.11.27.svg), what is adapted from Mathlib;
-  [F9](F9-used-2026.11.27.svg), what the five theorems use
+  [F9](F9-used-2026.11.27.svg), what the five theorems use; [F10](F10-weight-2026.11.27.svg), the weight of
+  every file
 
 [![The proof, topic by topic](R2-topics-2026.11.27.svg)](R2-topics-2026.11.27.svg)
 
@@ -57,6 +58,7 @@ Three families.
 | F7 | [The results](F7-results-2026.11.27.svg) | `INDEX.md`'s tables “Steps of the argument” (81 rows) and “Known results” (235 rows), whole and in the document's order under the folder of each row's file, with the related work or sources as the document writes them; the rows by folder, with the 45 files of its table “General lemmas”; the ten rows that name the most files; and how many of the 803 files the three tables name. |
 | F8 | [What is adapted from Mathlib](F8-mathlib-2026.11.27.svg) | `ATTRIBUTION.md`'s table of 126 declarations that adapt one of Mathlib's, whole, each linked to its line where the reader finds it by name (123 of 126); the rows by folder of the proof and by directory of `Mathlib/`; and its table of the copyright and author lines of the 116 Mathlib files. No Mathlib file was read. |
 | F9 | [What the five theorems use](F9-used-2026.11.27.svg) | What a build of the proof at the pin showed, from `lean-refs.json`: the axioms each of the five theorems reaches (`Classical.choice`, `Quot.sound`, `propext`) and how many constants; the 64,456 compiled constants by kind and how many are used; by folder, the declarations joined to a compiled constant and those the five theorems do not use (522 of 23,228); the 12 files with the most; and the 522 listed by folder, each with its keyword and a link to its line. |
+| F10 | [The weight of a file](F10-weight-2026.11.27.svg) | Every one of the 803 files with two measures: its lines of code, counted from the text, and the declarations it declares that are joined to a compiled constant, with those of them the five theorems do not use (`lean-refs.json`). By folder, each folder's share of the 299,902 lines and of the 22,706 declarations used; the 14 files with the most declarations used and the 14 with the most lines, each with the other measure beside it; and all 803 files by folder in `CONTENTS.md`'s order. |
 
 ## Where the content comes from
 
@@ -95,7 +97,7 @@ Everything is read at build time from a checkout of the proof's repository, by `
   `tools/meta-tactics.json` records the commit, the rule, the script's hash and the families file's hash. The
   posters read this file and not the source because the counting script is the plugin's and not in this
   repository; the tool gives the same bytes when run again.
-- **`src/lean-refs.json`**, for R1, T2 and F9, read by `read_refs` in `src/grh.py`. It is the one file here that
+- **`src/lean-refs.json`**, for R1, T2, F9 and F10, read by `read_refs` in `src/grh.py`. It is the one file here that
   comes from a build. `tools/lean-refs.py` writes it from a checkout of the proof at the pin in which
   `lake exe cache get` and `lake build` have run (one to two hours on 12 cores, about 8 GB): it runs
   `tools/lean-refs.lean` there with the proof's toolchain, which imports the 803 compiled modules and prints, for
@@ -135,7 +137,7 @@ And for F5 and F6 (`read_tactics`), if `lean-tactics.json` no longer hashes to `
 at another commit than the pin; records, for either edition, another hash of the `.lean` files than the checkout's
 files give now; or gives a folder of `src` other files than the reader finds.
 
-And for R1, T2 and F9 (`read_refs`), if `lean-refs.json` no longer hashes to `LEAN_REFS_SHA256`; was read from a
+And for R1, T2, F9 and F10 (`read_refs`), if `lean-refs.json` no longer hashes to `LEAN_REFS_SHA256`; was read from a
 build at another commit than the pin, or with another toolchain or Mathlib than the proof's files pin; records
 another hash of the readable edition's `.lean` files than the checkout's files give now; gives `src` other files
 than the reader finds, or a file more declarations than the reader finds in it; counts other declarations than
@@ -206,6 +208,8 @@ Each poster then compares what the files give with what it records, in both dire
 | F9 | the export of the five theorems: the names it declares, those that are constants of the proof, and those of them the walk does not reach, all recursors; it declares every constant the walk reaches, and the same three axioms | `EXPORT` |
 | F9 | by folder: files, declarations joined, declarations not used; the 12 files with the most declarations not used | `BY_FOLDER`, `TOP` |
 | F9 | the two quoted sentences are still in the first paragraph of the README's section “Checks” | checked against the document |
+| F10 | the files, the lines of code, the compiled constants and those used, the declarations joined and those used; the files are those of `CONTENTS.md` with `Statements` and `Main` | `TOTALS` |
+| F10 | by folder: files, lines of code, declarations joined and used; the 14 files with the most declarations used | `BY_FOLDER`, `TOP` |
 | F3 | every sector's fullest rings fit the circle, and every sector's label fits inside the rim | checked, not recorded: the build fails and names the constant to change |
 
 The generator then fails on any of these, for every poster: a character outside the embedded fonts; two texts

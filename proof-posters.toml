@@ -58,7 +58,7 @@ name = "LEAN_TACTICS_SHA256"
 file = "diagrams/src/lean-tactics.json"
 meta = "tools/meta-tactics.json"
 
-# A second derived file, which R1, T2 and F9 read: what the compiled declarations of the proof refer to, read by
+# A second derived file, which R1, T2, F9 and F10 read: what the compiled declarations of the proof refer to, read by
 # tools/lean-refs.py from a build of the proof at the pin with tools/lean-refs.lean. The meta file records the
 # commit, the toolchain, Mathlib's commit, the Lean script's hash and the files whose references are kept whole.
 [[pins.derived]]
