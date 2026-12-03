@@ -9,7 +9,7 @@ custodian = "scottcochran"            # the only account whose release tags a re
 default_branch = "main"
 plan = "PLAN.md"                      # decisions, the phases, and a done note per phase
 poster_skill = "drawing-posters"      # this repository's own skill for adding or reworking a poster (.claude/skills/)
-docs = ["README.md", "diagrams/README.md", "diagrams/TEXT.md"]
+docs = ["README.md", "diagrams/README.md", "diagrams/TEXT.md", "FINDINGS.md"]
 
 [build]
 # A run exits 1 with a NOTE line when a poster's anchors moved: run it again.

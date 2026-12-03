@@ -6,7 +6,8 @@ documents beside them, and for F4 its compact edition as well. F5 and F6 read on
 `diagrams/src/lean-tactics.json`, counted from the Lean files of both editions and pinned by its hash. R1, T2 and
 F9 read another, `diagrams/src/lean-refs.json`, read once from a build of the proof at the pin. The build
 fails when the files no longer say what a poster draws. `README.md` says what each poster shows,
-`diagrams/README.md` what is checked, `PLAN.md` what is planned, decided and done. The repository is patterned on
+`diagrams/README.md` what is checked, `PLAN.md` what is planned, decided and done, `FINDINGS.md` what the posters
+found, each line traced to a recorded value: read it again when a pin moves or a record changes. The repository is patterned on
 `../riemann-diagrams`; `PLAN.md`, "Decisions", says where it departs from it.
 
 ## Rules every change keeps
