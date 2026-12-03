@@ -48,8 +48,9 @@ what the build now checks.
 ## Skills
 
 The general method is the `proof-posters` plugin that riemann-diagrams publishes, enabled for this repository by
-`.claude/settings.json`. It reads this repository's paths from `proof-posters.toml`. The poster recipe is this
-repository's own, in `.claude/skills/`.
+`.claude/settings.json`, which pins it to the tag `proof-posters-v0.5.0` of that repository (plugin version
+0.5.0). It reads this repository's paths from `proof-posters.toml`. The poster recipe is this repository's own, in
+`.claude/skills/`.
 
 | Skill | When |
 |---|---|

@@ -63,8 +63,9 @@ Taken on 2026.11.27, where this repository departs from riemann-diagrams.
 5. **No Graphviz family.** riemann-diagrams began as Graphviz diagrams, since retired in favour of the posters.
    This repository starts with the posters, and `pyproject.toml` has no dependency.
 6. **The plugin is used, not copied.** The method is the `proof-posters` plugin that riemann-diagrams publishes.
-   `.claude/settings.json` enables it from that marketplace, and `proof-posters.toml` tells its scripts where
-   this repository's parts are. The poster recipe, `.claude/skills/drawing-posters/`, is this repository's own.
+   `.claude/settings.json` enables it from that marketplace, pinned since 2026.12.03 to its tag
+   `proof-posters-v0.5.0` (plugin version 0.5.0), so that the skills change here only when the pin is moved, and
+   `proof-posters.toml` tells its scripts where this repository's parts are. The poster recipe, `.claude/skills/drawing-posters/`, is this repository's own.
 7. **An anchor is a name of the source**: a declaration's full name (`New.grh`), a file's module name
    (`New.Reduction.MainInequality`), a folder's (`New.Reduction`), or `word-` and a glossary word. A code run that
    names one links to its card; a file or folder no poster draws links to the proof's repository at the pin.
